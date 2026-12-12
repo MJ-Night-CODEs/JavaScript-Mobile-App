@@ -1206,10 +1206,9 @@ class _CodeBlockState extends State<_CodeBlock> {
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: SingleChildScrollView(
-        key: PageStorageKey<String>('lesson-code-${widget.code.hashCode}'),
-        scrollDirection: Axis.horizontal,
-        child: SelectableText.rich(_highlight(context)),
+      child: SelectableText.rich(
+        _highlight(context),
+        key: PageStorageKey<String>('lesson-code-text-${widget.code.hashCode}'),
       ),
     );
   }
