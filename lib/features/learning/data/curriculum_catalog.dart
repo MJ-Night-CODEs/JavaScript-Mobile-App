@@ -2,6 +2,7 @@ import '../domain/curriculum_models.dart';
 import 'level1/module1_runtime_and_syntax.dart';
 import 'level1/module2_bindings_and_types.dart';
 import 'level1/module3_logic_and_problem_solving.dart';
+import 'level2/module1_source_and_call_stack.dart';
 
 /// Locally bundled curriculum currently available in the learning flow.
 final level1Modules = <CurriculumModule>[
@@ -12,8 +13,22 @@ final level1Modules = <CurriculumModule>[
   level1Module5,
 ];
 
-List<Lesson> get availableLessons =>
+final level2Modules = <CurriculumModule>[level2Module1];
+
+final allCurriculumModules = <CurriculumModule>[
+  ...level1Modules,
+  ...level2Modules,
+];
+
+List<CurriculumModule> modulesForLevel(CurriculumLevel level) =>
+    allCurriculumModules.where((module) => module.level == level).toList();
+
+List<Lesson> get level1Lessons =>
     [for (final module in level1Modules) ...module.lessons]
+      ..sort((a, b) => a.orderIndex.compareTo(b.orderIndex));
+
+List<Lesson> get availableLessons =>
+    [for (final module in allCurriculumModules) ...module.lessons]
       ..sort((a, b) => a.orderIndex.compareTo(b.orderIndex));
 
 Lesson? lessonById(String id) {

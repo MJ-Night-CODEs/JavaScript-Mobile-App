@@ -64,12 +64,12 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Level 1: Foundations',
+                    'Your JavaScript learning path',
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 6),
                   const Text(
-                    'Start with how JavaScript runs, then build a mental model for syntax, bindings, and values. Predict first, inspect the explanation, and practise each idea.',
+                    'Build from JavaScript foundations into the runtime mechanics behind each statement and function call. Predict first, inspect the explanation, and practise each idea.',
                   ),
                   const SizedBox(height: 12),
                   LinearProgressIndicator(
@@ -97,25 +97,33 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
               ),
             ),
           ],
-          for (final module in level1Modules) ...[
-            const SizedBox(height: 12),
-            Text(module.title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text(module.description),
-            const SizedBox(height: 8),
-            for (final lesson in module.lessons)
-              _LessonTile(
-                lesson: lesson,
-                progress: _progress[lesson.id],
-                onTap: () async {
-                  await widget.onOpenLesson(lesson);
-                  await _loadProgress();
-                },
-              ),
-          ],
+          for (final level in CurriculumLevel.values)
+            if (modulesForLevel(level).isNotEmpty) ...[
+              const SizedBox(height: 20),
+              Text(level.title, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              for (final module in modulesForLevel(level)) ...[
+                Text(
+                  module.title,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 4),
+                Text(module.description),
+                const SizedBox(height: 8),
+                for (final lesson in module.lessons)
+                  _LessonTile(
+                    lesson: lesson,
+                    progress: _progress[lesson.id],
+                    onTap: () async {
+                      await widget.onOpenLesson(lesson);
+                      await _loadProgress();
+                    },
+                  ),
+              ],
+            ],
           const SizedBox(height: 16),
           const Text(
-            'Level 1 content is being added in order. Later levels will appear as their lessons are completed.',
+            'Curriculum progress is saved on this device. More modules will be added in learning order.',
           ),
         ],
       ),

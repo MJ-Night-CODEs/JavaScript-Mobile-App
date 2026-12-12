@@ -23,7 +23,7 @@ class _Runner implements BehavioralCodeRunner {
 
 void main() {
   test('Level 1 catalog has ordered, unique lessons with all seven stages', () {
-    final lessons = availableLessons;
+    final lessons = level1Lessons;
 
     expect(lessons, hasLength(9));
     expect(lessons.map((lesson) => lesson.id).toSet(), hasLength(9));
@@ -52,6 +52,35 @@ void main() {
         expect(lesson.exercises, isNotEmpty, reason: lesson.id);
       }
     }
+  });
+
+  test('Level 2 Module 1 is a complete, enriched lesson', () {
+    final module = level2Modules.singleWhere(
+      (item) => item.id == 'l2_m1_source_call_stack',
+    );
+
+    expect(module.level, CurriculumLevel.level2Mechanics);
+    expect(module.lessons, hasLength(1));
+    final lesson = module.lessons.single;
+    expect(lesson.id, 'l2_source_processing_call_stack');
+    expect(lesson.contentVersion, 1);
+    expect(lesson.analogy, isNotEmpty);
+    expect(lesson.tokenDefinitions.length, greaterThanOrEqualTo(7));
+    expect(lesson.mentalModel.steps, hasLength(4));
+    expect(lesson.demoLineNotes, hasLength(6));
+    expect(lesson.workedExamples, hasLength(2));
+    for (final example in lesson.workedExamples) {
+      expect(example.expectedOutput, isNotEmpty, reason: example.title);
+      expect(example.lineNotes.length, greaterThanOrEqualTo(7));
+    }
+    expect(lesson.prediction.options, hasLength(4));
+    expect(lesson.experiment.thingsToTry, hasLength(2));
+    expect(lesson.exercises, hasLength(2));
+    expect(
+      lesson.exercises.every((exercise) => exercise.hints.length >= 2),
+      isTrue,
+    );
+    expect(availableLessons, contains(lesson));
   });
 
   test('Module 2 lessons include the enrichment elements', () {
@@ -173,7 +202,7 @@ void main() {
   });
 
   test('prediction and exercise outcomes determine mastery, not opening', () {
-    final lesson = availableLessons.first;
+    final lesson = level1Lessons.first;
     const calculator = MasteryCalculator();
 
     final opened = calculator.evaluate(

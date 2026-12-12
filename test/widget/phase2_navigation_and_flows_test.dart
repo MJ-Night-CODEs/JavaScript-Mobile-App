@@ -225,7 +225,7 @@ void main() {
     await tester.tap(find.text('Curriculum').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Level 1: Foundations'), findsOneWidget);
+    expect(find.text('Your JavaScript learning path'), findsOneWidget);
     await tester.tap(find.text('What JavaScript Is & Where It Runs'));
     await tester.pumpAndSettle();
 
