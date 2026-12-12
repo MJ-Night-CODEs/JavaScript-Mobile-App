@@ -16,6 +16,7 @@ import 'level4/module1_markup_dom_tree.dart';
 import 'level4/module2_selectors_traversal.dart';
 import 'level4/module3_creating_updating_page.dart';
 import 'level4/module4_forms_rendering.dart';
+import 'level5/module1_event_basics.dart';
 
 /// Locally bundled curriculum currently available in the learning flow.
 final level1Modules = <CurriculumModule>[
@@ -49,11 +50,14 @@ final level4Modules = <CurriculumModule>[
   level4Module4,
 ];
 
+final level5Modules = <CurriculumModule>[level5Module1];
+
 final allCurriculumModules = <CurriculumModule>[
   ...level1Modules,
   ...level2Modules,
   ...level3Modules,
   ...level4Modules,
+  ...level5Modules,
 ];
 
 List<CurriculumModule> modulesForLevel(CurriculumLevel level) =>
