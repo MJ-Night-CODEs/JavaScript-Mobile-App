@@ -460,3 +460,21 @@ Scope: delegated bubbling events, `closest` and containment guards, children add
 | Debug/release APK with Level 5 Module 3 | **Not Tested** | APK builds and device checks are deferred until the complete curriculum is authored. |
 
 **Next exact step:** author Level 6 Module 1 (`Browser Storage & Cookies`) with offline local/session storage examples, cookie scope/security distinctions, and persistence limits; run examples in their correct browser environment, run Flutter analysis/tests, update both curriculum documents, and commit in the app repository.
+
+## Pixel 3a smoke check (2026-12-13)
+
+This check was performed at the user's request before Levels 6–9 are authored. It covers the current debug build and Level 5 Module 3 flow, not the complete curriculum.
+
+| Check | Result | Evidence |
+| :--- | :--- | :--- |
+| Debug APK build | **Pass** | Built `build/app/outputs/flutter-apk/app-debug.apk` with JDK 17. |
+| Install | **Partial** | `flutter install` unexpectedly reported `Uninstalling old version` and installed the existing `app-release.apk`. I stopped treating that as a data-preserving install and updated with `adb install -r build/app/outputs/flutter-apk/app-debug.apk`, which returned `Success`. The dashboard showed 15% mastery before the on-device prediction; whether all pre-existing app data survived the uninstall cannot be confirmed. |
+| App launch and offline workspace | **Pass** | Pixel 3a, Android 12/API 32, WebView 158.0.8127.94. Dashboard finished loading; no app-specific fatal exception appeared in the inspected logs. |
+| Curriculum and lesson navigation | **Pass** | Level 5 Modules 1–3 appeared in the Curriculum list. Module 3 introduction opened; tapping an underlined `event` word showed its definition. |
+| Prediction feedback | **Pass** | Selecting the correct `3` answer and checking it advanced mastery from 15% to 40%. |
+| Offline lesson experiment | **Pass** | The Run action sent the Module 3 project to Sandbox Prototype. The sandbox reported `Delegate Actions and Send App Events` completed cleanly (generation 0, recoveries 0). In its WebView, Add task created Task 1 and Remove deleted it and displayed `Removed Task 1`. No stale `runId` warning appeared in this run. |
+| Small-screen code readability | **Issue observed** | Long code lines are clipped at the right edge in lesson cards. A horizontal swipe over the code block did not expose the hidden text during this check. This needs a follow-up usability fix and device retest. |
+| Airplane Mode / stale `runId` warning scenario | **Not Tested** | The app-specific old-stale-`runId` scenario was not exercised. |
+| Release APK / complete curriculum | **Not Tested** | Levels 6–9 remain unauthored; release APK build and installation remain pending. |
+
+The screen navigation and running lesson experiment work on this device. Resolve the narrow-screen code visibility issue before treating lesson screens as fully verified on Pixel 3a.
