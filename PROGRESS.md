@@ -1,7 +1,7 @@
 # JS First Principles & DOM Lab — Project Progress
 
-**Last Updated:** 2026-12-12 (Africa/Kigali)  
-**Current Phase:** Phase 3 — Learning system (Level 1 Modules 1–5, Level 2 Modules 1–5, and Level 3 Modules 1–3 complete; continue with Level 3 Module 4)
+**Last Updated:** 2026-12-13 (Africa/Kigali)
+**Current Phase:** Phase 3 — Learning system (Level 1 Modules 1–5, Level 2 Modules 1–5, and Level 3 Modules 1–4 complete; continue with Level 3 Module 5)
 
 Status Legend:
 - `Completed`: Implemented and verified on current environment.
@@ -17,7 +17,7 @@ Status Legend:
 | :--- | :--- | :--- | :--- |
 | **Phase 1** | Inspection, architecture, dependencies, risks, sandbox-recovery & module-loading prototypes | **Completed on current host** | Flutter `3.50.3` / Dart `3.14.3`; current test suite, Android builds, and existing sandbox prototypes verified. |
 | **Phase 2** | Foundation: structure, drawer, themes, settings basics, home, onboarding, local database | **Completed on current host and Pixel 3a** | Foundation screens, settings, and persistence pass host tests; prior debug/release device checks are recorded below. |
-| **Phase 3** | Learning system: curriculum, lessons, exercises, progress (Level 1 first, then Levels 2–9) | **In progress** | Level 1 Modules 1–5, Level 2 Modules 1–5, and Level 3 Modules 1–3 are host-verified. Level 3 Modules 4–5 and Levels 4–9 remain to be authored. Device checks for new content are deferred until all modules are complete. |
+| **Phase 3** | Learning system: curriculum, lessons, exercises, progress (Level 1 first, then Levels 2–9) | **In progress** | Level 1 Modules 1–5, Level 2 Modules 1–5, and Level 3 Modules 1–4 are host-verified. Level 3 Module 5 and Levels 4–9 remain to be authored. Device checks for new content are deferred until all modules are complete. |
 | **Phase 4** | JavaScript Lab: editor, sandbox, preview, console, errors | **Not Started** | — |
 | **Phase 5** | Inspectors and visualizers (DOM tree, Event inspector, Execution/Scope/Prototype/Event Loop) | **Not Started** | — |
 | **Phase 6** | Modules, Browser APIs and bundled libraries | **Not Started** | — |
@@ -38,7 +38,7 @@ Status Legend:
 
 ### Part I — Learning Experience & Curriculum (Sections 4–5)
 - [x] First-Principles 7-stage lesson structure (Intro, Mental Model, Demo, Predict, Experiment, Explain, Assessment) — **Completed for Level 1** (prediction result remains gated until an answer is recorded)
-- [x] Curriculum Levels 1–9 — **Partial** (Level 1 has 9 enriched lessons in 5 modules; Level 2 has 5 and Level 3 has 3 original host-verified lessons; the remaining Level 3 modules and Levels 4–9 are not yet authored)
+- [x] Curriculum Levels 1–9 — **Partial** (Level 1 has 9 enriched lessons in 5 modules; Level 2 has 5 and Level 3 has 4 original host-verified lessons; Level 3 Module 5 and Levels 4–9 are not yet authored)
 
 ### Part II — Interactive Laboratory (Sections 6–10)
 - [ ] Code Lab & Playground UI (`re_editor` multi-file tabs, toolbar, mobile/desktop preview) — **Not Started** (Phase 4)
@@ -324,4 +324,19 @@ Scope: pending/fulfilled/rejected states; then/catch/finally behavior; chaining,
 | Pixel 3a / Android checks | **Not Tested** | Device checks wait until all curriculum modules are authored. |
 | Debug/release APK with Level 3 Module 3 | **Not Tested** | APK builds and device checks are deferred until the full curriculum is authored. |
 
-**Next exact step:** author Level 3 Module 4 (`async`/`await` and Data Loading) as one full original lesson. Use local mock data so the feature is fully offline; explain async function return promises, await suspension/resumption, JSON conversion, and loading/error states. Verify every example in Firefox, then run Flutter analysis/tests, update both curriculum documents, and commit in the app repository.
+**Historical next step (completed):** author Level 3 Module 4 (`async`/`await` and Data Loading) using local mock responses and verify its success/error states in Firefox. The lesson and verification are recorded below.
+
+## Level 3 — Module 4 content (2026-12-13)
+
+Scope: async function return values, await suspension and resumption, JSON body parsing, HTTP status handling, network rejection, loading/success/error states, and offline mock data. The lesson does not rely on an external server.
+
+| Check | Result | Evidence |
+| :--- | :--- | :--- |
+| Content and interaction | **Implemented** | Added an analogy, nine tappable word labels, four-step data-flow diagram, 14 per-line demo notes, two annotated worked examples, prediction, clickable offline DOM experiment, quiz, HTTP/Fetch self-check, hints, model answers, and error-state variation. |
+| Async/browser examples | **Pass in browser** | Firefox 162 ran all 5 lesson code snippets. Also checked a rejected mock variation. Promise order, success text, HTTP fallback, rejection fallback, and Promise.all ordering matched. No live network request was made. |
+| `flutter analyze` | **Pass** | No issues found. |
+| `flutter test` | **Pass** | All 43 tests passed after correcting the expected line-note count from 15 to 14; the actual code has 14 lines and each line is annotated. |
+| Pixel 3a / Android checks | **Not Tested** | Device checks remain deferred until every module is authored. |
+| Debug/release APK with Level 3 Module 4 | **Not Tested** | APK builds and device checks are deferred until the complete curriculum is authored. |
+
+**Next exact step:** author Level 3 Module 5 (`Races, Cancellation & Recovery`) as one complete original lesson. Explain stale-result races, AbortController with browser Fetch, what cancellation cannot stop, and recovery/cleanup patterns using local controlled promises; test the browser examples in Firefox, then run Flutter analysis/tests, update both curriculum documents, and commit in the app repository.

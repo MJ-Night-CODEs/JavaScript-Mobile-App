@@ -259,6 +259,31 @@ void main() {
     );
   });
 
+  test('Level 3 Module 4 is a complete, enriched lesson', () {
+    final module = level3Modules.singleWhere(
+      (item) => item.id == 'l3_m4_async_data_loading',
+    );
+
+    expect(module.lessons, hasLength(1));
+    final lesson = module.lessons.single;
+    expect(lesson.id, 'l3_async_await_data_loading');
+    expect(availableLessons, contains(lesson));
+    expect(lesson.analogy, isNotEmpty);
+    expect(lesson.tokenDefinitions.length, greaterThanOrEqualTo(9));
+    expect(lesson.mentalModel.steps, hasLength(4));
+    expect(lesson.demoLineNotes, hasLength(14));
+    expect(lesson.workedExamples, hasLength(2));
+    expect(lesson.workedExamples[0].lineNotes, hasLength(13));
+    expect(lesson.workedExamples[1].lineNotes, hasLength(7));
+    expect(lesson.prediction.options, hasLength(4));
+    expect(lesson.experiment.thingsToTry, hasLength(2));
+    expect(lesson.exercises, hasLength(2));
+    expect(
+      lesson.exercises.every((exercise) => exercise.hints.length >= 2),
+      isTrue,
+    );
+  });
+
   test('Module 2 lessons include the enrichment elements', () {
     final module = level1Modules.singleWhere(
       (item) => item.id == 'l1_m2_bindings_types',
