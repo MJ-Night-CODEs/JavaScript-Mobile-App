@@ -6,6 +6,7 @@ import 'level2/module1_source_and_call_stack.dart';
 import 'level2/module2_scope_hoisting.dart';
 import 'level2/module3_functions_callbacks_closures.dart';
 import 'level2/module4_this_invocation.dart';
+import 'level2/module5_prototypes_classes_memory.dart';
 
 /// Locally bundled curriculum currently available in the learning flow.
 final level1Modules = <CurriculumModule>[
@@ -21,6 +22,7 @@ final level2Modules = <CurriculumModule>[
   level2Module2,
   level2Module3,
   level2Module4,
+  level2Module5,
 ];
 
 final allCurriculumModules = <CurriculumModule>[
