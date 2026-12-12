@@ -135,6 +135,43 @@ void main() {
     );
   });
 
+  test('Module 5 data and error lesson includes the enrichment elements', () {
+    final module = level1Modules.singleWhere(
+      (item) => item.id == 'l1_m5_data_syntax_errors',
+    );
+
+    expect(module.lessons, hasLength(1));
+    final lesson = module.lessons.single;
+    expect(lesson.contentVersion, 2, reason: lesson.id);
+    expect(lesson.analogy, isNotEmpty, reason: lesson.id);
+    expect(lesson.tokenDefinitions.length, greaterThanOrEqualTo(10));
+    expect(lesson.mentalModel.steps, hasLength(4), reason: lesson.id);
+    expect(lesson.demoLineNotes.length, greaterThanOrEqualTo(13));
+    expect(lesson.workedExamples, hasLength(2), reason: lesson.id);
+    for (final example in lesson.workedExamples) {
+      expect(example.expectedOutput, isNotEmpty, reason: example.title);
+      expect(
+        example.lineNotes.length,
+        greaterThanOrEqualTo(4),
+        reason: example.title,
+      );
+    }
+    expect(lesson.prediction.options.length, greaterThanOrEqualTo(2));
+    expect(lesson.experiment.thingsToTry, hasLength(2));
+    expect(lesson.exercises, hasLength(2));
+    expect(
+      lesson.exercises.every((exercise) => exercise.hints.length >= 2),
+      isTrue,
+      reason: lesson.id,
+    );
+    expect(
+      lesson.exercises.where(
+        (exercise) => exercise.type == AssessmentType.codeCompletion,
+      ),
+      hasLength(1),
+    );
+  });
+
   test('prediction and exercise outcomes determine mastery, not opening', () {
     final lesson = availableLessons.first;
     const calculator = MasteryCalculator();

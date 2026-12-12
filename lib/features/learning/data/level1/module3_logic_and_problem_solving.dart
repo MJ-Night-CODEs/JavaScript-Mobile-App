@@ -932,10 +932,28 @@ console.log('average total:', scores.reduce((sum, score) => sum + score, 0));'''
   ),
   _lesson(
     id: 'l1_destructuring_templates_errors',
+    contentVersion: 2,
     title: 'Destructuring, Spread, Templates & Errors',
     subtitle: 'Work with structured values and recover from expected failures',
     order: 9,
     minutes: 11,
+    analogy: 'Destructuring is like unpacking named items from a bag. Spread lays the bag’s top-level contents into a new bag; rest collects what is left. A template literal is a fill-in card, and try/catch is a safety net around an operation that may fail.',
+    tokenDefinitions: const {
+      'user': 'Binding name: refers to the original user object.',
+      'name': 'Binding: receives the name property from the object.',
+      'details': 'Rest binding: receives the object properties not already picked out.',
+      '...': 'Spread or rest syntax: its role depends on whether it expands or gathers values.',
+      'updated':
+          'Binding: refers to a new shallow copy with an added property.',
+      '`\${name}`':
+          'Template interpolation: inserts the current value into a string.',
+      'try': 'Block: contains code that may throw an exception.',
+      'catch': 'Block: handles an exception thrown by the matching try block.',
+      'error': 'Catch parameter: receives the thrown error value.',
+      'finally':
+          'Block: runs after try/catch whether parsing succeeds or fails.',
+      'JSON.parse': 'Method: converts valid JSON text into a JavaScript value, or throws for invalid text.',
+    },
     terms: const {
       'Destructuring': 'A concise way to read values from arrays or properties from objects into bindings.',
       'Spread': '`...` expands iterable elements or object properties into a new array or object.',
@@ -954,6 +972,12 @@ console.log('average total:', scores.reduce((sum, score) => sum + score, 0));'''
     modelCaption: 'Each syntax feature has a specific job.',
     model: 'object/array → destructure values → spread into a new container → format output → catch expected errors',
     connections: 'This combines bindings, objects, functions, and exceptions from earlier lessons.',
+    modelSteps: const [
+      'Read selected array positions or object properties into named bindings.',
+      'Use rest to gather leftovers, or spread to copy top-level values into another container.',
+      'Insert values into readable strings with a template literal.',
+      'Put a risky operation in try, handle a known failure in catch, and use finally for cleanup.',
+    ],
     demo: '''
 const user = { name: 'Ada', role: 'learner' };
 const { name, ...details } = user;
@@ -968,25 +992,156 @@ try {
 }''',
     notes: const [
       CodeLineNote(
+        lineLabel: 'Line 1',
+        explanation: '`user` refers to one object with two named properties.',
+      ),
+      CodeLineNote(
         lineLabel: 'Line 2',
-        explanation: '`name` is extracted and `details` gathers the remaining object properties.',
+        explanation: 'Object destructuring binds `name`; rest gathers the remaining `role` property in `details`.',
       ),
       CodeLineNote(
         lineLabel: 'Line 3',
-        explanation: 'Spread copies the top-level properties into a new object with `active` added.',
+        explanation: 'Object spread copies top-level properties from `details`; `active: true` is then added.',
       ),
       CodeLineNote(
         lineLabel: 'Line 4',
-        explanation:
-            'A template literal inserts the value of `name` into the string.',
+        explanation: 'Backticks create a template literal, and `\${name}` inserts the binding value.',
       ),
       CodeLineNote(
-        lineLabel: 'Lines 5–10',
-        explanation: '`catch` handles the parse error; `finally` runs afterward either way.',
+        lineLabel: 'Line 5',
+        explanation: '`try` begins the block whose operation could fail.',
+      ),
+      CodeLineNote(
+        lineLabel: 'Line 6',
+        explanation: '`JSON.parse` throws because this text is not valid JSON.',
+      ),
+      CodeLineNote(
+        lineLabel: 'Line 7',
+        explanation: 'This log would run only if parsing had succeeded.',
+      ),
+      CodeLineNote(
+        lineLabel: 'Line 8',
+        explanation:
+            '`catch` receives the thrown error in the local binding `error`.',
+      ),
+      CodeLineNote(
+        lineLabel: 'Line 9',
+        explanation: 'The handler displays a clear fallback message for this expected failure.',
+      ),
+      CodeLineNote(
+        lineLabel: 'Line 10',
+        explanation: '`finally` starts a block that runs after either success or failure.',
+      ),
+      CodeLineNote(
+        lineLabel: 'Line 11',
+        explanation: 'This completion message runs even though parsing failed.',
+      ),
+      CodeLineNote(
+        lineLabel: 'Line 12',
+        explanation: 'The closing brace ends the finally block.',
+      ),
+      CodeLineNote(
+        lineLabel: 'Line 13',
+        explanation: 'The closing brace ends the try/catch/finally statement.',
       ),
     ],
     output: 'Welcome, Ada!\nCould not read the data\nFinished',
     demoWhy: 'The invalid JSON string throws a `SyntaxError`. The catch block handles it, and the finally block runs after handling.',
+    workedExamples: const [
+      WorkedExample(
+        title: 'Copy an array and keep the original',
+        code: '''const [first, ...rest] = ['red', 'green', 'blue'];
+const palette = [first, ...rest, 'gold'];
+console.log(first, rest.join(', '));
+console.log(palette.join(', '));''',
+        expectedOutput: 'red green, blue\nred, green, blue, gold',
+        explanation: 'Array destructuring reads the first item and gathers the remaining items. Spreading those items into a new array leaves the source array unchanged.',
+        lineNotes: [
+          CodeLineNote(
+            lineLabel: 'Line 1',
+            explanation: '`first` receives the first string; `rest` gathers the two remaining strings.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 2',
+            explanation: 'The new array includes the first value, all values from `rest`, and one extra color.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 3',
+            explanation:
+                'Joining `rest` makes its two gathered values easy to read.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 4',
+            explanation:
+                'The second log shows all four values in the new array.',
+          ),
+        ],
+      ),
+      WorkedExample(
+        title: 'Choose a default and handle a bad value',
+        code: '''function labelFor(record) {
+  const { name = 'Guest' } = record;
+  return `Hello, \${name}`;
+}
+try {
+  console.log(labelFor({}));
+  JSON.parse('oops');
+} catch (error) {
+  console.log('Input could not be read');
+}''',
+        expectedOutput: 'Hello, Guest\nInput could not be read',
+        explanation: 'A destructuring default is used only when the property is missing or undefined. A later parsing error transfers control to catch.',
+        lineNotes: [
+          CodeLineNote(
+            lineLabel: 'Line 1',
+            explanation: '`labelFor` accepts one record object.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 2',
+            explanation: '`name` uses the fallback string because the empty object has no name property.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 3',
+            explanation:
+                'A template literal returns a greeting using the chosen name.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 4',
+            explanation: 'The closing brace ends the function.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 5',
+            explanation:
+                '`try` begins the block containing the operations to attempt.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 6',
+            explanation: 'Calling the function logs `Hello, Guest`.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 7',
+            explanation:
+                'Parsing this text throws because it is not valid JSON.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 8',
+            explanation: '`catch` begins the recovery block and binds the thrown value to `error`.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 9',
+            explanation: 'The recovery message is logged instead of letting the exception escape.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 10',
+            explanation: 'This brace closes the catch block.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 11',
+            explanation: 'This brace closes the try/catch statement.',
+          ),
+        ],
+      ),
+    ],
     question: 'Which values are logged after destructuring and spreading?',
     predictionCode: '''
 const point = { x: 2, y: 5 };
