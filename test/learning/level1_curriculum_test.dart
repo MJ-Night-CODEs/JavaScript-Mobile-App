@@ -384,6 +384,31 @@ void main() {
     );
   });
 
+  test('Level 4 Module 4 is a complete, enriched lesson', () {
+    final module = level4Modules.singleWhere(
+      (item) => item.id == 'l4_m4_forms_rendering',
+    );
+
+    expect(module.lessons, hasLength(1));
+    final lesson = module.lessons.single;
+    expect(lesson.id, 'l4_forms_rendering');
+    expect(availableLessons, contains(lesson));
+    expect(lesson.analogy, isNotEmpty);
+    expect(lesson.tokenDefinitions.length, greaterThanOrEqualTo(10));
+    expect(lesson.mentalModel.steps, hasLength(4));
+    expect(lesson.demoLineNotes, hasLength(8));
+    expect(lesson.workedExamples, hasLength(2));
+    expect(lesson.workedExamples[0].lineNotes, hasLength(8));
+    expect(lesson.workedExamples[1].lineNotes, hasLength(9));
+    expect(lesson.prediction.options, hasLength(4));
+    expect(lesson.experiment.thingsToTry, hasLength(2));
+    expect(lesson.exercises, hasLength(2));
+    expect(
+      lesson.exercises.every((exercise) => exercise.hints.length >= 2),
+      isTrue,
+    );
+  });
+
   test('Module 2 lessons include the enrichment elements', () {
     final module = level1Modules.singleWhere(
       (item) => item.id == 'l1_m2_bindings_types',
