@@ -44,7 +44,7 @@ All Level 1 lesson IDs remain stable so existing progress is preserved. New leve
 | Level / module | Planned lesson coverage | Book connection | Status |
 | --- | --- | --- | --- |
 | **1 Foundations / 1 Runtime, HTML/CSS/JS & Syntax** | What JavaScript is and where it runs; statements, expressions, syntax, and errors | Chapters 1–2, Appendix D | **Enriched; device follow-up pending** |
-| **1 / 2 Variables, Primitives & References** | `var`, `let`, `const`; primitive and object values; strings, numbers, booleans, `null`, `undefined`, `BigInt`, symbols; reassignment versus mutation | Chapters 2, 12, 13, 15 | **Enrichment next** |
+| **1 / 2 Variables, Primitives & References** | `var`, `let`, `const`; primitive and object values; strings, numbers, booleans, `null`, `undefined`, `BigInt`, symbols; reassignment versus mutation | Chapters 2, 12, 13, 15 | **Enriched and host-verified.** Two lessons, stable IDs, content version 2; Node examples and all 31 Flutter tests passed. Phone check deferred until the full curriculum is authored. |
 | **1 / 3 Logic, Decisions & Functions** | Operators, coercion, comparisons, truthiness, conditions, loops, functions, parameters, return values, arrow functions | Chapters 2, 12, 13, 17, 19 | **Enrichment planned** |
 | **1 / 4 Arrays & Objects** | Arrays, object literals, references, mutation, `map`, `filter`, `reduce`, `forEach`, `find`, `some`, `every` | Chapters 15, 17, 20 | **Enrichment planned** |
 | **1 / 5 Data Patterns & Error Handling** | Destructuring, spread/rest, template literals, `try`/`catch`/`finally`, practical debugging | Chapters 2, 12, 13, 19, Appendix D | **Enrichment planned** |
