@@ -1,7 +1,7 @@
 # JS First Principles & DOM Lab — Project Progress
 
 **Last Updated:** 2026-12-12 (Africa/Kigali)  
-**Current Phase:** Phase 3 — Learning system (Level 1 Modules 1–5 and Level 2 Modules 1–5 complete; continue with Level 3 Module 1)
+**Current Phase:** Phase 3 — Learning system (Level 1 Modules 1–5, Level 2 Modules 1–5, and Level 3 Module 1 complete; continue with Level 3 Module 2)
 
 Status Legend:
 - `Completed`: Implemented and verified on current environment.
@@ -17,7 +17,7 @@ Status Legend:
 | :--- | :--- | :--- | :--- |
 | **Phase 1** | Inspection, architecture, dependencies, risks, sandbox-recovery & module-loading prototypes | **Completed on current host** | Flutter `3.50.3` / Dart `3.14.3`; current test suite, Android builds, and existing sandbox prototypes verified. |
 | **Phase 2** | Foundation: structure, drawer, themes, settings basics, home, onboarding, local database | **Completed on current host and Pixel 3a** | Foundation screens, settings, and persistence pass host tests; prior debug/release device checks are recorded below. |
-| **Phase 3** | Learning system: curriculum, lessons, exercises, progress (Level 1 first, then Levels 2–9) | **In progress** | Level 1 Modules 1–5 and Level 2 Modules 1–5 are host-verified. Levels 3–9 remain to be authored. Device checks for new content are deferred until all modules are complete. |
+| **Phase 3** | Learning system: curriculum, lessons, exercises, progress (Level 1 first, then Levels 2–9) | **In progress** | Level 1 Modules 1–5, Level 2 Modules 1–5, and Level 3 Module 1 are host-verified. Level 3 Modules 2–5 and Levels 4–9 remain to be authored. Device checks for new content are deferred until all modules are complete. |
 | **Phase 4** | JavaScript Lab: editor, sandbox, preview, console, errors | **Not Started** | — |
 | **Phase 5** | Inspectors and visualizers (DOM tree, Event inspector, Execution/Scope/Prototype/Event Loop) | **Not Started** | — |
 | **Phase 6** | Modules, Browser APIs and bundled libraries | **Not Started** | — |
@@ -38,7 +38,7 @@ Status Legend:
 
 ### Part I — Learning Experience & Curriculum (Sections 4–5)
 - [x] First-Principles 7-stage lesson structure (Intro, Mental Model, Demo, Predict, Experiment, Explain, Assessment) — **Completed for Level 1** (prediction result remains gated until an answer is recorded)
-- [x] Curriculum Levels 1–9 — **Partial** (Level 1 has 9 enriched lessons in 5 modules; Level 2 has 5 original host-verified lessons; Levels 3–9 are not yet authored)
+- [x] Curriculum Levels 1–9 — **Partial** (Level 1 has 9 enriched lessons in 5 modules; Level 2 has 5 and Level 3 has 1 original host-verified lesson; the remaining Level 3 modules and Levels 4–9 are not yet authored)
 
 ### Part II — Interactive Laboratory (Sections 6–10)
 - [ ] Code Lab & Playground UI (`re_editor` multi-file tabs, toolbar, mobile/desktop preview) — **Not Started** (Phase 4)
@@ -277,4 +277,21 @@ Scope: own and inherited properties, prototype-chain lookup, `Object.create`, cl
 | Pixel 3a / Android checks | **Not Tested** | Device checks wait until all curriculum modules are authored. |
 | Debug/release APK with Level 2 Module 5 | **Not Tested** | APK builds and phone checks are deferred until the full curriculum is authored. |
 
-**Next exact step:** begin Level 3 Module 1 (`Event Loop & Scheduling`) as one complete original lesson in a new Level 3 data file. Cover synchronous stack work, host tasks, promise microtasks, queue ordering, and rendering checkpoints with portable examples and line notes; then run every JavaScript example, Flutter analysis and tests, update both curriculum documents, and commit in the app repository.
+**Historical next step (completed):** author Level 3 Module 1 (`Event Loop & Scheduling`) and verify its callback order in a browser-capable runtime. The lesson and check results are recorded below.
+
+## Level 3 — Module 1 content (2026-12-12)
+
+Scope: synchronous execution, call stack completion, browser tasks, promise and `queueMicrotask` microtasks, microtask checkpoints, and optional rendering opportunities. The lesson distinguishes the useful beginner diagram from the HTML Standard's multiple task-source scheduling model.
+
+| Check | Result | Evidence |
+| :--- | :--- | :--- |
+| Content and interaction | **Implemented** | Added an original analogy, eight tappable word labels, a four-step scheduler diagram, five line-by-line demo notes, two worked examples with line notes, prediction, interactive DOM Try experiment, quiz, synchronous code exercise, hints and solution. |
+| Event-loop JavaScript examples | **Pass in browser** | Firefox 162 headless ran all 6 snippets: demo, both worked examples, prediction, DOM experiment, and exercise solution. Outputs matched. The DOM experiment finished with `Timer task ran`. |
+| Browser output order | **Pass** | Firefox observed `script start`, `script end`, promise microtask, queued microtask, nested microtask, timer task. The ordering matches MDN and WHATWG guidance. |
+| `flutter analyze` | **Pass** | No issues found. |
+| `flutter test` | **Pass** | All 40 tests passed, including Level 3 catalog and lesson coverage assertions. |
+| Book figure review | **Resolved** | The figure is PDF page 52 (printed page 36), not printed page 52. Full-page rendering makes the labels readable: Figure 3-2 shows `prompt`; Figure 3-3 shows `alert`. It does not add a unique event-loop concept; its modernized browser-dialog context is mapped to Level 6 Module 4. |
+| Pixel 3a / Android checks | **Not Tested** | New curriculum content remains queued for device testing after all modules are authored. |
+| Debug/release APK with Level 3 Module 1 | **Not Tested** | APK builds and device checks are deferred until the complete curriculum is authored. |
+
+**Next exact step:** author Level 3 Module 2 (`Timers & Callbacks`) as one complete original lesson. Cover timer delay and clamping caveats, interval repetition and cleanup, callback state, and cancellation limits; verify browser-timer examples in Firefox, then run Flutter analysis/tests, update both curriculum documents, and commit in the app repository.
