@@ -1,7 +1,7 @@
 # JS First Principles & DOM Lab — Project Progress
 
 **Last Updated:** 2026-12-13 (Africa/Kigali)
-**Current Phase:** Phase 3 — Learning system (Levels 1–3 complete; continue with Level 4 Module 1)
+**Current Phase:** Phase 3 — Learning system (Levels 1–3 complete and Level 4 Module 1 complete; continue with Level 4 Module 2)
 
 Status Legend:
 - `Completed`: Implemented and verified on current environment.
@@ -17,7 +17,7 @@ Status Legend:
 | :--- | :--- | :--- | :--- |
 | **Phase 1** | Inspection, architecture, dependencies, risks, sandbox-recovery & module-loading prototypes | **Completed on current host** | Flutter `3.50.3` / Dart `3.14.3`; current test suite, Android builds, and existing sandbox prototypes verified. |
 | **Phase 2** | Foundation: structure, drawer, themes, settings basics, home, onboarding, local database | **Completed on current host and Pixel 3a** | Foundation screens, settings, and persistence pass host tests; prior debug/release device checks are recorded below. |
-| **Phase 3** | Learning system: curriculum, lessons, exercises, progress (Level 1 first, then Levels 2–9) | **In progress** | All modules for Levels 1–3 are host-verified (9 Level 1 lessons, 5 Level 2 lessons, 5 Level 3 lessons). Levels 4–9 remain to be authored. Device checks for new content are deferred until all modules are complete. |
+| **Phase 3** | Learning system: curriculum, lessons, exercises, progress (Level 1 first, then Levels 2–9) | **In progress** | Levels 1–3 are host-verified and Level 4 Module 1 is browser-verified (20 lessons total). Level 4 Modules 2–4 and Levels 5–9 remain. Device checks for new content are deferred until all modules are complete. |
 | **Phase 4** | JavaScript Lab: editor, sandbox, preview, console, errors | **Not Started** | — |
 | **Phase 5** | Inspectors and visualizers (DOM tree, Event inspector, Execution/Scope/Prototype/Event Loop) | **Not Started** | — |
 | **Phase 6** | Modules, Browser APIs and bundled libraries | **Not Started** | — |
@@ -38,7 +38,7 @@ Status Legend:
 
 ### Part I — Learning Experience & Curriculum (Sections 4–5)
 - [x] First-Principles 7-stage lesson structure (Intro, Mental Model, Demo, Predict, Experiment, Explain, Assessment) — **Completed for Level 1** (prediction result remains gated until an answer is recorded)
-- [x] Curriculum Levels 1–9 — **Partial** (Levels 1–3 are complete with 19 host-verified lessons; Levels 4–9 are not yet authored)
+- [x] Curriculum Levels 1–9 — **Partial** (Levels 1–3 and Level 4 Module 1 are complete with 20 original verified lessons; Level 4 Modules 2–4 and Levels 5–9 are not yet authored)
 
 ### Part II — Interactive Laboratory (Sections 6–10)
 - [ ] Code Lab & Playground UI (`re_editor` multi-file tabs, toolbar, mobile/desktop preview) — **Not Started** (Phase 4)
@@ -354,4 +354,19 @@ Scope: stale-result races, request versions, Promise.race limits, AbortControlle
 | Pixel 3a / Android checks | **Not Tested** | Device checks remain deferred until all curriculum modules are authored. |
 | Debug/release APK with Level 3 Module 5 | **Not Tested** | APK builds and device checks are deferred until the complete curriculum is authored. |
 
-**Next exact step:** begin Level 4 Module 1 (`From Markup to a DOM Tree`) with an original lesson about semantic HTML, browser parsing, element/attribute/text nodes, parent-child links, and the difference between source markup and the live DOM. Run every HTML/CSS/DOM example in Firefox (not Node), then run Flutter analysis/tests, update both curriculum documents, and commit in the app repository.
+**Historical next step (completed):** author Level 4 Module 1 (`From Markup to a DOM Tree`) and verify the parsing and DOM examples in Firefox. The lesson and checks are recorded below.
+
+## Level 4 — Module 1 content (2026-12-13)
+
+Scope: semantic markup; browser parsing; Document, element, attribute, and text nodes; parent/child relationships; `children` versus `childNodes`; creating elements; and safe text insertion. Examples use the browser DOM.
+
+| Check | Result | Evidence |
+| :--- | :--- | :--- |
+| Content and interaction | **Implemented** | Added an analogy, ten tappable word labels, a four-step DOM tree diagram, six line-by-line demo notes, two worked examples with line notes, prediction, clickable element-creation experiment, quiz, behavioral DOM exercise, hints and solution. |
+| DOM examples | **Pass in browser** | Firefox 162 ran all 6 snippets: demo, two worked examples, prediction, interactive DOM experiment, and behavioral solution. Parsing, node counts, button update, and safe literal text matched. |
+| `flutter analyze` | **Pass** | No issues found. |
+| `flutter test` | **Pass** | All 45 tests passed, including Level 4 catalog and enrichment assertions. |
+| Pixel 3a / Android checks | **Not Tested** | Device checks remain deferred until all curriculum modules are authored. |
+| Debug/release APK with Level 4 Module 1 | **Not Tested** | APK builds and device checks are deferred until the complete curriculum is authored. |
+
+**Next exact step:** author Level 4 Module 2 (`Finding and Traversing Nodes`) with original browser examples for selectors, `document`/`window`, traversal, and static versus live collections. Run each DOM example in Firefox, then run Flutter analysis/tests, update both curriculum documents, and commit in the app repository.
