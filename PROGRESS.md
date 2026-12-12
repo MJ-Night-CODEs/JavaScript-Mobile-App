@@ -1,7 +1,7 @@
 # JS First Principles & DOM Lab — Project Progress
 
 **Last Updated:** 2026-12-12 (Africa/Kigali)  
-**Current Phase:** Phase 3 — Learning system (Level 1 Modules 1–5 and Level 2 Modules 1–3 complete; continue with Level 2 Module 4)
+**Current Phase:** Phase 3 — Learning system (Level 1 Modules 1–5 and Level 2 Modules 1–4 complete; continue with Level 2 Module 5)
 
 Status Legend:
 - `Completed`: Implemented and verified on current environment.
@@ -17,7 +17,7 @@ Status Legend:
 | :--- | :--- | :--- | :--- |
 | **Phase 1** | Inspection, architecture, dependencies, risks, sandbox-recovery & module-loading prototypes | **Completed on current host** | Flutter `3.50.3` / Dart `3.14.3`; current test suite, Android builds, and existing sandbox prototypes verified. |
 | **Phase 2** | Foundation: structure, drawer, themes, settings basics, home, onboarding, local database | **Completed on current host and Pixel 3a** | Foundation screens, settings, and persistence pass host tests; prior debug/release device checks are recorded below. |
-| **Phase 3** | Learning system: curriculum, lessons, exercises, progress (Level 1 first, then Levels 2–9) | **In progress** | Level 1 Modules 1–5 and Level 2 Modules 1–3 are host-verified. Level 2 Modules 4–5 and Levels 3–9 remain to be authored. Device checks for new content are deferred until all modules are complete. |
+| **Phase 3** | Learning system: curriculum, lessons, exercises, progress (Level 1 first, then Levels 2–9) | **In progress** | Level 1 Modules 1–5 and Level 2 Modules 1–4 are host-verified. Level 2 Module 5 and Levels 3–9 remain to be authored. Device checks for new content are deferred until all modules are complete. |
 | **Phase 4** | JavaScript Lab: editor, sandbox, preview, console, errors | **Not Started** | — |
 | **Phase 5** | Inspectors and visualizers (DOM tree, Event inspector, Execution/Scope/Prototype/Event Loop) | **Not Started** | — |
 | **Phase 6** | Modules, Browser APIs and bundled libraries | **Not Started** | — |
@@ -38,7 +38,7 @@ Status Legend:
 
 ### Part I — Learning Experience & Curriculum (Sections 4–5)
 - [x] First-Principles 7-stage lesson structure (Intro, Mental Model, Demo, Predict, Experiment, Explain, Assessment) — **Completed for Level 1** (prediction result remains gated until an answer is recorded)
-- [x] Curriculum Levels 1–9 — **Partial** (Level 1 has 9 enriched lessons in 5 modules; Level 2 Modules 1–3 each have one original host-verified lesson; remaining Level 2 modules and Levels 3–9 are not yet authored)
+- [x] Curriculum Levels 1–9 — **Partial** (Level 1 has 9 enriched lessons in 5 modules; Level 2 Modules 1–4 each have one original host-verified lesson; remaining Level 2 Module 5 and Levels 3–9 are not yet authored)
 
 ### Part II — Interactive Laboratory (Sections 6–10)
 - [ ] Code Lab & Playground UI (`re_editor` multi-file tabs, toolbar, mobile/desktop preview) — **Not Started** (Phase 4)
@@ -247,4 +247,19 @@ Scope: first-class and higher-order functions, callbacks, lexical capture, closu
 | Pixel 3a / Android checks | **Not Tested** | Device checks wait until all curriculum modules are authored. |
 | Debug/release APK with Level 2 Module 3 | **Not Tested** | APK builds and phone checks are deferred until the full curriculum is authored. |
 
-**Next exact step:** author Level 2 Module 4 (`this` and Function Invocation) as one complete original lesson. Cover method calls, detached calls, strict/module behavior, `call`, `apply`, `bind`, and constructor calls with runnable examples and line notes; then run Node snippets, Flutter analysis and tests, update both curriculum documents, and commit in the app repository.
+**Historical next step (completed):** author Level 2 Module 4 (`this` and Function Invocation), covering call-site receivers and explicit invocation forms. Its implementation and verification are recorded below.
+
+## Level 2 — Module 4 content (2026-12-12)
+
+Scope: method and detached calls, strict-mode plain calls, call/apply/bind, constructor calls with `new`, and lexical `this` in arrows. Added one complete original lesson.
+
+| Check | Result | Evidence |
+| :--- | :--- | :--- |
+| Content and interaction | **Implemented** | Added an original analogy, eight tappable word labels, four-step receiver diagram, eight line-by-line demo notes, three worked examples with annotations, prediction, sandbox Try items, quiz, code exercise, hints and reference solution. |
+| Level 2 JavaScript examples | **Pass** | Node.js 22.22.1 ran all 6 snippets (demo, 3 worked examples, prediction, experiment); outputs matched. Bound-receiver behavioral case passed. |
+| `flutter analyze` | **Pass** | No issues found. |
+| `flutter test` | **Pass** | All 38 tests passed, including the Module 4 regression test. |
+| Pixel 3a / Android checks | **Not Tested** | Device checks wait until all curriculum modules are authored. |
+| Debug/release APK with Level 2 Module 4 | **Not Tested** | APK builds and phone checks are deferred until the full curriculum is authored. |
+
+**Next exact step:** author Level 2 Module 5 (`Prototypes, Classes & Memory`) as one complete lesson in the next Level 2 data file. Explain property lookup, prototype chains, class syntax, copying versus shared nested references, and garbage-collection reachability with original examples; run Node examples, analysis and tests, update both curriculum records, and commit in the app repository.
