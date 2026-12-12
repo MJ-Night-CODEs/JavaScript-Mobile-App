@@ -692,10 +692,25 @@ console.log(greet());''',
   ),
   _lesson(
     id: 'l1_arrays_objects_methods',
+    contentVersion: 2,
     title: 'Arrays, Objects & Array Methods',
     subtitle: 'Represent related data and transform collections',
     order: 8,
     minutes: 11,
+    analogy: 'An array is like a row of labeled boxes, one for each position. Array methods are different tools: `map` changes every item, `filter` keeps matches, `find` picks the first match, `some` and `every` answer questions, and `reduce` combines the row into one result.',
+    tokenDefinitions: const {
+      'products': 'Variable name: refers to an array of product objects.',
+      'name': 'Object property: stores the product name as a string.',
+      'price': 'Object property: stores the product price as a number.',
+      'map': 'Array method: calls a function for each item and returns a new array of results.',
+      'filter': 'Array method: returns a new array containing only items that pass a test.',
+      'reduce': 'Array method: combines items into one accumulated value.',
+      'find': 'Array method: returns the first item that passes a test, or undefined.',
+      'some': 'Array method: returns true if at least one item passes a test.',
+      'every': 'Array method: returns true if all items pass a test.',
+      'forEach': 'Array method: visits each item for a side effect and returns undefined.',
+      'product': 'Callback parameter: receives the current product item during an array method.',
+    },
     terms: const {
       'Array': 'An ordered collection indexed from zero.',
       'Object':
@@ -715,6 +730,12 @@ console.log(greet());''',
     modelCaption: 'Transform, select, locate, test, visit, or combine.',
     model: 'items → callback applied to each item → new collection or accumulated result',
     connections: 'The callbacks passed to these methods are functions, joining collection processing to the previous lesson.',
+    modelSteps: const [
+      'Start with an array of items, such as product records.',
+      'Choose the question you need to answer: change, keep, find, test, visit, or combine.',
+      'Give the method a callback that describes what to do with one item.',
+      'Use the method’s result: often a new array, one item, a Boolean, or one accumulated value.',
+    ],
     demo: '''
 const products = [
   { name: 'Book', price: 8 },
@@ -723,11 +744,23 @@ const products = [
 const names = products.map(product => product.name);
 const expensive = products.filter(product => product.price > 10);
 const total = products.reduce((sum, product) => sum + product.price, 0);
-console.log(names, expensive.length, total);''',
+console.log(names.join(', '), expensive.length, total);''',
     notes: const [
       CodeLineNote(
-        lineLabel: 'Lines 1–4',
-        explanation: 'Each array item is an object with named properties.',
+        lineLabel: 'Line 1',
+        explanation: '`products` refers to an array that will contain two product records.',
+      ),
+      CodeLineNote(
+        lineLabel: 'Line 2',
+        explanation: 'The first object describes one product using its `name` and `price` properties.',
+      ),
+      CodeLineNote(
+        lineLabel: 'Line 3',
+        explanation: 'The second object uses the same property shape but has different values.',
+      ),
+      CodeLineNote(
+        lineLabel: 'Line 4',
+        explanation: 'The closing bracket ends the array literal.',
       ),
       CodeLineNote(
         lineLabel: 'Line 5',
@@ -741,9 +774,80 @@ console.log(names, expensive.length, total);''',
         lineLabel: 'Line 7',
         explanation: '`reduce` starts at zero and adds each product price to the accumulator.',
       ),
+      CodeLineNote(
+        lineLabel: 'Line 8',
+        explanation: '`join` turns the names into readable text; the other two values show the match count and total price.',
+      ),
     ],
-    output: '[Book, Bag] 1 28',
+    output: 'Book, Bag 1 28',
     demoWhy: 'The names array has two strings, the filter keeps the Bag, and the reducer adds 8 + 20.',
+    workedExamples: const [
+      WorkedExample(
+        title: 'Ask questions about a collection',
+        code: '''const prices = [5, 12, 3];
+const firstLarge = prices.find(price => price > 10);
+const hasFree = prices.some(price => price === 0);
+const allPositive = prices.every(price => price > 0);
+console.log(firstLarge, hasFree, allPositive);''',
+        expectedOutput: '12 false true',
+        explanation: '`find` returns the first matching item, `some` asks whether any item matches, and `every` asks whether all items match.',
+        lineNotes: [
+          CodeLineNote(
+            lineLabel: 'Line 1',
+            explanation: '`prices` is an ordered array of three numbers.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 2',
+            explanation: '`find` checks values from left to right and returns the first one above 10, which is 12.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 3',
+            explanation: '`some` stops once it knows no price is zero; it returns false.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 4',
+            explanation:
+                'Every price is greater than zero, so `every` returns true.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 5',
+            explanation: 'The console receives the found number followed by the two Boolean answers.',
+          ),
+        ],
+      ),
+      WorkedExample(
+        title: 'forEach visits; map builds a result',
+        code: '''const names = ['Ada', 'Lin'];
+let visits = 0;
+names.forEach(name => { visits++; });
+const upperNames = names.map(name => name.toUpperCase());
+console.log(visits, upperNames.join(', '), names.join(', '));''',
+        expectedOutput: '2 ADA, LIN Ada, Lin',
+        explanation: '`forEach` runs an action for each item but does not create an output array. `map` creates a new array and leaves the original names unchanged.',
+        lineNotes: [
+          CodeLineNote(
+            lineLabel: 'Line 1',
+            explanation: '`names` contains two original strings.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 2',
+            explanation: '`visits` is a counter that starts at zero.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 3',
+            explanation: '`forEach` calls the callback twice, increasing the counter once for each name.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 4',
+            explanation: '`map` makes a separate array where each name is converted to uppercase.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 5',
+            explanation: 'The log shows two visits, the transformed array, and the unchanged original array.',
+          ),
+        ],
+      ),
+    ],
     question: 'What do `some`, `every`, `find`, and `forEach` produce here?',
     predictionCode: '''
 const values = [2, 4, 5];

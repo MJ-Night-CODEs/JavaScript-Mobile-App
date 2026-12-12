@@ -108,6 +108,33 @@ void main() {
     }
   });
 
+  test('Module 4 collection lesson includes the enrichment elements', () {
+    final module = level1Modules.singleWhere(
+      (item) => item.id == 'l1_m4_collections',
+    );
+
+    expect(module.lessons, hasLength(1));
+    final lesson = module.lessons.single;
+    expect(lesson.contentVersion, 2, reason: lesson.id);
+    expect(lesson.analogy, isNotEmpty, reason: lesson.id);
+    expect(lesson.tokenDefinitions.length, greaterThanOrEqualTo(10));
+    expect(lesson.mentalModel.steps, hasLength(4), reason: lesson.id);
+    expect(lesson.demoLineNotes.length, greaterThanOrEqualTo(8));
+    expect(lesson.workedExamples, hasLength(2), reason: lesson.id);
+    for (final example in lesson.workedExamples) {
+      expect(example.expectedOutput, isNotEmpty, reason: example.title);
+      expect(example.lineNotes, hasLength(5), reason: example.title);
+    }
+    expect(lesson.prediction.options.length, greaterThanOrEqualTo(2));
+    expect(lesson.experiment.thingsToTry, hasLength(2));
+    expect(lesson.exercises, hasLength(2));
+    expect(
+      lesson.exercises.every((exercise) => exercise.hints.length >= 2),
+      isTrue,
+      reason: lesson.id,
+    );
+  });
+
   test('prediction and exercise outcomes determine mastery, not opening', () {
     final lesson = availableLessons.first;
     const calculator = MasteryCalculator();
