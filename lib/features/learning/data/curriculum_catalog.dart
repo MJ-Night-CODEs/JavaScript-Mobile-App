@@ -17,6 +17,7 @@ import 'level4/module2_selectors_traversal.dart';
 import 'level4/module3_creating_updating_page.dart';
 import 'level4/module4_forms_rendering.dart';
 import 'level5/module1_event_basics.dart';
+import 'level5/module2_event_flow.dart';
 
 /// Locally bundled curriculum currently available in the learning flow.
 final level1Modules = <CurriculumModule>[
@@ -50,7 +51,7 @@ final level4Modules = <CurriculumModule>[
   level4Module4,
 ];
 
-final level5Modules = <CurriculumModule>[level5Module1];
+final level5Modules = <CurriculumModule>[level5Module1, level5Module2];
 
 final allCurriculumModules = <CurriculumModule>[
   ...level1Modules,
