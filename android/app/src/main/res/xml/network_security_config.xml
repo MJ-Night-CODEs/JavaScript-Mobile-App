@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Deny cleartext network traffic by default across the entire app. -->
+    <base-config cleartextTrafficPermitted="false" />
+    <!-- Permit cleartext HTTP strictly on loopback 127.0.0.1 for the local ES-module sandbox server. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>

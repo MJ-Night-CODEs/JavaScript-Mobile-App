@@ -1,0 +1,299 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../sandbox/application/sandbox_watchdog_controller.dart';
+import '../../sandbox/domain/virtual_file.dart';
+import '../domain/curriculum_models.dart';
+
+@immutable
+class BehavioralTestCaseResult {
+  const BehavioralTestCaseResult({
+    required this.description,
+    required this.passed,
+    required this.detail,
+  });
+
+  final String description;
+  final bool passed;
+  final String detail;
+}
+
+@immutable
+class ExerciseEvaluationResult {
+  const ExerciseEvaluationResult({
+    required this.passed,
+    required this.score,
+    required this.feedback,
+    this.testResults = const [],
+    this.isSelfCheck = false,
+  });
+
+  final bool passed;
+  final double score;
+  final String feedback;
+  final List<BehavioralTestCaseResult> testResults;
+  final bool isSelfCheck;
+}
+
+/// Executes behavioral JavaScript test assertions against learner code.
+abstract interface class BehavioralCodeRunner {
+  Future<List<BehavioralTestCaseResult>> runTests({
+    required String learnerCode,
+    required List<BehavioralTestCase> tests,
+  });
+}
+
+final behavioralCodeRunnerProvider = Provider<BehavioralCodeRunner>((ref) {
+  return SandboxBehavioralCodeRunner(ref);
+});
+
+/// Runs behavioral assertions inside the isolated WebView sandbox without
+/// keyword matching.
+class SandboxBehavioralCodeRunner implements BehavioralCodeRunner {
+  SandboxBehavioralCodeRunner(this._ref);
+
+  final Ref _ref;
+
+  @override
+  Future<List<BehavioralTestCaseResult>> runTests({
+    required String learnerCode,
+    required List<BehavioralTestCase> tests,
+  }) async {
+    final sandbox = _ref.read(sandboxWatchdogProvider);
+    if (sandbox.activeViewId == null) {
+      return [
+        const BehavioralTestCaseResult(
+          description: 'Sandbox Runtime Check',
+          passed: false,
+          detail:
+              'Sandbox WebView is not attached yet. Open on an Android device/emulator or wait for initialization.',
+        ),
+      ];
+    }
+
+    final harnessScript = buildBehavioralHarnessScript(
+      learnerCode: learnerCode,
+      tests: tests,
+    );
+
+    final project = VirtualProject(
+      id: 'assessment_harness',
+      name: 'Assessment Behavioral Runner',
+      useEsModules: false,
+      files: [
+        const VirtualFile(
+          path: 'index.html',
+          type: VirtualFileType.html,
+          content: '<div id="app"></div>',
+        ),
+        VirtualFile(
+          path: 'main.js',
+          type: VirtualFileType.javascript,
+          content: harnessScript,
+        ),
+      ],
+    );
+
+    final controller = _ref.read(sandboxWatchdogProvider.notifier);
+    await controller.runProject(project, clearConsoleBeforeRun: false);
+
+    // Poll briefly for the `__JSLAB_ASSESSMENT__:` marker emitted via console/bridge.
+    final deadline = DateTime.now().add(const Duration(seconds: 4));
+    while (DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      final current = _ref.read(sandboxWatchdogProvider);
+      for (final entry in current.logs.reversed) {
+        if (entry.message.startsWith('__JSLAB_ASSESSMENT__:')) {
+          final jsonStr = entry.message.substring('__JSLAB_ASSESSMENT__:'.length);
+          return parseHarnessOutput(jsonStr, tests);
+        }
+        if (entry.severity == SandboxLogSeverity.error &&
+            current.status == SandboxRunStatus.completed) {
+          return [
+            BehavioralTestCaseResult(
+              description: 'Code Execution',
+              passed: false,
+              detail: entry.message,
+            ),
+          ];
+        }
+      }
+      if (current.status == SandboxRunStatus.stopped ||
+          current.status == SandboxRunStatus.error) {
+        return [
+          BehavioralTestCaseResult(
+            description: 'Execution Guard',
+            passed: false,
+            detail: current.statusMessage,
+          ),
+        ];
+      }
+    }
+
+    return [
+      const BehavioralTestCaseResult(
+        description: 'Timeout',
+        passed: false,
+        detail: 'Behavioral test run timed out before reporting results.',
+      ),
+    ];
+  }
+
+  /// Generates CSP-safe self-contained JS executing [learnerCode] then each [BehavioralTestCase].
+  static String buildBehavioralHarnessScript({
+    required String learnerCode,
+    required List<BehavioralTestCase> tests,
+  }) {
+    final testEntries = StringBuffer();
+    for (var i = 0; i < tests.length; i++) {
+      final t = tests[i];
+      testEntries.writeln(
+        '  { description: ${jsonEncode(t.description)}, run: function() { ${t.assertionScript} } },',
+      );
+    }
+
+    return '''
+$learnerCode
+;
+(function () {
+  const __tests = [
+$testEntries  ];
+  const __results = [];
+  for (let i = 0; i < __tests.length; i++) {
+    const t = __tests[i];
+    try {
+      const out = t.run();
+      if (out && typeof out === 'object' && 'passed' in out) {
+        __results.push({
+          description: t.description,
+          passed: Boolean(out.passed),
+          detail: String(out.detail || (out.passed ? 'Passed' : 'Failed'))
+        });
+      } else {
+        __results.push({
+          description: t.description,
+          passed: Boolean(out !== false),
+          detail: out === false ? 'Assertion returned false' : 'Passed'
+        });
+      }
+    } catch (err) {
+      __results.push({
+        description: t.description,
+        passed: false,
+        detail: err && err.message ? String(err.message) : String(err)
+      });
+    }
+  }
+  console.info('__JSLAB_ASSESSMENT__:' + JSON.stringify(__results));
+})();
+''';
+  }
+
+  static List<BehavioralTestCaseResult> parseHarnessOutput(
+    String rawJson,
+    List<BehavioralTestCase> fallbackTests,
+  ) {
+    try {
+      final decoded = jsonDecode(rawJson);
+      if (decoded is List) {
+        return [
+          for (final item in decoded)
+            if (item is Map)
+              BehavioralTestCaseResult(
+                description: (item['description'] as String?) ?? 'Test',
+                passed: (item['passed'] as bool?) ?? false,
+                detail: (item['detail'] as String?) ?? '',
+              ),
+        ];
+      }
+    } catch (_) {}
+    return [
+      for (final t in fallbackTests)
+        BehavioralTestCaseResult(
+          description: t.description,
+          passed: false,
+          detail: 'Could not parse behavioral test output.',
+        ),
+    ];
+  }
+}
+
+/// Evaluates multiple choice, predict output, find-the-error, behavioral coding,
+/// and honest self-check concept explanation exercises.
+class ExerciseEvaluator {
+  const ExerciseEvaluator(this._codeRunner);
+
+  final BehavioralCodeRunner _codeRunner;
+
+  Future<ExerciseEvaluationResult> evaluate({
+    required LessonExercise exercise,
+    int? selectedOptionIndex,
+    String? submittedCode,
+    bool selfCheckConfirmed = false,
+  }) async {
+    switch (exercise.type) {
+      case AssessmentType.multipleChoice:
+      case AssessmentType.predictOutput:
+      case AssessmentType.findTheError:
+        if (selectedOptionIndex == null) {
+          return const ExerciseEvaluationResult(
+            passed: false,
+            score: 0.0,
+            feedback: 'Select an answer before checking.',
+          );
+        }
+        final isCorrect = selectedOptionIndex == exercise.correctOptionIndex;
+        final specificFeedback =
+            exercise.wrongOptionFeedback[selectedOptionIndex];
+        return ExerciseEvaluationResult(
+          passed: isCorrect,
+          score: isCorrect ? 1.0 : 0.0,
+          feedback: isCorrect
+              ? exercise.explanation
+              : (specificFeedback ??
+                  'Not quite. ${exercise.explanation}'),
+        );
+
+      case AssessmentType.codeCompletion:
+      case AssessmentType.codeModification:
+      case AssessmentType.debugging:
+        final code = (submittedCode ?? '').trim();
+        if (code.isEmpty) {
+          return const ExerciseEvaluationResult(
+            passed: false,
+            score: 0.0,
+            feedback: 'Write or modify JavaScript code before running tests.',
+          );
+        }
+        final results = await _codeRunner.runTests(
+          learnerCode: code,
+          tests: exercise.behavioralTests,
+        );
+        final passedCount = results.where((r) => r.passed).length;
+        final total = results.isEmpty ? 1 : results.length;
+        final allPassed = results.isNotEmpty && passedCount == total;
+        return ExerciseEvaluationResult(
+          passed: allPassed,
+          score: passedCount / total,
+          feedback: allPassed
+              ? 'All behavioral tests passed! ${exercise.explanation}'
+              : '$passedCount of $total behavioral checks passed. Inspect failing cases below.',
+          testResults: results,
+        );
+
+      case AssessmentType.conceptExplanation:
+        // Never pretend to auto-grade free text; provide model answer + honest self-check.
+        return ExerciseEvaluationResult(
+          passed: selfCheckConfirmed,
+          score: selfCheckConfirmed ? 1.0 : 0.0,
+          isSelfCheck: true,
+          feedback: selfCheckConfirmed
+              ? 'Self-check completed. Compare your reasoning with the model explanation.'
+              : 'Compare your explanation against the model answer and check the criteria when ready.',
+        );
+    }
+  }
+}

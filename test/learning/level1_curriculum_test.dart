@@ -1,0 +1,165 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:js_first_principles_dom_lab/core/database/learning_repository.dart';
+import 'package:js_first_principles_dom_lab/features/learning/application/exercise_evaluator.dart';
+import 'package:js_first_principles_dom_lab/features/learning/data/curriculum_catalog.dart';
+import 'package:js_first_principles_dom_lab/features/learning/domain/curriculum_models.dart';
+import 'package:js_first_principles_dom_lab/features/learning/domain/mastery_calculator.dart';
+
+class _Runner implements BehavioralCodeRunner {
+  _Runner(this.results);
+
+  final List<BehavioralTestCaseResult> results;
+  String? learnerCode;
+
+  @override
+  Future<List<BehavioralTestCaseResult>> runTests({
+    required String learnerCode,
+    required List<BehavioralTestCase> tests,
+  }) async {
+    this.learnerCode = learnerCode;
+    return results;
+  }
+}
+
+void main() {
+  test('Level 1 catalog has ordered, unique lessons with all seven stages', () {
+    final lessons = availableLessons;
+
+    expect(lessons, hasLength(9));
+    expect(lessons.map((lesson) => lesson.id).toSet(), hasLength(9));
+    expect(lessons.map((lesson) => lesson.orderIndex), [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+    ]);
+
+    for (final module in level1Modules) {
+      expect(module.lessons, isNotEmpty);
+      for (final lesson in module.lessons) {
+        expect(lesson.moduleId, module.id, reason: lesson.id);
+        expect(lesson.introduction, isNotEmpty, reason: lesson.id);
+        expect(lesson.mentalModel.asciiOrSteps, isNotEmpty, reason: lesson.id);
+        expect(lesson.demoCode, isNotEmpty, reason: lesson.id);
+        expect(lesson.prediction.options, isNotEmpty, reason: lesson.id);
+        expect(lesson.experiment.starterJs, isNotEmpty, reason: lesson.id);
+        expect(lesson.explanationSummary, isNotEmpty, reason: lesson.id);
+        expect(lesson.exercises, isNotEmpty, reason: lesson.id);
+      }
+    }
+  });
+
+  test('prediction and exercise outcomes determine mastery, not opening', () {
+    final lesson = availableLessons.first;
+    const calculator = MasteryCalculator();
+
+    final opened = calculator.evaluate(
+      lesson: lesson,
+      predictionCompleted: false,
+      passedByExerciseId: const {},
+    );
+    expect(opened.status, LessonCompletionStatus.inProgress);
+
+    final predicted = calculator.evaluate(
+      lesson: lesson,
+      predictionCompleted: true,
+      passedByExerciseId: const {},
+    );
+    expect(predicted.status, LessonCompletionStatus.inProgress);
+
+    final completed = calculator.evaluate(
+      lesson: lesson,
+      predictionCompleted: true,
+      passedByExerciseId: {
+        for (final exercise in lesson.exercises) exercise.id: true,
+      },
+    );
+    expect(completed.status, LessonCompletionStatus.completed);
+    expect(completed.masteryScore, 1);
+  });
+
+  test(
+    'multiple choice feedback distinguishes correct and wrong answers',
+    () async {
+      const exercise = LessonExercise(
+        id: 'choice',
+        type: AssessmentType.multipleChoice,
+        conceptTag: 'strict_equality',
+        learningObjective: 'Compare types and values.',
+        instructions: 'Choose the correct answer.',
+        options: ['true', 'false'],
+        correctOptionIndex: 1,
+        wrongOptionFeedback: {0: 'Strict equality preserves the types.'},
+        explanation: 'The operands have different types.',
+      );
+      const evaluator = ExerciseEvaluator(_NoopRunner());
+
+      final correct = await evaluator.evaluate(
+        exercise: exercise,
+        selectedOptionIndex: 1,
+      );
+      final wrong = await evaluator.evaluate(
+        exercise: exercise,
+        selectedOptionIndex: 0,
+      );
+
+      expect(correct.passed, isTrue);
+      expect(correct.feedback, 'The operands have different types.');
+      expect(wrong.passed, isFalse);
+      expect(wrong.feedback, 'Strict equality preserves the types.');
+    },
+  );
+
+  test(
+    'behavioral code exercises use the runner and require all checks',
+    () async {
+      const exercise = LessonExercise(
+        id: 'behavioral',
+        type: AssessmentType.codeCompletion,
+        conceptTag: 'return_value',
+        learningObjective: 'Return a value.',
+        instructions: 'Complete the function.',
+        starterCode: 'function answer() {}',
+        behavioralTests: [
+          BehavioralTestCase(
+            description: 'returns 42',
+            assertionScript: 'return answer() === 42;',
+          ),
+        ],
+        explanation: 'A caller receives the value returned from a function.',
+      );
+      final runner = _Runner([
+        const BehavioralTestCaseResult(
+          description: 'returns 42',
+          passed: true,
+          detail: 'Passed',
+        ),
+      ]);
+
+      final result = await ExerciseEvaluator(runner).evaluate(
+        exercise: exercise,
+        submittedCode: 'function answer() { return 42; }',
+      );
+
+      expect(runner.learnerCode, 'function answer() { return 42; }');
+      expect(result.passed, isTrue);
+      expect(result.score, 1);
+      expect(result.testResults.single.passed, isTrue);
+    },
+  );
+}
+
+class _NoopRunner implements BehavioralCodeRunner {
+  const _NoopRunner();
+
+  @override
+  Future<List<BehavioralTestCaseResult>> runTests({
+    required String learnerCode,
+    required List<BehavioralTestCase> tests,
+  }) async => const [];
+}

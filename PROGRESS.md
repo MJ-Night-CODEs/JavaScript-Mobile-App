@@ -1,0 +1,151 @@
+# JS First Principles & DOM Lab — Project Progress
+
+**Last Updated:** 2026-12-12 (Africa/Kigali)  
+**Current Phase:** Phase 3 — Learning system (Level 1 Module 1 enrichment; stop after this module; no Level 2 work started)
+
+Status Legend:
+- `Completed`: Implemented and verified on current environment.
+- `Partial`: Implemented in Dart/Kotlin or unit-tested, pending live Android device/emulator verification or later phase completion.
+- `Not Started`: Scheduled for a later phase.
+- `Unsupported`: Blocked or unsupported by current host/platform capability (with details).
+
+---
+
+## Phase Breakdown (Section 51)
+
+| Phase | Scope | Status | Notes |
+| :--- | :--- | :--- | :--- |
+| **Phase 1** | Inspection, architecture, dependencies, risks, sandbox-recovery & module-loading prototypes | **Completed on current host** | Flutter `3.50.3` / Dart `3.14.3`; current test suite, Android builds, and existing sandbox prototypes verified. |
+| **Phase 2** | Foundation: structure, drawer, themes, settings basics, home, onboarding, local database | **Completed on current host and Pixel 3a** | Foundation screens, settings, and persistence pass host tests; prior debug/release device checks are recorded below. |
+| **Phase 3** | Learning system: curriculum, lessons, exercises, progress (Level 1 first, then Levels 2–9) | **Level 1 curriculum present; Module 1 enrichment in progress; higher levels not started** | Module 1 has two enriched lessons. Updated debug APK is installed; first lesson and analogy card verified by learner; remaining module checks are pending. |
+| **Phase 4** | JavaScript Lab: editor, sandbox, preview, console, errors | **Not Started** | — |
+| **Phase 5** | Inspectors and visualizers (DOM tree, Event inspector, Execution/Scope/Prototype/Event Loop) | **Not Started** | — |
+| **Phase 6** | Modules, Browser APIs and bundled libraries | **Not Started** | — |
+| **Phase 7** | Remaining features: projects, adaptive learning, search, bookmarks, backup, notifications, rating, sharing, feedback, help, About | **Not Started** | — |
+| **Phase 8** | Security, offline and compatibility hardening | **Not Started** | — |
+| **Phase 9** | Testing and release (APK/AAB, compatibility matrix, offline release tests) | **Not Started** | — |
+
+---
+
+## Detailed Requirements Tracker
+
+### Part 0 & Part VII — Project Setup & Android Configuration
+- [x] Inspect directory, Flutter/Dart versions, Android config — **Completed** (`docs/ARCHITECTURE.md`)
+- [x] Verify package compatibility & dependency audit — **Completed** (`pubspec.yaml`, `docs/ARCHITECTURE.md`)
+- [x] Set `minSdk = 24`, `compileSdk = 36`, `targetSdk = 36`, AGP `9.3.1`, Kotlin `2.4.20` — **Completed** (`android/app/build.gradle.kts`)
+- [x] Configure `AndroidManifest.xml` (`allowBackup="false"`, `network_security_config.xml`, documented `INTERNET`) — **Completed**
+- [x] Build & install Android debug/release APK on available Android device — **Pass on Pixel 3a/API 32 for prior build; latest Module 1 debug build installed.** Minimum/modern Android matrix remains untested.
+
+### Part I — Learning Experience & Curriculum (Sections 4–5)
+- [x] First-Principles 7-stage lesson structure (Intro, Mental Model, Demo, Predict, Experiment, Explain, Assessment) — **Completed for Level 1** (prediction result remains gated until an answer is recorded)
+- [x] Curriculum Levels 1–9 — **Partial** (Level 1 Foundations has 9 bundled lessons in 5 modules; Levels 2–9 are not started and remain separate later steps)
+
+### Part II — Interactive Laboratory (Sections 6–10)
+- [ ] Code Lab & Playground UI (`re_editor` multi-file tabs, toolbar, mobile/desktop preview) — **Not Started** (Phase 4)
+- [ ] DOM Tree Inspector & live property editing — **Not Started** (Phase 5)
+- [ ] Event Inspector (capturing, target, bubbling) — **Not Started** (Phase 5)
+- [ ] Console & beginner-friendly error explanations — **Partial** (`__jslab_runtime.js` captures `console.*`, `error`, `unhandledrejection`; the sandbox prototype displays logs; full lab console and explanations are Phase 4)
+- [ ] Concept Visualizers — **Not Started** (Phase 5)
+
+### Part III — Safe Execution & WebView Architecture (Sections 11–16)
+- [x] 5-layer separation (Flutter app, editor, loopback server, isolated WebView, validated bridge) — **Completed**
+- [x] Narrow validated bridge (`SandboxMessageValidator`, 64 KB cap, active `runId`) — **Completed**
+- [x] Native WebView firewall (`shouldInterceptRequest`, `shouldOverrideUrlLoading`, disabled `file://` & downloads, CSP) — **Partial** (Pending live Android run)
+- [x] External watchdog, Stop button, `WebViewRenderProcess.terminate()`, `onRenderProcessGone`, disposable `sandboxGeneration` recreation — **Partial** (Unit-tested with `FakeSandboxWebViewGateway`; pending live Android run)
+- [x] API 24–28 loop-guard fallback (`JsLoopGuard`) — **Completed**
+- [x] ES Modules via `LoopbackSandboxServer` (`127.0.0.1`) & `ModulePathResolver` — **Completed** (Pending live Android WebView run)
+- [x] WebView capability & ES module detection — **Partial** (Pending live Android run)
+- [ ] Browser vs Node.js comparison reference — **Not Started** (Phase 6)
+
+### Part IV — Offline-First (Sections 17–21)
+- [x] Zero mandatory internet calls in core architecture & dependencies — **Completed**
+- [ ] Local bundled libraries (Lodash, Day.js, Chart.js, D3.js/SVG, Alpine.js) & offline mock Fetch lessons — **Not Started** (Phase 6)
+
+### Part V — Data & Personal Learning (Sections 22–26)
+- [x] SQLite schema, `v1 -> v2` migrations, `PRAGMA foreign_keys = ON`, repository interfaces, storage-full & corruption recovery, autosave lifecycle (`AutosaveCoordinator` + `AppLifecycleListener`), confirmation before delete — **Completed** (`lib/core/database/`, `lib/core/lifecycle/`)
+- [x] Level 1 lesson progress, prediction completion, assessment attempts, mastery status, and completion activity saved through the existing repository — **Completed on host; live Android persistence unverified**
+- [x] Lightweight preferences via `SharedPreferences` — **Completed** (`lib/features/settings/data/settings_repository.dart`)
+- [x] Level 1 multiple choice, predict-output, find-error, behavioral-code, and concept self-check exercises with progressive hints, explanations, reference solutions, and saved attempts — **Implemented; sandbox behavioral execution awaits Android verification**
+- [ ] Backup/export/import, adaptive learning, and built-in projects — **Not Started** (later curriculum and Phase 7 steps)
+
+### Part VI — App Architecture & UX (Sections 27–36)
+- [x] Centralized `AppTheme` (`LabSemanticColors`, Light/Dark/High-Contrast, >= 48dp touch targets, system bar styling, text scaling) — **Completed** (`lib/core/theme/app_theme.dart`, `lib/app.dart`)
+- [x] Material 3 Navigation Drawer shell with expandable categories, header progress, state preservation (`IndexedStack`), toolbar theme cycle, predictable `PopScope` back navigation — **Completed** (`lib/features/navigation/presentation/app_shell_screen.dart`)
+- [x] Home Dashboard (welcome, Level 1 starting path / continue learning, progress & mastery, quick access, offline Daily Challenge, recommendations, recent activity) — **Completed** (`lib/features/home/`)
+- [x] Onboarding (4-step offline intro, Predict Before Run, theme preview, Skip, Replay, completion saved) — **Completed** (`lib/features/onboarding/`)
+- [x] Settings (Appearance, Learning, Editor, Sandbox synced to watchdog, Storage & Data stats + reset confirmations, Application info) — **Completed** (`lib/features/settings/`)
+- [x] Offline About & Privacy Policy + Open-Source Licenses — **Completed** (`lib/features/settings/presentation/about_privacy_screen.dart`)
+- [ ] Search, Bookmarks, Notifications, Rating, Share, Feedback, Help — **Not Started** (Phase 7)
+
+### Part VIII & IX — Testing, Release & Documentation (Sections 41–52)
+- [x] Host verification (2026-12-12): `flutter pub get` passed; latest `flutter analyze` passed with no issues; latest `flutter test` passed (`30/30`); all nine Level 1 demo snippets executed without JavaScript errors in Node.js `22.22.1`.
+- [x] Android build verification: JDK 17 selected explicitly; SDK Command-line Tools, NDK `28.2.13676358`, platforms 35/36, and CMake 3.22.1 are installed. The updated Module 1 debug APK built and ran on the Pixel. Module-specific interaction checks are still in progress.
+- [x] Requirements source located at `../js-dom-lab-final-prompt.md` and followed for this Level 1 step.
+- [ ] Android compatibility, offline release APK & recovery tests on min/max devices — **Not Started** (Deferred until Android SDK/device testing)
+
+## Ubuntu + Pixel 3a verification round (2026-12-12)
+
+Device: **Google Pixel 3a**, Android **12 / API 32**, Android WebView **158.0.8127.94** (`com.google.android.webview`), serial **92TAY04B4U**.
+
+| Check | Result | Evidence / next action |
+| :--- | :--- | :--- |
+| `flutter doctor -v` | **Partial** | Android SDK tools and Pixel are detected; doctor also reports missing optional Chrome/Linux desktop toolchains and a GitHub network probe failure. |
+| Java/JDK | **Partial** | OpenJDK 17 JDK is installed and has `javac`; PATH selects Java 25, whose toolchain directory lacks `javac`. Builds use `JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64`. Project targets Java 17. |
+| `flutter devices` | **Pass** | Pixel 3a detected as `92TAY04B4U`, Android 12 API 32. |
+| `adb devices -l` | **Pass** | Pixel listed as `device` over USB. An initial sandboxed ADB start failed; the authorized unsandboxed query succeeded. |
+| Developer attribution | **Pass** | Central value `AppMetadata.developerName` is displayed on About and named in README. |
+| `flutter analyze` | **Pass** | Latest run: no issues found. |
+| `flutter test` | **Pass** | Latest run after prediction persistence fix: all 30 tests passed. |
+| Debug APK build | **Pass** | Latest `flutter build apk --debug` completed. The updated debug APK was installed/launched on Pixel 3a over the existing app, preserving local data. |
+| Release APK build | **Pass** | Latest `flutter build apk --release` completed; APK is 54.5 MB. Installed over the existing debug APK and launched on Pixel 3a without clearing app data. |
+| Install and launch on Pixel | **Pass** | Debug app launched; user confirmed open. Logs show WebView `158.0.8127.94` initialized. Runtime preview and behavioral tests were exercised directly with ADB. Startup emitted skipped-frame warnings. |
+| Navigation drawer | **Pass** | User confirmed the drawer opened. |
+| Curriculum list | **Pass** | User confirmed the Level 1 lesson list appeared. |
+| Lesson screen runtime | **Pass after fixes** | Live logs found two PageStorage type collisions: a code scroller tried to read a boolean as a scroll offset, and assessment ExpansionTiles tried to read a double as expanded state. Added unique PageStorage keys to code scrollers, demo output, model answer, and reference solution. Latest analyze and all 30 tests pass; user and direct UI inspection confirmed the lesson and solution panel render normally. |
+| Prediction gate and feedback | **Pass** | User confirmed the result stayed hidden and **Check prediction** was disabled before selection; after choosing an answer and tapping the button, the result and feedback appeared. |
+| Saved prediction selection | **Pass after fix** | The first offline cold restart revealed feedback was restored without the selected answer. Prediction checks now save the selected option in the existing assessment-attempt table and reload it on lesson open. Regression test asserts the saved option/correctness; on Pixel, the selected option and “Correct prediction” feedback both returned after a cold restart in Airplane Mode. |
+| Experiment stage navigation | **Pass** | User confirmed **Continue** opened the Experiment stage. |
+| Lesson experiment in sandbox | **Pass** | User confirmed the app message: “Example sent to the sandbox. Open Sandbox Prototype to see the preview and console,” then confirmed the example appeared in the preview. |
+| Sandbox offline warning | **Pass after fix** | UI hierarchy showed WebView's auto-request for root `/favicon.ico` was logged as blocked. Added an inline `data:,` favicon to generated HTML. After hot restart, ES Modules + DOM ran with only the expected `[LOG] ES modules loaded! Initial count: 0`; favicon warning no longer appeared. |
+| Infinite-loop stop/recovery | **Pass** | On Pixel 3a, selected `while (true) {}`, tapped Run then Stop / Recover. UI reported watchdog detection at 4003 ms, `Fresh sandbox WebView recreated (#2). Ready for next run.` A subsequent ES Modules run completed cleanly with the preview usable. |
+| Assessment hints | **Pass** | Direct UI inspection confirmed the first hint text appeared after tapping **Show hint 1 of 2**. |
+| Saved assessment attempts | **Pass** | Correct multiple-choice submission increased pass count to 1 of 3. After leaving and reopening the lesson, the UI showed `Earlier saved attempts: 2`; a later code completion attempt also persisted. |
+| Reference solution | **Pass after fix** | An incorrect starter-code submission ran both behavioral checks (`Got: undefined`), and **Show one possible solution** expanded to show the expected `greet` function. This verified device behavioral execution and the repaired expansion key. |
+| Self-check model answer | **Pass** | Tapping **Show model answer** changed the label to **Model answer shown** and displayed the expected core-JS/browser-DOM explanation on the Pixel. |
+| All nine Level 1 lessons | **Pass** | Opened and verified the lesson title/Introduction screen for all nine Level 1 cards on Pixel 3a: What JavaScript Is; Statements, Expressions & Errors; var/let/const; Primitive vs Reference Values; Operators/Comparisons/Coercion; Conditionals & Loops; Functions/Parameters/Return Values; Arrays/Objects/Array Methods; Destructuring/Spread/Templates/Errors. |
+| Mastery progress | **Pass** | Pixel UI showed saved progress for lesson 1 (60% on Curriculum list; 40% in the reopened lesson header after further attempts), and other opened lessons moved from Not started to In progress at 15%. |
+| Nine Level 1 lessons | **Pass** | Opened all nine lesson intro screens on Pixel 3a. |
+| Sandbox experiment, loop stop/recovery, hints, solutions, saved attempts | **Pass** | See detailed checks above. |
+| Airplane Mode debug restart | **Pass** | Debug app cold-restarted with Airplane Mode enabled. Dashboard and lesson opened offline; selected prediction and feedback persisted after restart. Earlier offline sandbox preset execution was clean. |
+| Release APK device checks | **Pass (core offline checks)** | Release app installed/launched over existing data while offline; dashboard, saved first-lesson prediction, ES Modules + DOM preview/console, infinite-loop watchdog recovery, and a clean DOM rerun after recovery were verified. Release lesson-to-sandbox handoff was not rechecked in this release pass. |
+| Airplane Mode restored | **Pass** | Airplane Mode was disabled after the offline checks; device reports `disabled`. |
+
+**Setup completed by user:** OpenJDK 17, Android SDK Command-line Tools 13.0, accepted Android licenses, Android Platforms 35/36, build-tools 36.0.0, NDK `28.2.13676358`, and CMake 3.22.1 are installed. The Pixel 3a (`92TAY04B4U`) is connected and running the debug build for live checks.
+
+## Level 1 — Module 1 content enrichment (2026-12-12)
+
+Scope: `What JavaScript Is & Where It Runs` and `Statements, Expressions & Errors`. This completes only Module 1; Module 2 and later curriculum steps have not been started.
+
+| Check | Result | Evidence |
+| :--- | :--- | :--- |
+| Lesson content and interactive additions | **Implemented** | Added original analogies, four-step diagrams, line notes, two extra worked examples per lesson, expected outputs, concept-colored callouts, token definitions, and syntax highlighting. Content versions advanced from 1 to 2 while retaining lesson IDs. |
+| `flutter analyze` | **Pass** | Latest run: no issues found. |
+| `flutter test` | **Pass** | Latest run: all 30 tests passed. The lesson-flow widget regression covers the analogy, four-step diagram, worked-example expansion, and prediction gate; it scrolls off-screen content into view before tapping. |
+| Module 1 JavaScript examples | **Pass** | Executed the demonstration, added examples, parse-error prediction, runtime-error distinction, and ASI examples using Node.js. Outputs matched the lesson explanations. |
+| Debug APK | **Pass** | `flutter build apk --debug` completed; `flutter run -d 92TAY04B4U` installed and launched it over the existing app without clearing data. After the contrast and handoff fixes, the debug APK was rebuilt and installed with `adb install -r`, preserving data. |
+| Pixel 3a introduction / analogy | **Pass** | Learner confirmed the first enriched lesson opened and the blue Concept Analogy card appeared. |
+| Pixel 3a tappable code definition | **Pass** | Learner tapped the underlined `typeof`; its popup correctly identifies it as an operator. |
+| Pixel 3a worked-example expansion | **Pass** | Learner expanded “Core JavaScript works in either host” and confirmed it showed the code and expected output `5`. |
+| Pixel 3a diagram steps | **Pass** | Learner advanced from “STEP 1 OF 4” to “STEP 2 OF 4”; the progress indicator moved with the step. |
+| Pixel 3a second lesson introduction | **Pass** | Learner confirmed `Statements, Expressions & Errors` opens and displays its analogy and warning cards. |
+| Pixel 3a second lesson worked-example output | **Pass** | After verifying the top title was `Statements, Expressions & Errors`, learner confirmed “An expression produces a value” shows `18`. The earlier `5` was on the first lesson, where it is correct. |
+| Pixel 3a second lesson prediction gate | **Pass** | Learner confirmed the result stays hidden and **Check prediction** is disabled before selecting an option. |
+| Pixel 3a second lesson prediction feedback | **Pass** | Learner selected the correct option and confirmed the feedback explains that parsing fails before line 1 executes. |
+| Pixel 3a lesson experiment handoff | **Pass** | For `Statements, Expressions & Errors`, learner tapped **Run example in sandbox** and confirmed the app reported that the example was sent. |
+| Pixel 3a lesson sandbox preview / console | **Pass with warning to investigate** | Directly opened the exact second lesson and ran it again. Preview showed `Check console output.`; console showed `makeUser() returned: undefined`. No offline-policy block appeared. A stale bridge message warning (`runId does not match the active sandbox run`) appeared once. |
+| Release APK with Module 1 update | **Not Tested** | Release verification was done for the previous build. Rebuild/retest only if needed for this module's release check. |
+| Dark-theme semantic contrast after fix | **Not Tested on rebuilt APK** | Central success/warning foreground colors were changed for readable contrast; APK rebuilt and installed, but the post-install color card still needs a visual check. |
+| Airplane Mode on latest Module 1 APK | **Not Tested** | Airplane Mode was off after install (`settings get global airplane_mode_on` returned `0`). Earlier baseline offline checks are documented above. |
+| Android crash/WebView logs | **No Module 1 app crash found** | No Flutter fatal exception found. One unrelated WebView renderer (`dywx.larkplayer`) was killed by system memory pressure; a separate stale bridge runId warning appeared in the sandbox console. |
+
+Next when resuming: inspect/fix or explain the stale sandbox bridge runId warning; verify the green card contrast and second lesson sandbox under Airplane Mode on the rebuilt APK; refresh final test/build notes. Then stop for approval. Do not start Module 2.
