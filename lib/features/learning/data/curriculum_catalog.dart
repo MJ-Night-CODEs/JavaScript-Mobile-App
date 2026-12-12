@@ -8,6 +8,7 @@ import 'level2/module3_functions_callbacks_closures.dart';
 import 'level2/module4_this_invocation.dart';
 import 'level2/module5_prototypes_classes_memory.dart';
 import 'level3/module1_event_loop_scheduling.dart';
+import 'level3/module2_timers_callbacks.dart';
 
 /// Locally bundled curriculum currently available in the learning flow.
 final level1Modules = <CurriculumModule>[
@@ -26,7 +27,7 @@ final level2Modules = <CurriculumModule>[
   level2Module5,
 ];
 
-final level3Modules = <CurriculumModule>[level3Module1];
+final level3Modules = <CurriculumModule>[level3Module1, level3Module2];
 
 final allCurriculumModules = <CurriculumModule>[
   ...level1Modules,
