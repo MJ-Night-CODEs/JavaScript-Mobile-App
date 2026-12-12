@@ -1,7 +1,7 @@
 # JS First Principles & DOM Lab — Project Progress
 
 **Last Updated:** 2026-12-12 (Africa/Kigali)  
-**Current Phase:** Phase 3 — Learning system (Level 1 Modules 1–5 and Level 2 Module 1 complete; continue with Level 2 Module 2)
+**Current Phase:** Phase 3 — Learning system (Level 1 Modules 1–5 and Level 2 Modules 1–2 complete; continue with Level 2 Module 3)
 
 Status Legend:
 - `Completed`: Implemented and verified on current environment.
@@ -17,7 +17,7 @@ Status Legend:
 | :--- | :--- | :--- | :--- |
 | **Phase 1** | Inspection, architecture, dependencies, risks, sandbox-recovery & module-loading prototypes | **Completed on current host** | Flutter `3.50.3` / Dart `3.14.3`; current test suite, Android builds, and existing sandbox prototypes verified. |
 | **Phase 2** | Foundation: structure, drawer, themes, settings basics, home, onboarding, local database | **Completed on current host and Pixel 3a** | Foundation screens, settings, and persistence pass host tests; prior debug/release device checks are recorded below. |
-| **Phase 3** | Learning system: curriculum, lessons, exercises, progress (Level 1 first, then Levels 2–9) | **In progress** | Level 1 Modules 1–5 and Level 2 Module 1 are host-verified. Level 2 Modules 2–5 and Levels 3–9 remain to be authored. Device checks for new content are deferred until all modules are complete. |
+| **Phase 3** | Learning system: curriculum, lessons, exercises, progress (Level 1 first, then Levels 2–9) | **In progress** | Level 1 Modules 1–5 and Level 2 Modules 1–2 are host-verified. Level 2 Modules 3–5 and Levels 3–9 remain to be authored. Device checks for new content are deferred until all modules are complete. |
 | **Phase 4** | JavaScript Lab: editor, sandbox, preview, console, errors | **Not Started** | — |
 | **Phase 5** | Inspectors and visualizers (DOM tree, Event inspector, Execution/Scope/Prototype/Event Loop) | **Not Started** | — |
 | **Phase 6** | Modules, Browser APIs and bundled libraries | **Not Started** | — |
@@ -38,7 +38,7 @@ Status Legend:
 
 ### Part I — Learning Experience & Curriculum (Sections 4–5)
 - [x] First-Principles 7-stage lesson structure (Intro, Mental Model, Demo, Predict, Experiment, Explain, Assessment) — **Completed for Level 1** (prediction result remains gated until an answer is recorded)
-- [x] Curriculum Levels 1–9 — **Partial** (Level 1 has 9 enriched lessons in 5 modules; Level 2 Module 1 has one original host-verified lesson; remaining Level 2 modules and Levels 3–9 are not yet authored)
+- [x] Curriculum Levels 1–9 — **Partial** (Level 1 has 9 enriched lessons in 5 modules; Level 2 Modules 1–2 each have one original host-verified lesson; remaining Level 2 modules and Levels 3–9 are not yet authored)
 
 ### Part II — Interactive Laboratory (Sections 6–10)
 - [ ] Code Lab & Playground UI (`re_editor` multi-file tabs, toolbar, mobile/desktop preview) — **Not Started** (Phase 4)
@@ -217,4 +217,19 @@ Scope: source execution, execution contexts, function parameters, stack frames, 
 | Pixel 3a / Android checks | **Not Tested** | All new curriculum content remains queued for device testing after authoring is complete. |
 | Debug/release APK with Level 2 Module 1 | **Not Tested** | APK builds and phone checks are deferred until the full curriculum is authored. |
 
-**Next exact step:** author Level 2 Module 2 (`Bindings, Scope & Hoisting`) as a complete lesson in a new Level 2 data file. Preserve all existing lesson IDs, explain global/function/block scope, scope-chain lookup, `var` hoisting and the temporal dead zone in original plain English, run every example with Node.js, run `flutter analyze` and `flutter test`, update both curriculum documents, and commit this module in the app repository.
+**Historical next step (completed):** author Level 2 Module 2 (`Bindings, Scope & Hoisting`) with original scope and hoisting material. Its implementation and checks are recorded below.
+
+## Level 2 — Module 2 content (2026-12-12)
+
+Scope: lexical scope and outward lookup; function versus block scope; shadowing; `var` initialization; function declarations; `let`/`const` temporal dead zone; and safe interpretation of hoisting. Added one complete original lesson using the new Level 2 catalog flow.
+
+| Check | Result | Evidence |
+| :--- | :--- | :--- |
+| Content and interaction | **Implemented** | Added an original analogy, seven tappable word labels, four-step scope diagram, 14 line-by-line demo notes, two worked examples with complete line notes, prediction, sandbox Try items, quiz, code exercise, hints and solution. |
+| Level 2 JavaScript examples | **Pass** | Node.js 22.22.1 ran all 5 snippets (demo, 2 worked examples, prediction, experiment); output and ReferenceError behavior matched expectations. The lexical-scope exercise passed. |
+| `flutter analyze` | **Pass** | No issues found. |
+| `flutter test` | **Pass** | All 36 tests passed, including the new Module 2 lesson regression test. |
+| Pixel 3a / Android checks | **Not Tested** | Device checks wait until all curriculum modules are authored. |
+| Debug/release APK with Level 2 Module 2 | **Not Tested** | APK builds and phone checks are deferred until the full curriculum is authored. |
+
+**Next exact step:** author Level 2 Module 3 (`Functions, Callbacks & Closures`) as one full original lesson in a new Level 2 data file. Explain lexical capture, closure lifetime, callback use, and shared object references with runnable examples and line notes; then run Node snippets, `flutter analyze`, and `flutter test`, update both curriculum records, and commit in the app repository.
