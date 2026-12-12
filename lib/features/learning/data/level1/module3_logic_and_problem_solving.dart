@@ -5,9 +5,21 @@ final _level1AdditionalLessons = <Lesson>[
   _lesson(
     id: 'l1_operators_coercion',
     title: 'Operators, Comparisons & Coercion',
+    contentVersion: 2,
     subtitle: 'How JavaScript turns operands into values and decisions',
     order: 5,
     minutes: 10,
+    analogy: 'An operator is like a small machine that follows one rule. The same `+` machine adds numbers or joins text depending on what goes in. A comparison machine checks its inputs and returns yes or no.',
+    tokenDefinitions: const {
+      'console':
+          'Host-provided object used to send diagnostic output to the console.',
+      'log': 'Console method that displays the values passed to it.',
+      'Boolean': 'Built-in function that makes a value’s truthiness visible as true or false.',
+      '===': 'Strict equality operator: checks type and value without converting the operands first.',
+      '==': 'Loose equality operator: may convert operand types before comparing.',
+      '||': 'Logical OR: returns the first truthy operand, or the last operand if none are truthy.',
+      '??': 'Nullish coalescing operator: uses its right operand only when the left is null or undefined.',
+    },
     terms: const {
       'Operator': 'A symbol or keyword that combines or transforms values.',
       'Coercion':
@@ -28,6 +40,12 @@ final _level1AdditionalLessons = <Lesson>[
     modelCaption: 'The result depends on the operator and the operand types.',
     model: 'Operands → operator rule → converted or compared values → result',
     connections: 'These same truthiness rules control `if`, loops, and default values with `||` and `??`.',
+    modelSteps: const [
+      'Read the operator and the values on its left and right.',
+      'Check their types. For plus, a string operand can turn the operation into joining text.',
+      'Apply the operator rule: compare, convert, combine, or choose an operand.',
+      'Use the resulting value; a later condition may convert it to true or false.',
+    ],
     demo: '''
 console.log(2 + 3);          // numeric addition
 console.log('2' + 3);        // string concatenation
@@ -44,12 +62,79 @@ console.log(0 || 10);        // || returns the first truthy operand''',
         explanation: 'When either `+` operand is a string, JavaScript converts the other operand to text and concatenates.',
       ),
       CodeLineNote(
-        lineLabel: 'Lines 3–5',
-        explanation: 'Strict equality preserves type; `Boolean` makes truthiness explicit; `||` returns an operand.',
+        lineLabel: 'Line 3',
+        explanation: '`===` compares both type and value, so a string 2 does not equal a number 2.',
+      ),
+      CodeLineNote(
+        lineLabel: 'Line 4',
+        explanation: '`Boolean` converts the non-empty string 0 to true. Truthiness is not the same as numeric meaning.',
+      ),
+      CodeLineNote(
+        lineLabel: 'Line 5',
+        explanation: '`0` is falsy, so `||` returns the other operand, 10. It returns an operand rather than forcing a Boolean.',
       ),
     ],
     output: '5\n23\nfalse\ntrue\n10',
     demoWhy: 'The `+` operator is overloaded for numbers and strings. The other examples apply strict equality and Boolean conversion rules.',
+    workedExamples: const [
+      WorkedExample(
+        title: 'Convert form text before calculating',
+        code: '''const typedPrice = '12';
+const price = Number(typedPrice);
+const total = price + 3;
+console.log(total, typeof total);''',
+        expectedOutput: '15 number',
+        explanation: 'Form fields provide text. Convert that text deliberately before doing arithmetic so plus does not join strings.',
+        lineNotes: [
+          CodeLineNote(
+            lineLabel: 'Line 1',
+            explanation: '`typedPrice` contains the string 12, like text read from an input field.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 2',
+            explanation:
+                '`Number` converts the numeric string to the number 12.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 3',
+            explanation:
+                'Both operands are numbers, so plus adds them and stores 15.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 4',
+            explanation: 'The log shows both the result and its type, confirming this was arithmetic.',
+          ),
+        ],
+      ),
+      WorkedExample(
+        title: 'Keep a real zero while choosing a fallback',
+        code: '''const savedVolume = 0;
+const volumeWithOr = savedVolume || 5;
+const volumeWithNullish = savedVolume ?? 5;
+console.log(volumeWithOr, volumeWithNullish);''',
+        expectedOutput: '5 0',
+        explanation: '`||` treats zero as missing because zero is falsy. `??` only treats null and undefined as missing, so it preserves zero.',
+        lineNotes: [
+          CodeLineNote(
+            lineLabel: 'Line 1',
+            explanation: '`savedVolume` is a valid numeric value, even though zero is falsy.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 2',
+            explanation: '`||` sees a falsy left operand and selects 5.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 3',
+            explanation: '`??` sees that zero is neither null nor undefined, so it keeps zero.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 4',
+            explanation:
+                'The two fallback rules produce different values: 5 and 0.',
+          ),
+        ],
+      ),
+    ],
     question: 'What do these comparisons and fallback expression produce?',
     predictionCode: '''
 console.log('5' == 5, '5' === 5);
@@ -134,10 +219,23 @@ console.log('"0" truthy:', Boolean('0'));''',
   ),
   _lesson(
     id: 'l1_conditions_loops',
+    contentVersion: 2,
     title: 'Conditionals & Loops',
     subtitle: 'Choose a path and repeat work with a clear stopping rule',
     order: 6,
     minutes: 10,
+    analogy: 'A condition is like a traffic signal: its value decides which road the program takes. A loop is like checking a checklist repeatedly; it needs a clear finish rule and a step that moves toward it.',
+    tokenDefinitions: const {
+      'scores': 'Variable name: refers to the array of scores that the loop will inspect.',
+      'total': 'Variable name: stores the running sum and changes when a score qualifies.',
+      'for': 'Loop keyword that groups an initialization, a repeat condition, and an update.',
+      'i': 'Loop variable: the current array index, beginning at zero.',
+      'length':
+          'Array property that reports how many items the array contains.',
+      'if': 'Conditional keyword: runs its body only when the condition is truthy.',
+      '>=': 'Greater-than-or-equal operator: true when the left number is at least the right number.',
+      '+=': 'Addition assignment: adds the right operand to the current value and stores the sum.',
+    },
     terms: const {
       'Condition': 'An expression converted to true or false to choose a path.',
       'Iteration': 'One repetition of a loop body.',
@@ -155,6 +253,12 @@ console.log('"0" truthy:', Boolean('0'));''',
     modelCaption: 'Trace the state on every iteration.',
     model: 'initialize → test condition → run body → update state ↺ → test again → stop',
     connections: 'Arrays provide `forEach`, `map`, and other methods for common forms of iteration.',
+    modelSteps: const [
+      'Set the starting state, such as an index of zero.',
+      'Test the condition before each pass; stop when it becomes false.',
+      'Run the body, including any if decision inside it.',
+      'Update the state so the next pass makes progress toward stopping.',
+    ],
     demo: '''
 const scores = [4, 7, 2];
 let total = 0;
@@ -168,16 +272,120 @@ console.log(total);''',
         explanation: 'The array contains three values to inspect.',
       ),
       CodeLineNote(
+        lineLabel: 'Line 2',
+        explanation: '`total` starts at zero and will hold the sum of scores that pass the test.',
+      ),
+      CodeLineNote(
         lineLabel: 'Line 3',
         explanation: '`i` starts at zero, increases by one, and the loop stops when it reaches the array length.',
       ),
       CodeLineNote(
         lineLabel: 'Line 4',
-        explanation: 'Only values meeting the condition contribute to `total`.',
+        explanation: 'The loop checks the current score. Only values at least 5 contribute to total.',
+      ),
+      CodeLineNote(
+        lineLabel: 'Line 5',
+        explanation: 'This brace ends the loop body; execution then applies the update and checks the condition again.',
+      ),
+      CodeLineNote(
+        lineLabel: 'Line 6',
+        explanation: 'After all three items have been checked, the console displays the final total.',
       ),
     ],
     output: '7',
     demoWhy: 'The loop visits 4, 7, and 2. Only 7 is at least 5, so the final total is 7.',
+    workedExamples: const [
+      WorkedExample(
+        title: 'Choose one result with if and else',
+        code: '''const temperature = 31;
+let message;
+if (temperature >= 30) {
+  message = 'hot';
+} else {
+  message = 'mild';
+}
+console.log(message);''',
+        expectedOutput: 'hot',
+        explanation: 'The condition is true because 31 is at least 30. JavaScript runs the first block and skips the else block.',
+        lineNotes: [
+          CodeLineNote(
+            lineLabel: 'Line 1',
+            explanation: '`temperature` is bound to the number 31.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 2',
+            explanation: '`message` is declared now and will receive a value in one branch.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 3',
+            explanation: 'The comparison `31 >= 30` evaluates to true.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 4',
+            explanation: 'Because the condition is true, this statement stores hot in message.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 5',
+            explanation: 'This brace ends the true branch.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 6',
+            explanation: 'The else branch is the alternate path, used only when the condition is false.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 7',
+            explanation:
+                'This assignment is skipped because the if condition was true.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 8',
+            explanation: 'This brace ends the alternate branch.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 9',
+            explanation: 'The selected message is sent to the console.',
+          ),
+        ],
+      ),
+      WorkedExample(
+        title: 'Count matching items in a list',
+        code: '''const values = [-2, 0, 4, 7];
+let positiveCount = 0;
+for (const value of values) {
+  if (value > 0) positiveCount++;
+}
+console.log(positiveCount);''',
+        expectedOutput: '2',
+        explanation: '`for...of` visits each value. The if condition increases the count for 4 and 7, but not for -2 or 0.',
+        lineNotes: [
+          CodeLineNote(
+            lineLabel: 'Line 1',
+            explanation: '`values` contains four numbers to inspect.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 2',
+            explanation: 'The count starts at zero before the loop begins.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 3',
+            explanation: '`for...of` gives `value` each item in order, once per iteration.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 4',
+            explanation: 'Only a value greater than zero passes this condition and increments the count.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 5',
+            explanation:
+                'The loop ends after every array value has been visited.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 6',
+            explanation: 'Two values were positive, so the final count is 2.',
+          ),
+        ],
+      ),
+    ],
     question: 'Which values are logged, and how many loop iterations occur?',
     predictionCode: '''
 for (let i = 0; i < 5; i += 2) {
@@ -260,10 +468,23 @@ for (let step = 1; step <= 3; step++) {
   ),
   _lesson(
     id: 'l1_functions',
+    contentVersion: 2,
     title: 'Functions, Parameters & Return Values',
     subtitle: 'Package behavior and send results back to the caller',
     order: 7,
     minutes: 9,
+    analogy: 'A function is like a small machine with an instruction card. Arguments are the ingredients handed in, parameters are the machine’s input names, and `return` is the result sent back to the person who called it.',
+    tokenDefinitions: const {
+      'rectangleArea': 'Function name: names reusable work that calculates a rectangle area.',
+      'width':
+          'Parameter: receives the first argument supplied to rectangleArea.',
+      'height':
+          'Parameter: receives the second argument supplied to rectangleArea.',
+      'return': 'Keyword that ends this function call and sends a value back to its caller.',
+      'area': 'Variable name: stores the value returned by rectangleArea.',
+      'double': 'Variable name: refers to an arrow function that multiplies an input by two.',
+      'value': 'Arrow-function parameter: receives the value that double should use.',
+    },
     terms: const {
       'Parameter': 'A named input in a function definition.',
       'Argument': 'A value supplied when the function is called.',
@@ -283,6 +504,12 @@ for (let step = 1; step <= 3; step++) {
         'Arguments enter through parameters; `return` sends a result back.',
     model: 'caller → arguments → function parameters → statements → return value → caller',
     connections: 'Functions can be passed as values to array methods; this leads to callbacks and higher-order functions later.',
+    modelSteps: const [
+      'Define the function name and the parameter names it needs.',
+      'Call the function and pass arguments in matching positions.',
+      'The function body uses those parameter values to do its work.',
+      'return sends the result back; without return, the call result is undefined.',
+    ],
     demo: '''
 function rectangleArea(width, height) {
   return width * height;
@@ -292,8 +519,16 @@ const double = value => value * 2;
 console.log(area, double(area));''',
     notes: const [
       CodeLineNote(
-        lineLabel: 'Lines 1–3',
-        explanation: 'The function accepts two parameters, multiplies them, and returns the result.',
+        lineLabel: 'Line 1',
+        explanation: '`function` defines a named function with two parameter names, width and height.',
+      ),
+      CodeLineNote(
+        lineLabel: 'Line 2',
+        explanation: 'The multiplication expression computes the area, and return sends that number back to the caller.',
+      ),
+      CodeLineNote(
+        lineLabel: 'Line 3',
+        explanation: 'This brace marks the end of the function body.',
       ),
       CodeLineNote(
         lineLabel: 'Line 4',
@@ -301,11 +536,82 @@ console.log(area, double(area));''',
       ),
       CodeLineNote(
         lineLabel: 'Line 5',
-        explanation: 'This concise arrow function has an expression body that is returned implicitly.',
+        explanation: '`double` refers to an arrow function. Its single parameter is multiplied by two.',
+      ),
+      CodeLineNote(
+        lineLabel: 'Line 6',
+        explanation: 'The console receives 12 and the result of calling double with 12, which is 24.',
       ),
     ],
     output: '12 24',
     demoWhy: 'The first function returns 4 × 3. The arrow function doubles that returned value.',
+    workedExamples: const [
+      WorkedExample(
+        title: 'Use a default parameter and return early',
+        code: '''function deliveryFee(subtotal, fee = 5) {
+  if (subtotal >= 50) return 0;
+  return fee;
+}
+console.log(deliveryFee(30), deliveryFee(80));''',
+        expectedOutput: '5 0',
+        explanation: 'When the subtotal is below 50, the function returns the default fee of 5. At 50 or more, the early return sends back zero.',
+        lineNotes: [
+          CodeLineNote(
+            lineLabel: 'Line 1',
+            explanation: '`subtotal` is required; `fee` defaults to 5 when the caller leaves it out.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 2',
+            explanation: 'If the condition is true, return 0 ends the function immediately.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 3',
+            explanation: 'If the early return did not run, this statement returns the fee value.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 4',
+            explanation: 'This brace closes the function body.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 5',
+            explanation: 'The first call returns 5; the second takes the early return and produces 0.',
+          ),
+        ],
+      ),
+      WorkedExample(
+        title: 'Logging is not returning',
+        code: '''function showScore(score) {
+  console.log('Score:', score);
+}
+const result = showScore(8);
+console.log('Returned:', result);''',
+        expectedOutput: 'Score: 8\nReturned: undefined',
+        explanation: 'The function writes a message to the console, but it has no return statement. Its call therefore evaluates to undefined.',
+        lineNotes: [
+          CodeLineNote(
+            lineLabel: 'Line 1',
+            explanation:
+                '`showScore` is defined with one input parameter, `score`.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 2',
+            explanation: 'This displays text, but console.log does not return the score from showScore.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 3',
+            explanation: 'The function ends without an explicit return, so JavaScript returns undefined.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 4',
+            explanation: '`result` receives the function call’s return value, which is undefined.',
+          ),
+          CodeLineNote(
+            lineLabel: 'Line 5',
+            explanation: 'This second log makes the missing return visible.',
+          ),
+        ],
+      ),
+    ],
     question: 'What is the value of `result`?',
     predictionCode: '''
 function addTax(price, rate) {
@@ -676,6 +982,7 @@ final CurriculumModule level1Module3 = CurriculumModule(
 
 Lesson _lesson({
   required String id,
+  int contentVersion = 1,
   required String title,
   required String subtitle,
   required int order,
@@ -708,6 +1015,10 @@ Lesson _lesson({
   required String rule,
   required String elsewhere,
   required List<LessonExercise> exercises,
+  String? analogy,
+  Map<String, String> tokenDefinitions = const {},
+  List<String> modelSteps = const [],
+  List<WorkedExample> workedExamples = const [],
 }) {
   final (moduleId, moduleTitle) = switch (order) {
     5 || 6 || 7 => (
@@ -722,7 +1033,7 @@ Lesson _lesson({
   };
   return Lesson(
     id: id,
-    contentVersion: 1,
+    contentVersion: contentVersion,
     level: CurriculumLevel.level1Foundations,
     moduleId: moduleId,
     moduleTitle: moduleTitle,
@@ -730,6 +1041,8 @@ Lesson _lesson({
     title: title,
     subtitle: subtitle,
     estimatedMinutes: minutes,
+    analogy: analogy,
+    tokenDefinitions: tokenDefinitions,
     keyTerms: terms,
     introduction: intro,
     problemSolved: problem,
@@ -740,11 +1053,13 @@ Lesson _lesson({
       caption: modelCaption,
       asciiOrSteps: model,
       connections: connections,
+      steps: modelSteps,
     ),
     demoCode: demo,
     demoLineNotes: notes,
     demoExpectedOutput: output,
     demoWhyItOccurs: demoWhy,
+    workedExamples: workedExamples,
     prediction: PredictionPrompt(
       question: question,
       code: predictionCode,

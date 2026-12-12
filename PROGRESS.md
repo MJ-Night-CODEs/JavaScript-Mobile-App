@@ -1,7 +1,7 @@
 # JS First Principles & DOM Lab — Project Progress
 
 **Last Updated:** 2026-12-12 (Africa/Kigali)  
-**Current Phase:** Phase 3 — Learning system (Level 1 Modules 1–2 enriched; continue through Level 1 Modules 3–5, then Levels 2–9)
+**Current Phase:** Phase 3 — Learning system (Level 1 Modules 1–3 enriched; continue through Level 1 Modules 4–5, then Levels 2–9)
 
 Status Legend:
 - `Completed`: Implemented and verified on current environment.
@@ -17,7 +17,7 @@ Status Legend:
 | :--- | :--- | :--- | :--- |
 | **Phase 1** | Inspection, architecture, dependencies, risks, sandbox-recovery & module-loading prototypes | **Completed on current host** | Flutter `3.50.3` / Dart `3.14.3`; current test suite, Android builds, and existing sandbox prototypes verified. |
 | **Phase 2** | Foundation: structure, drawer, themes, settings basics, home, onboarding, local database | **Completed on current host and Pixel 3a** | Foundation screens, settings, and persistence pass host tests; prior debug/release device checks are recorded below. |
-| **Phase 3** | Learning system: curriculum, lessons, exercises, progress (Level 1 first, then Levels 2–9) | **In progress** | Level 1 Modules 1–2 are enriched and host-verified. Modules 3–5 and Levels 2–9 remain to be authored. Device checks for the new content are deferred until all modules are complete. |
+| **Phase 3** | Learning system: curriculum, lessons, exercises, progress (Level 1 first, then Levels 2–9) | **In progress** | Level 1 Modules 1–3 are enriched and host-verified. Modules 4–5 and Levels 2–9 remain to be authored. Device checks for the new content are deferred until all modules are complete. |
 | **Phase 4** | JavaScript Lab: editor, sandbox, preview, console, errors | **Not Started** | — |
 | **Phase 5** | Inspectors and visualizers (DOM tree, Event inspector, Execution/Scope/Prototype/Event Loop) | **Not Started** | — |
 | **Phase 6** | Modules, Browser APIs and bundled libraries | **Not Started** | — |
@@ -38,7 +38,7 @@ Status Legend:
 
 ### Part I — Learning Experience & Curriculum (Sections 4–5)
 - [x] First-Principles 7-stage lesson structure (Intro, Mental Model, Demo, Predict, Experiment, Explain, Assessment) — **Completed for Level 1** (prediction result remains gated until an answer is recorded)
-- [x] Curriculum Levels 1–9 — **Partial** (Level 1 has 9 bundled lessons in 5 modules; Modules 1–2 have been enriched; Modules 3–5 and Levels 2–9 are not yet enriched/authored)
+- [x] Curriculum Levels 1–9 — **Partial** (Level 1 has 9 bundled lessons in 5 modules; Modules 1–3 have been enriched; Modules 4–5 and Levels 2–9 are not yet enriched/authored)
 
 ### Part II — Interactive Laboratory (Sections 6–10)
 - [ ] Code Lab & Playground UI (`re_editor` multi-file tabs, toolbar, mobile/desktop preview) — **Not Started** (Phase 4)
@@ -162,3 +162,18 @@ Scope: `var`, `let`, and `const`; primitive types; BigInt and Symbol; null/undef
 | Debug/release APK with Module 2 | **Not Tested** | The earlier debug APK predates Module 2. APK builds and phone checks are deferred until the curriculum is complete. |
 
 **Next exact step:** enrich Level 1 Module 3 (`Operators, Decisions & Functions`) in the existing `module3_logic_and_problem_solving.dart` lesson data. Preserve lesson IDs, write original material, run every example with Node.js, then run `flutter analyze` and `flutter test`; update this file and `CONTENT_COVERAGE.md`, and commit the finished module in this app repository.
+
+## Level 1 — Module 3 content enrichment (2026-12-12)
+
+Scope: operators, comparisons, coercion and truthiness; conditionals and loops; functions, parameters, default values, and return behavior. Existing lesson IDs were preserved and all three content versions advanced from 1 to 2.
+
+| Check | Result | Evidence |
+| :--- | :--- | :--- |
+| Content and interaction | **Implemented** | Three lessons now include original analogies, four-step diagrams, tappable word labels, line-annotated demonstrations, two extra worked examples each, expected outputs, prediction prompts, experiments, quizzes, hints, and solutions. |
+| Module 3 JavaScript examples | **Pass** | Node.js 22.22.1 checked all 19 demonstration, worked, prediction, experiment, exercise, and reference-solution snippets. Outputs matched the lesson text. |
+| `flutter analyze` | **Pass** | Latest run after Module 3: no issues found. |
+| `flutter test` | **Pass** | Latest run after Module 3: all 32 tests passed. Added a curriculum regression for Module 3 enrichment fields. |
+| Pixel 3a / Android checks | **Not Tested** | New lesson content will be tested on the phone only after all curriculum modules are authored. |
+| Debug/release APK with Module 3 | **Not Tested** | APK builds and phone checks are deferred until the full curriculum is complete. |
+
+**Next exact step:** enrich Level 1 Module 4 (`Arrays & Objects`) in `module3_logic_and_problem_solving.dart`. Preserve lesson IDs, add tested examples and line notes, run all Module 4 examples with Node.js, then run `flutter analyze` and `flutter test`; update this file and `CONTENT_COVERAGE.md`, and commit the completed module in this app repository.
