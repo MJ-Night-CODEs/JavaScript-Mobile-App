@@ -14,6 +14,7 @@ import 'level3/module4_async_data_loading.dart';
 import 'level3/module5_races_cancellation.dart';
 import 'level4/module1_markup_dom_tree.dart';
 import 'level4/module2_selectors_traversal.dart';
+import 'level4/module3_creating_updating_page.dart';
 
 /// Locally bundled curriculum currently available in the learning flow.
 final level1Modules = <CurriculumModule>[
@@ -40,7 +41,11 @@ final level3Modules = <CurriculumModule>[
   level3Module5,
 ];
 
-final level4Modules = <CurriculumModule>[level4Module1, level4Module2];
+final level4Modules = <CurriculumModule>[
+  level4Module1,
+  level4Module2,
+  level4Module3,
+];
 
 final allCurriculumModules = <CurriculumModule>[
   ...level1Modules,
