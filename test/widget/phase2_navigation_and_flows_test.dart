@@ -17,6 +17,7 @@ import 'package:js_first_principles_dom_lab/features/settings/data/settings_repo
 import 'package:js_first_principles_dom_lab/features/settings/domain/app_settings.dart';
 import 'package:js_first_principles_dom_lab/features/settings/presentation/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeLearningRepository implements LearningRepository {
   final List<LessonProgressRecord> lessons = [];
@@ -287,6 +288,7 @@ void main() {
   testWidgets('Drawer offers practice screens and app store actions', (
     tester,
   ) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(
       buildTestApp(
         settingsRepo: InMemorySettingsRepository(
@@ -339,6 +341,15 @@ void main() {
 
     await openDrawerAndTap('Programs');
     expect(find.text('Hello, World!'), findsOneWidget);
+    await tester.tap(find.text('Hello, World!'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Run in JS Compiler'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('JS Compiler'), findsWidgets);
+    expect(find.text('Opened "Hello, World!"'), findsOneWidget);
+    await openDrawerAndTap('Programs');
+    expect(find.text('Opened "Hello, World!"'), findsNothing);
 
     await openDrawerAndTap('Q&A');
     expect(find.textContaining('Search 36 questions'), findsOneWidget);
@@ -359,6 +370,8 @@ void main() {
     expect(find.text('JS Lab Pro'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
+    // Let the compiler's run timers finish.
+    await tester.pump(const Duration(seconds: 7));
   });
 
   testWidgets(

@@ -114,6 +114,10 @@ class _PrototypeLabScreenState extends ConsumerState<PrototypeLabScreen> {
       ..showSnackBar(
         SnackBar(
           content: Text('Opened "${request.workspace.displayTitle}"'),
+          // Snackbars with an action stay until dismissed by default; this
+          // one must not follow the learner to other screens.
+          persist: false,
+          duration: const Duration(seconds: 6),
           action: previous == null
               ? null
               : SnackBarAction(

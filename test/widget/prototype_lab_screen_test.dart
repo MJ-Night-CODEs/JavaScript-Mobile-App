@@ -176,6 +176,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('To-do list'), findsOneWidget);
     expect(container.read(compilerLaunchProvider), isNull);
-    await tester.pump(const Duration(seconds: 1));
+    // The Undo message must go away on its own (snackbars with an action
+    // persist by default and used to follow the learner across screens).
+    expect(find.text('Opened "To-do list"'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+    expect(find.text('Opened "To-do list"'), findsNothing);
   });
 }

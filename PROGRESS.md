@@ -666,3 +666,19 @@ this because it only happens in the shrunk Android build. Verified on the
 Pixel 3a: cold start 2.1 s with no crash; Programs → Guess the number → Run
 in JS Compiler opened and ran the page. Test ads currently fail to load
 (`Ad failed to load : 0`); the banner then takes no space.
+
+Pixel 3a walkthrough (same day, release build): Dashboard streak card,
+Quiz (a full 10-question topic: feedback, explanations, 70% result, mistake
+review, best score saved), drawer sections, Q&A (expand, code, output),
+Programs (search, detail, Run in JS Compiler, interactive Guess the number),
+Remove ads (friendly message while the product does not exist), Check for
+updates and About & Privacy all work. Fixed after the walkthrough: the
+compiler's "Opened … / Undo" snackbar never went away (snackbars with an
+action persist by default) and covered buttons on other screens; the quiz
+stats card was white on light pink in dark mode; red/green review text was
+too dark in dark mode; drawer action text was lighter than destinations;
+doubled brackets in the update message. The sandbox attach wait now counts
+steps instead of reading the wall clock, so tests can drive it. Ads could
+not be checked: the phone had no internet connection
+("Network is unreachable"), and Google's consent request failed for the
+same reason.

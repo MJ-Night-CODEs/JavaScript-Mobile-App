@@ -356,7 +356,10 @@ class _Explanation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = correct ? Colors.green.shade700 : Colors.red.shade700;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final color = correct
+        ? (dark ? Colors.green.shade400 : Colors.green.shade700)
+        : (dark ? Colors.red.shade300 : Colors.red.shade700);
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -401,6 +404,7 @@ class _MistakeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final question = round.question;
     final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
@@ -414,12 +418,14 @@ class _MistakeCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               'Your answer: ${question.options[round.chosen!]}',
-              style: TextStyle(color: Colors.red.shade700),
+              style: TextStyle(
+                color: dark ? Colors.red.shade300 : Colors.red.shade700,
+              ),
             ),
             Text(
               'Correct: ${question.correctOption}',
               style: TextStyle(
-                color: Colors.green.shade700,
+                color: dark ? Colors.green.shade300 : Colors.green.shade700,
                 fontWeight: FontWeight.w700,
               ),
             ),

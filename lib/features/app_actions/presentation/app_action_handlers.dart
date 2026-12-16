@@ -40,7 +40,7 @@ abstract final class AppActionHandlers {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     switch (result) {
       case UpdateCheckResult.upToDate:
-        _snack(context, 'You have the latest version ($version).');
+        _snack(context, 'You have the latest version: $version.');
       case UpdateCheckResult.updating:
         _snack(context, 'Google Play is updating the app.');
       case UpdateCheckResult.notFromPlay:

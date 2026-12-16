@@ -193,6 +193,12 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
   }
 
   void _selectDestination(AppDestination next) {
+    if (_destination == AppDestination.sandboxPrototype &&
+        next != AppDestination.sandboxPrototype) {
+      // The compiler's Undo message belongs to the compiler. Only leaving
+      // it hides messages: arriving there must keep the one it just showed.
+      ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+    }
     setState(() {
       _destination = next;
       _builtDestinations.add(next);
@@ -392,6 +398,9 @@ class _AppNavigationDrawer extends ConsumerWidget {
       engagementProvider.select((s) => s.currentStreak(today)),
     );
 
+    final actionStyle = textTheme.titleMedium?.copyWith(
+      fontWeight: FontWeight.w600,
+    );
     Widget tile(AppDestination destination) => _DrawerDestinationTile(
       destination: destination,
       current: current,
@@ -549,6 +558,7 @@ class _AppNavigationDrawer extends ConsumerWidget {
                     isPro ? Icons.workspace_premium : Icons.block,
                     color: Colors.amber.shade800,
                   ),
+                  titleTextStyle: actionStyle,
                   title: Text(isPro ? 'JS Lab Pro' : 'Remove ads'),
                   subtitle: Text(
                     isPro ? 'Thank you for your support!' : 'One-time purchase',
@@ -557,22 +567,26 @@ class _AppNavigationDrawer extends ConsumerWidget {
                 ),
                 ListTile(
                   leading: const Icon(Icons.star_rate_outlined),
+                  titleTextStyle: actionStyle,
                   title: const Text('Rate the app'),
                   onTap: onRate,
                 ),
                 ListTile(
                   leading: const Icon(Icons.share_outlined),
+                  titleTextStyle: actionStyle,
                   title: const Text('Share with friends'),
                   onTap: onShare,
                 ),
                 ListTile(
                   leading: const Icon(Icons.apps),
+                  titleTextStyle: actionStyle,
                   title: const Text('More apps'),
                   onTap: onMoreApps,
                 ),
                 const _DrawerSection('App'),
                 ListTile(
                   leading: const Icon(Icons.system_update_outlined),
+                  titleTextStyle: actionStyle,
                   title: const Text('Check for updates'),
                   onTap: onCheckUpdates,
                 ),
@@ -580,6 +594,7 @@ class _AppNavigationDrawer extends ConsumerWidget {
                 tile(AppDestination.aboutPrivacy),
                 ListTile(
                   leading: const Icon(Icons.replay_outlined),
+                  titleTextStyle: actionStyle,
                   title: const Text('Replay Onboarding'),
                   onTap: onReplayOnboarding,
                 ),

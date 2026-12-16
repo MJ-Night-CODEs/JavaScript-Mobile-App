@@ -228,9 +228,11 @@ class SandboxWatchdogController extends Notifier<SandboxState> {
     Duration timeout = const Duration(seconds: 6),
   }) async {
     if (state.activeViewId != null) return true;
-    final deadline = DateTime.now().add(timeout);
-    while (DateTime.now().isBefore(deadline)) {
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+    // Counted steps rather than wall-clock time, so fake test clocks can
+    // drive it too.
+    const step = Duration(milliseconds: 100);
+    for (var i = 0; i < timeout.inMilliseconds ~/ step.inMilliseconds; i++) {
+      await Future<void>.delayed(step);
       if (!ref.mounted) return false;
       if (state.activeViewId != null) return true;
     }
