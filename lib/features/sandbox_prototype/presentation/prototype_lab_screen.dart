@@ -158,10 +158,11 @@ class _PrototypeLabScreenState extends ConsumerState<PrototypeLabScreen> {
     if (_autoSave) unawaited(_store.save(synced));
 
     final sandbox = ref.read(sandboxWatchdogProvider.notifier);
-    final (:project, :notes) = synced.toProject();
+    final runFile = synced.activeFile;
+    final (:project, :notes) = synced.toProject(runFile: runFile);
     setState(() {
       _highlightLine = null;
-      _tab = _prefersPreview(synced) ? _Tab.preview : _Tab.console;
+      _tab = _prefersPreview(synced, runFile) ? _Tab.preview : _Tab.console;
     });
     if (!await sandbox.waitUntilAttached()) {
       sandbox.appendNote(
@@ -178,7 +179,15 @@ class _PrototypeLabScreenState extends ConsumerState<PrototypeLabScreen> {
     }
   }
 
-  bool _prefersPreview(PlaygroundWorkspace workspace) {
+  bool _prefersPreview(PlaygroundWorkspace workspace, String runFile) {
+    switch (workspace.runModeFor(runFile)) {
+      case PlaygroundRunMode.page:
+        return true;
+      case PlaygroundRunMode.script:
+        return _touchesPage(workspace.files[runFile] ?? '');
+      case PlaygroundRunMode.project:
+        break;
+    }
     final template = playgroundTemplates
         .where((t) => t.id == workspace.templateId)
         .firstOrNull;
@@ -189,8 +198,11 @@ class _PrototypeLabScreenState extends ConsumerState<PrototypeLabScreen> {
         .where((e) => e.key.endsWith('.js'))
         .map((e) => e.value)
         .join('\n');
-    return js.contains('document.') || js.contains('querySelector');
+    return _touchesPage(js);
   }
+
+  static bool _touchesPage(String js) =>
+      js.contains('document.') || js.contains('querySelector');
 
   Future<void> _stop() => ref
       .read(sandboxWatchdogProvider.notifier)
@@ -641,6 +653,8 @@ class _PrototypeLabScreenState extends ConsumerState<PrototypeLabScreen> {
           onAdd: _addFile,
           onDelete: _deleteFile,
         ),
+        if (_highlightLine == null)
+          _RunHint(mode: _synced(workspace).runModeFor(path), path: path),
         if (_highlightLine != null)
           Material(
             color: Colors.red.shade50,
@@ -680,6 +694,50 @@ class _PrototypeLabScreenState extends ConsumerState<PrototypeLabScreen> {
 }
 
 // --------------------------------------------------------------- widgets
+
+/// Tells the learner, before they tap Run, when Run will not start from
+/// `index.html` and `main.js`.
+class _RunHint extends StatelessWidget {
+  const _RunHint({required this.mode, required this.path});
+
+  final PlaygroundRunMode mode;
+  final String path;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = switch (mode) {
+      PlaygroundRunMode.project => null,
+      PlaygroundRunMode.script =>
+        'Run executes $path on its own: no other file loads it.',
+      PlaygroundRunMode.page => 'Run shows $path as the page.',
+    };
+    if (text == null) return const SizedBox.shrink();
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: Row(
+          children: [
+            Icon(
+              Icons.play_circle_outline,
+              size: 18,
+              color: scheme.onSecondaryContainer,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                text,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: scheme.onSecondaryContainer),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 enum _MenuAction { newFile, copy, reset, engine }
 

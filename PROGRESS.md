@@ -584,6 +584,15 @@ wrappers). On the Pixel 3a (release APK): editing, key bar, Run, console,
 console input, ES-module preview with taps, error jump, and infinite-loop
 recovery all confirmed.
 
+Run follows the open file (fix, same day): a learner added `test.js` to the
+DOM counter example and Run kept showing the counter, because Run always
+started from `index.html` + `main.js` and nothing loaded the new file. Now a
+`.js` file that no other file loads (checked through `<script src>` and
+`import`) runs on its own in the page; files the page already loads still run
+the whole project; an extra `.html` file is shown as the page. A hint above
+the editor says which will happen. Verified in Chromium through the real
+server and on the Pixel with the learner's own file (`3 52`).
+
 Not yet checked on device: running a lesson experiment and using **Edit
 here** (it needs a lesson whose prediction is already answered; the learner's
 own progress was left untouched).

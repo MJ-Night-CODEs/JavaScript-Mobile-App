@@ -148,4 +148,100 @@ void main() {
     expect(ws.files['styles.css'], '');
     expect(ws.templateId, 'imported');
   });
+
+  group('Run follows the open file', () {
+    test('a new file that nothing imports runs on its own', () {
+      final counter = PlaygroundWorkspace.fromTemplate(
+        playgroundTemplateById('dom_counter'),
+      ).addFile('test.js');
+      expect(counter.runModeFor('test.js'), PlaygroundRunMode.script);
+
+      final (:project, :notes) = counter.toProject(runFile: 'test.js');
+      expect(project.entryJsPath, 'test.js');
+      expect(project.entryHtmlPath, 'index.html');
+      expect(notes.single, contains('Ran test.js on its own'));
+    });
+
+    test('files the page already loads run the whole project', () {
+      final counter = PlaygroundWorkspace.fromTemplate(
+        playgroundTemplateById('dom_counter'),
+      );
+      expect(counter.loadedScripts(), {'main.js', 'state.js', 'dom.js'});
+      for (final path in ['main.js', 'state.js', 'dom.js', 'index.html']) {
+        expect(counter.runModeFor(path), PlaygroundRunMode.project);
+        expect(counter.toProject(runFile: path).project.entryJsPath, 'main.js');
+      }
+    });
+
+    test('importing a file from main.js joins it to the project', () {
+      final ws = _ws({
+        'main.js':
+            "// import { x } from './old.js';\n"
+            "import { greet } from './lib/a.js';\nimport('./c.js');",
+        'lib/a.js': "export * from '../b.js';",
+        'b.js': 'export const greet = 1;',
+        'c.js': '',
+        'old.js': '',
+      });
+      expect(ws.loadedScripts(), {'main.js', 'lib/a.js', 'b.js', 'c.js'});
+      expect(ws.runModeFor('b.js'), PlaygroundRunMode.project);
+      expect(ws.runModeFor('old.js'), PlaygroundRunMode.script);
+    });
+
+    test('scripts named by a full index.html document are loaded', () {
+      final ws = _ws({
+        'index.html':
+            '<!doctype html><html><body>'
+            '<script type="module" src="./app.js"></script></body></html>',
+        'app.js': '',
+        'extra.js': 'console.log(1);',
+      });
+      expect(ws.loadedScripts(), {'app.js'});
+      expect(ws.runModeFor('main.js'), PlaygroundRunMode.script);
+
+      final html = ws
+          .toProject(runFile: 'extra.js')
+          .project
+          .fileAt('index.html')!
+          .content;
+      expect(html, isNot(contains('app.js')));
+      expect(
+        html,
+        contains('<script type="module" src="./extra.js"></script>\n</body>'),
+      );
+    });
+
+    test('an extra HTML file is shown as the page', () {
+      final ws = _ws({'about.html': '<h1>About</h1>'});
+      expect(ws.runModeFor('about.html'), PlaygroundRunMode.page);
+      final project = ws.toProject(runFile: 'about.html').project;
+      expect(project.entryHtmlPath, 'about.html');
+      final page = project.fileAt('about.html')!.content;
+      expect(page, startsWith('<!doctype html>'));
+      expect(page, contains('href="./styles.css"'));
+      expect(page, contains('<h1>About</h1>'));
+    });
+
+    test('every example file runs as part of its project', () {
+      for (final template in playgroundTemplates) {
+        final ws = PlaygroundWorkspace.fromTemplate(template);
+        for (final path in ws.files.keys) {
+          expect(
+            ws.runModeFor(path),
+            PlaygroundRunMode.project,
+            reason: '${template.id}/$path',
+          );
+        }
+      }
+    });
+
+    test('the new-file starter logs something when run alone', () {
+      final added = _ws({}).addFile('tools.js');
+      expect(
+        added.files['tools.js'],
+        contains("console.log(greet('tools.js'))"),
+      );
+      expect(added.files['tools.js'], contains(r'`Hello, ${name}!`'));
+    });
+  });
 }

@@ -5,6 +5,18 @@ import 'package:flutter/foundation.dart';
 import '../../sandbox/domain/virtual_file.dart';
 import 'playground_templates.dart';
 
+/// What tapping Run executes for the open file.
+enum PlaygroundRunMode {
+  /// The whole project, starting from `index.html` (and `main.js`).
+  project,
+
+  /// The open `.js` file on its own, because no other file loads it.
+  script,
+
+  /// The open extra `.html` file as the page.
+  page,
+}
+
 /// The learner's editable project in the JS Compiler.
 @immutable
 class PlaygroundWorkspace {
@@ -126,9 +138,14 @@ class PlaygroundWorkspace {
   PlaygroundWorkspace addFile(String path) {
     final starter = switch (VirtualFileType.fromPath(path)) {
       VirtualFileType.javascript =>
-        "// Export what other files need, then import it in main.js:\n"
-            "// import { hello } from './${path.split('/').last}';\n"
-            "export function hello() {\n  return 'hi';\n}\n",
+        "// Tap Run while this file is open to run it on its own.\n"
+            "// To use it from main.js instead, export something here and\n"
+            "// import it there: import { greet } from './${path.split('/').last}';\n"
+            "export function greet(name) {\n"
+            "  return `Hello, \${name}!`;\n"
+            "}\n"
+            "\n"
+            "console.log(greet('${path.split('/').last}'));\n",
       VirtualFileType.json => '{\n  \n}\n',
       _ => '',
     };
@@ -144,19 +161,159 @@ class PlaygroundWorkspace {
     );
   }
 
+  /// What Run does when [path] is the open file.
+  ///
+  /// A `.js` file that the page already loads (from `index.html`, `main.js`
+  /// or through `import`) runs as part of the whole project. A `.js` file that
+  /// nothing loads runs on its own, so code typed into a new file is not
+  /// silently ignored. An extra `.html` file is shown as the page.
+  PlaygroundRunMode runModeFor(String path) {
+    if (!files.containsKey(path)) return PlaygroundRunMode.project;
+    final type = VirtualFileType.fromPath(path);
+    if (type == VirtualFileType.javascript) {
+      return loadedScripts().contains(path)
+          ? PlaygroundRunMode.project
+          : PlaygroundRunMode.script;
+    }
+    if (type == VirtualFileType.html && path != 'index.html') {
+      return PlaygroundRunMode.page;
+    }
+    return PlaygroundRunMode.project;
+  }
+
+  /// The `.js` files a run of the whole project loads: the scripts that
+  /// `index.html` includes (or `main.js`, which the sandbox adds to a page
+  /// fragment), plus everything they import.
+  Set<String> loadedScripts() {
+    final html = files['index.html'] ?? '';
+    final pending = <String>[];
+    if (!_isFullDocument(html) && files.containsKey('main.js')) {
+      pending.add('main.js');
+    }
+    for (final match in _inlineScript.allMatches(html)) {
+      final attrs = match.group(1) ?? '';
+      final src = _srcValue.firstMatch(attrs)?.group(1);
+      if (src != null) {
+        final resolved = _resolve('index.html', src);
+        if (resolved != null) pending.add(resolved);
+      } else {
+        pending.addAll(_importsOf('index.html', match.group(2) ?? ''));
+      }
+    }
+    final seen = <String>{};
+    while (pending.isNotEmpty) {
+      final path = pending.removeLast();
+      if (!seen.add(path)) continue;
+      pending.addAll(_importsOf(path, files[path] ?? ''));
+    }
+    return seen;
+  }
+
+  Iterable<String> _importsOf(String from, String source) sync* {
+    final code = source
+        .replaceAll(_blockComment, '')
+        .replaceAll(_lineComment, '');
+    for (final match in _importSpecifier.allMatches(code)) {
+      final resolved = _resolve(from, match.group(1)!);
+      if (resolved != null && resolved.endsWith('.js')) yield resolved;
+    }
+  }
+
+  /// Resolves a relative URL such as `./state.js` against the file [from],
+  /// returning a project path, or null for bare names and unknown files.
+  String? _resolve(String from, String specifier) {
+    if (!specifier.startsWith('./') &&
+        !specifier.startsWith('../') &&
+        !specifier.startsWith('/')) {
+      return null;
+    }
+    final uri = Uri.parse('http://project/$from').resolve(specifier);
+    final path = uri.path.startsWith('/') ? uri.path.substring(1) : uri.path;
+    return files.containsKey(path) ? path : null;
+  }
+
   /// Builds the project to run, plus notes the console should show first.
+  ///
+  /// [runFile] is the open file; see [runModeFor]. Without it, the whole
+  /// project runs.
   ///
   /// Browsers normally run inline `<script>` blocks, but the sandbox CSP only
   /// allows scripts served as files. Inline blocks are therefore moved into
   /// generated files so they still run. Inline event attributes such as
   /// `onclick="..."` cannot be moved safely, so they are reported instead.
-  ({VirtualProject project, List<String> notes}) toProject() {
+  ({VirtualProject project, List<String> notes}) toProject({String? runFile}) {
+    final mode = runFile == null
+        ? PlaygroundRunMode.project
+        : runModeFor(runFile);
     final notes = <String>[];
     final runFiles = <String, String>{...files};
-    var html = files['index.html'] ?? '';
+    var entryHtml = 'index.html';
+    var entryJs = 'main.js';
 
+    switch (mode) {
+      case PlaygroundRunMode.project:
+        runFiles['index.html'] = _prepareHtml(
+          files['index.html'] ?? '',
+          runFiles,
+          notes,
+        );
+      case PlaygroundRunMode.script:
+        final script = runFile!;
+        notes.add(
+          'Ran $script on its own, because no other file loads it '
+          '(main.js did not run). To use it together with main.js, export '
+          "what you need and import it there: import { ... } from './$script';",
+        );
+        // Keep the page's elements so DOM code still works, but run only the
+        // open file in it.
+        var html = (files['index.html'] ?? '').replaceAll(_inlineScript, '');
+        if (_isFullDocument(html)) {
+          final tag = '<script type="module" src="./$script"></script>';
+          final close = html.toLowerCase().lastIndexOf('</body');
+          html = close < 0
+              ? '$html\n$tag'
+              : html.replaceRange(close, close, '$tag\n');
+        }
+        runFiles['index.html'] = html;
+        entryJs = script;
+      case PlaygroundRunMode.page:
+        final page = runFile!;
+        entryHtml = page;
+        notes.add(
+          'Showing $page. Only the scripts this page includes with '
+          '<script src="./file.js"></script> run on it.',
+        );
+        var html = _prepareHtml(files[page] ?? '', runFiles, notes);
+        if (!_isFullDocument(html)) html = _wrapFragment(html);
+        runFiles[page] = html;
+    }
+
+    final virtualFiles = <VirtualFile>[
+      for (final entry in runFiles.entries)
+        if (VirtualFileType.fromPath(entry.key) case final type?)
+          VirtualFile(path: entry.key, content: entry.value, type: type),
+    ];
+    return (
+      project: VirtualProject(
+        id: 'compiler_$templateId',
+        name: 'JS Compiler',
+        files: virtualFiles,
+        entryHtmlPath: entryHtml,
+        entryJsPath: entryJs,
+      ),
+      notes: notes,
+    );
+  }
+
+  /// Moves inline scripts out of [html] into [runFiles] and notes inline
+  /// event handlers. Returns the rewritten HTML.
+  String _prepareHtml(
+    String html,
+    Map<String, String> runFiles,
+    List<String> notes,
+  ) {
     var counter = 0;
-    html = html.replaceAllMapped(_inlineScript, (match) {
+    final rewritten = html.replaceAllMapped(_inlineScript, (match) {
       final attrs = match.group(1) ?? '';
       final body = match.group(2) ?? '';
       if (_srcAttr.hasMatch(attrs) || body.trim().isEmpty) {
@@ -175,7 +332,7 @@ class PlaygroundWorkspace {
       );
     }
     final handlers = _inlineHandler
-        .allMatches(html)
+        .allMatches(rewritten)
         .map((m) => m.group(1)!)
         .toSet();
     if (handlers.isNotEmpty) {
@@ -184,21 +341,25 @@ class PlaygroundWorkspace {
         'security policy. Use element.addEventListener(...) in main.js instead.',
       );
     }
-    runFiles['index.html'] = html;
+    return rewritten;
+  }
 
-    final virtualFiles = <VirtualFile>[
-      for (final entry in runFiles.entries)
-        if (VirtualFileType.fromPath(entry.key) case final type?)
-          VirtualFile(path: entry.key, content: entry.value, type: type),
-    ];
-    return (
-      project: VirtualProject(
-        id: 'compiler_$templateId',
-        name: 'JS Compiler',
-        files: virtualFiles,
-      ),
-      notes: notes,
-    );
+  /// Turns a page fragment into a document that links the project's CSS,
+  /// as the sandbox does for `index.html`.
+  String _wrapFragment(String fragment) {
+    final links = files.keys
+        .where((path) => path.endsWith('.css'))
+        .map((path) => '  <link rel="stylesheet" href="./$path">')
+        .join('\n');
+    return '<!doctype html>\n<html lang="en">\n<head>\n'
+        '  <meta charset="utf-8">\n'
+        '  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
+        '$links\n</head>\n<body>\n$fragment\n</body>\n</html>';
+  }
+
+  static bool _isFullDocument(String html) {
+    final lower = html.toLowerCase();
+    return lower.contains('<html') || lower.contains('<!doctype');
   }
 
   static final _inlineScript = RegExp(
@@ -206,6 +367,15 @@ class PlaygroundWorkspace {
     caseSensitive: false,
   );
   static final _srcAttr = RegExp(r'\bsrc\s*=', caseSensitive: false);
+  static final _srcValue = RegExp(
+    r'''\bsrc\s*=\s*["']([^"']+)["']''',
+    caseSensitive: false,
+  );
+  static final _importSpecifier = RegExp(
+    r'''(?:\bimport|\bexport)\s*(?:[\w*{}\s,$]*?\bfrom\s*)?\(?\s*["']([^"']+)["']''',
+  );
+  static final _blockComment = RegExp(r'/\*[\s\S]*?\*/');
+  static final _lineComment = RegExp(r'^\s*//.*$', multiLine: true);
   static final _inlineHandler = RegExp(
     r'''\s(on[a-z]+)\s*=\s*["']''',
     caseSensitive: false,
