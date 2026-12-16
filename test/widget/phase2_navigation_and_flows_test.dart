@@ -4,10 +4,14 @@ import 'package:js_first_principles_dom_lab/core/database/app_database.dart';
 import 'package:js_first_principles_dom_lab/core/database/learning_repository.dart';
 import 'package:js_first_principles_dom_lab/features/home/domain/daily_challenge.dart';
 import 'package:js_first_principles_dom_lab/features/home/presentation/home_dashboard_screen.dart';
+import 'package:js_first_principles_dom_lab/features/learning/data/curriculum_catalog.dart';
+import 'package:js_first_principles_dom_lab/features/learning/presentation/curriculum_screen.dart';
+import 'package:js_first_principles_dom_lab/features/learning/presentation/lesson_screen.dart';
 import 'package:js_first_principles_dom_lab/features/navigation/presentation/app_shell_screen.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox/application/sandbox_watchdog_controller.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox/data/android_sandbox_bridge.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox/domain/sandbox_capabilities.dart';
+import 'package:js_first_principles_dom_lab/features/sandbox_prototype/presentation/prototype_lab_screen.dart';
 import 'package:js_first_principles_dom_lab/features/settings/data/settings_repository.dart';
 import 'package:js_first_principles_dom_lab/features/settings/domain/app_settings.dart';
 import 'package:js_first_principles_dom_lab/features/settings/presentation/settings_screen.dart';
@@ -351,4 +355,153 @@ void main() {
       expect(find.text('Muhirwa Jules'), findsOneWidget);
     },
   );
+
+  Future<void> openCurriculum(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Learning').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Curriculum').last);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets(
+    'Sandbox WebView host is not built at launch, only when a lesson needs it',
+    (tester) async {
+      final settingsRepo = InMemorySettingsRepository(
+        const AppSettings(onboardingCompleted: true),
+      );
+      await tester.pumpWidget(
+        buildTestApp(
+          settingsRepo: settingsRepo,
+          learningRepo: _FakeLearningRepository(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final sandbox = find.byType(PrototypeLabScreen, skipOffstage: false);
+      expect(find.text('Dashboard'), findsWidgets);
+      expect(sandbox, findsNothing);
+
+      await openCurriculum(tester);
+      expect(sandbox, findsNothing);
+
+      await tester.tap(find.text('What JavaScript Is & Where It Runs'));
+      await tester.pumpAndSettle();
+      expect(find.text('A • INTRODUCTION'), findsOneWidget);
+      expect(sandbox, findsOneWidget);
+    },
+  );
+
+  testWidgets('Curriculum search finds lessons across collapsed levels', (
+    tester,
+  ) async {
+    final settingsRepo = InMemorySettingsRepository(
+      const AppSettings(onboardingCompleted: true),
+    );
+    await tester.pumpWidget(
+      buildTestApp(
+        settingsRepo: settingsRepo,
+        learningRepo: _FakeLearningRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await openCurriculum(tester);
+
+    // Level 6 starts collapsed, so its lesson is not in the list yet.
+    expect(find.text('Remember Data with Storage and Cookies'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'cookie');
+    await tester.pumpAndSettle();
+    expect(find.text('Remember Data with Storage and Cookies'), findsOneWidget);
+    expect(find.textContaining('matching lesson'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'zzzz-no-match');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No lessons match'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    final list = find
+        .descendant(
+          of: find.byType(CurriculumScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final level6 = find.text('Level 6: Browser APIs');
+    await tester.scrollUntilVisible(level6, 300, scrollable: list);
+    await tester.tap(level6);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Watch the Page with Observers'),
+      300,
+      scrollable: list,
+    );
+    expect(find.text('Watch the Page with Observers'), findsOneWidget);
+  });
+
+  testWidgets('Then vs now card flips eras and reveals reasons one by one', (
+    tester,
+  ) async {
+    final lesson = lessonById('l6_storage_cookies')!;
+    final learningRepo = _FakeLearningRepository()
+      // A saved prediction unlocks the stages after Predict, as on a device.
+      ..attempts.add(
+        AssessmentAttemptRecord(
+          id: 'p1',
+          assessmentId: '${lesson.id}:prediction',
+          lessonId: lesson.id,
+          conceptTag: 'prediction',
+          attemptType: 'prediction',
+          passed: true,
+          score: 1,
+          hintsUsed: 0,
+          submittedAnswer: '${lesson.prediction.correctIndex}',
+          createdAt: DateTime(2026, 12, 16),
+        ),
+      );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          learningRepositoryProvider.overrideWithValue(learningRepo),
+          sandboxGatewayProvider.overrideWithValue(_FakeSandboxGateway()),
+        ],
+        child: MaterialApp(home: LessonScreen(lesson: lesson)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < 5; i++) {
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('F • EXPLANATION'), findsOneWidget);
+
+    // Each stage is one large list item, so scroll by ensuring visibility.
+    final card = find.text('THEN VS NOW');
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    expect(card, findsOneWidget);
+    expect(find.textContaining('escape(value)'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Today'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Today'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('escape(value)'), findsNothing);
+    expect(find.textContaining('localStorage.setItem(KEY'), findsOneWidget);
+
+    final reveal = find.text('Show the first change');
+    await tester.ensureVisible(reveal);
+    await tester.pumpAndSettle();
+    await tester.tap(reveal);
+    await tester.pumpAndSettle();
+    final reasons = lesson.legacyComparison!.whatChanged;
+    expect(find.text(reasons.first), findsOneWidget);
+    expect(find.text(reasons[1]), findsNothing);
+    expect(
+      find.text('Why it changed (1 of ${reasons.length})'),
+      findsOneWidget,
+    );
+  });
 }

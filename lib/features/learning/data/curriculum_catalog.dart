@@ -19,6 +19,10 @@ import 'level4/module4_forms_rendering.dart';
 import 'level5/module1_event_basics.dart';
 import 'level5/module2_event_flow.dart';
 import 'level5/module3_delegation_custom_events.dart';
+import 'level6/module1_storage_cookies.dart';
+import 'level6/module2_time_urls_navigation.dart';
+import 'level6/module3_observers_scheduling.dart';
+import 'level6/module4_capabilities_permissions.dart';
 
 /// Locally bundled curriculum currently available in the learning flow.
 final level1Modules = <CurriculumModule>[
@@ -58,12 +62,20 @@ final level5Modules = <CurriculumModule>[
   level5Module3,
 ];
 
+final level6Modules = <CurriculumModule>[
+  level6Module1,
+  level6Module2,
+  level6Module3,
+  level6Module4,
+];
+
 final allCurriculumModules = <CurriculumModule>[
   ...level1Modules,
   ...level2Modules,
   ...level3Modules,
   ...level4Modules,
   ...level5Modules,
+  ...level6Modules,
 ];
 
 List<CurriculumModule> modulesForLevel(CurriculumLevel level) =>
@@ -73,13 +85,15 @@ List<Lesson> get level1Lessons =>
     [for (final module in level1Modules) ...module.lessons]
       ..sort((a, b) => a.orderIndex.compareTo(b.orderIndex));
 
-List<Lesson> get availableLessons =>
-    [for (final module in allCurriculumModules) ...module.lessons]
-      ..sort((a, b) => a.orderIndex.compareTo(b.orderIndex));
+/// All bundled lessons in curriculum order. Built once: the catalog is
+/// constant for the lifetime of the app.
+final List<Lesson> availableLessons = List.unmodifiable(
+  [for (final module in allCurriculumModules) ...module.lessons]
+    ..sort((a, b) => a.orderIndex.compareTo(b.orderIndex)),
+);
 
-Lesson? lessonById(String id) {
-  for (final lesson in availableLessons) {
-    if (lesson.id == id) return lesson;
-  }
-  return null;
-}
+final Map<String, Lesson> _lessonsById = {
+  for (final lesson in availableLessons) lesson.id: lesson,
+};
+
+Lesson? lessonById(String id) => _lessonsById[id];
