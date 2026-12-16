@@ -12,14 +12,14 @@ The app includes the Phase 2 foundation and Levels 1–6 of the curriculum (30 l
 - Nine Level 1 lessons across five modules, from JavaScript runtimes and syntax through operators, control flow, functions, collections, and error handling.
 - Seven-stage lessons: Introduction, Mental Model, Demonstration, Predict, Experiment, Explanation, and Assessment.
 - Prediction-before-result flow, progressive exercise hints, reference solutions, local assessment attempts, and mastery-based lesson progress.
-- A local WebView sandbox prototype for running lesson experiments on Android.
+- JS Compiler: an offline editor for JavaScript, HTML and CSS with syntax highlighting, line numbers, autocomplete, undo/redo, a coding key bar, multiple files (ES modules), starter examples, a console with clickable error locations and a live-page command input, and a tappable live preview. Code is saved on the device.
 - Step-through mental models, concept analogies, syntax-colored and tappable code terms, line-by-line notes, and expandable worked examples with expected output.
 - Level 6 Browser APIs: storage and cookies, dates/time zones/URLs/history, observers and animation timing, dialogs/permissions/Web Workers.
 - **Then vs now** cards that contrast the 2002 reference book's techniques with current practice, revealed one reason at a time.
 - Offline lesson search and collapsible levels on the Curriculum screen.
 - Faster phone startup: screens, the WebView sandbox and its local server are created on first use instead of at launch (on a Pixel 3a: −34% memory, −58% startup CPU).
 
-Level 7–9 lesson content and the full editor, DOM inspector, and event inspector are later implementation steps. Behavioral code exercises use the Android sandbox and have not yet been verified on a built Android app.
+Level 7–9 lesson content, the DOM inspector, and event inspector are later implementation steps. Behavioral code exercises use the Android sandbox and have not yet been verified on a built Android app.
 
 ## Requirements
 
@@ -51,6 +51,7 @@ On 2026-12-12, the current source passed `flutter analyze` and all 30 Flutter te
 - `lib/features/learning/presentation/` — curriculum and seven-stage lesson screens.
 - `lib/core/database/` — SQLite schema, migrations, and learning repositories.
 - `lib/features/sandbox/` — loopback server, message validation, loop guard, and Android WebView bridge.
+- `lib/features/sandbox_prototype/` — the JS Compiler screen, its examples and saved workspace.
 - `test/` — learning, database, sandbox, settings, and widget tests.
 - `docs/` — architecture and compatibility notes.
 

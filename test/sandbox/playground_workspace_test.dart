@@ -1,0 +1,151 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:js_first_principles_dom_lab/features/sandbox/domain/virtual_file.dart';
+import 'package:js_first_principles_dom_lab/features/sandbox_prototype/domain/playground_templates.dart';
+import 'package:js_first_principles_dom_lab/features/sandbox_prototype/domain/playground_workspace.dart';
+
+PlaygroundWorkspace _ws(Map<String, String> files) => PlaygroundWorkspace(
+  templateId: 'blank',
+  files: {'main.js': '', 'index.html': '', 'styles.css': '', ...files},
+  activeFile: 'main.js',
+);
+
+void main() {
+  test('every template has the core files and a unique id', () {
+    final ids = <String>{};
+    for (final t in playgroundTemplates) {
+      expect(ids.add(t.id), isTrue, reason: t.id);
+      for (final core in PlaygroundWorkspace.coreFiles) {
+        expect(t.files.containsKey(core), isTrue, reason: '${t.id}: $core');
+      }
+      for (final path in t.files.keys) {
+        expect(VirtualFileType.fromPath(path), isNotNull, reason: path);
+      }
+      // Scripts must come from files: the sandbox CSP blocks inline code.
+      final html = t.files['index.html']!;
+      expect(html.contains('<script'), isFalse, reason: t.id);
+      expect(RegExp(r'\son[a-z]+\s*=').hasMatch(html), isFalse, reason: t.id);
+    }
+  });
+
+  test('inline <script> blocks are moved into served files', () {
+    final ws = _ws({
+      'index.html':
+          '<p id="x"></p>\n<script>\nconsole.log("hi");\n</script>\n'
+          '<script type="module">import "./a.js";</script>\n'
+          '<script src="./keep.js"></script>',
+    });
+    final (:project, :notes) = ws.toProject();
+    final html = project.fileAt('index.html')!.content;
+    expect(html, contains('<script src="./inline-script-1.js"></script>'));
+    expect(
+      html,
+      contains('<script type="module" src="./inline-script-2.js"></script>'),
+    );
+    expect(html, contains('<script src="./keep.js"></script>'));
+    expect(
+      project.fileAt('inline-script-1.js')!.content,
+      '\nconsole.log("hi");\n',
+    );
+    expect(
+      project.fileAt('inline-script-2.js')!.type,
+      VirtualFileType.javascript,
+    );
+    expect(notes.single, contains('Moved 2 inline <script> blocks'));
+  });
+
+  test(
+    'inline event handlers produce a warning instead of failing silently',
+    () {
+      final ws = _ws({
+        'index.html': '<button onclick="go()">Go</button><img onerror=\'x\'>',
+      });
+      final notes = ws.toProject().notes;
+      expect(notes.single, contains('onclick'));
+      expect(notes.single, contains('onerror'));
+      expect(notes.single, contains('addEventListener'));
+    },
+  );
+
+  test('templates run as projects without notes', () {
+    for (final t in playgroundTemplates) {
+      final (:project, :notes) = PlaygroundWorkspace.fromTemplate(t)
+          .toProject();
+      expect(notes, isEmpty, reason: t.id);
+      expect(project.fileAt('main.js'), isNotNull);
+      expect(project.id, startsWith('compiler_'));
+    }
+  });
+
+  test('new file names are validated', () {
+    final ws = _ws({});
+    expect(ws.validateNewFileName('utils.js'), 'utils.js');
+    expect(ws.validateNewFileName(' lib/math.js '), 'lib/math.js');
+    expect(
+      () => ws.validateNewFileName('main.js'),
+      throwsA(isA<VirtualPathException>()),
+    );
+    expect(
+      () => ws.validateNewFileName('notes.txt'),
+      throwsA(isA<VirtualPathException>()),
+    );
+    expect(
+      () => ws.validateNewFileName('../x.js'),
+      throwsA(isA<VirtualPathException>()),
+    );
+    expect(
+      () => ws.validateNewFileName('__jslab_x.js'),
+      throwsA(isA<VirtualPathException>()),
+    );
+  });
+
+  test('added files open, core files cannot be removed', () {
+    final added = _ws({}).addFile('utils.js');
+    expect(added.activeFile, 'utils.js');
+    expect(added.files['utils.js'], contains('export function'));
+    expect(added.removeFile('main.js').files.containsKey('main.js'), isTrue);
+    final removed = added.removeFile('utils.js');
+    expect(removed.files.containsKey('utils.js'), isFalse);
+    expect(removed.activeFile, 'main.js');
+  });
+
+  test('workspace survives encode and decode', () {
+    final ws = PlaygroundWorkspace.fromTemplate(
+      playgroundTemplateById('dom_counter'),
+    ).withContent('main.js', 'console.log(1)');
+    final back = PlaygroundWorkspace.tryDecode(ws.encode())!;
+    expect(back.templateId, 'dom_counter');
+    expect(back.files, ws.files);
+    expect(back.files.keys.toList(), ws.files.keys.toList());
+    expect(PlaygroundWorkspace.tryDecode('not json'), isNull);
+    expect(PlaygroundWorkspace.tryDecode('{"files":{}}'), isNull);
+  });
+
+  test('a lesson project can be copied into the editor', () {
+    final project = VirtualProject(
+      id: 'lesson_x',
+      name: 'Lesson experiment',
+      files: const [
+        VirtualFile(
+          path: 'main.js',
+          content: 'go()',
+          type: VirtualFileType.javascript,
+        ),
+        VirtualFile(
+          path: 'index.html',
+          content: '<b>',
+          type: VirtualFileType.html,
+        ),
+        VirtualFile(
+          path: 'worker.js',
+          content: 'w',
+          type: VirtualFileType.javascript,
+        ),
+      ],
+    );
+    final ws = PlaygroundWorkspace.fromProject(project);
+    expect(ws.files.keys.first, 'main.js');
+    expect(ws.files['worker.js'], 'w');
+    expect(ws.files['styles.css'], '');
+    expect(ws.templateId, 'imported');
+  });
+}

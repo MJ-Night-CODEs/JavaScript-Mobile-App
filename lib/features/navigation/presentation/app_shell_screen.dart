@@ -20,12 +20,7 @@ import '../../settings/presentation/settings_screen.dart';
 enum AppDestination {
   home(0, 'Dashboard', Icons.dashboard_outlined, Icons.dashboard),
   learning(1, 'Curriculum', Icons.school_outlined, Icons.school),
-  sandboxPrototype(
-    2,
-    'Sandbox Prototype',
-    Icons.science_outlined,
-    Icons.science,
-  ),
+  sandboxPrototype(2, 'JS Compiler', Icons.code, Icons.code),
   settings(3, 'Settings', Icons.settings_outlined, Icons.settings),
   aboutPrivacy(4, 'About & Privacy', Icons.info_outline, Icons.info);
 

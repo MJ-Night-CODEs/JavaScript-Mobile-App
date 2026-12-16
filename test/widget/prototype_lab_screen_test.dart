@@ -4,7 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox/application/sandbox_watchdog_controller.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox/data/android_sandbox_bridge.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox/domain/sandbox_capabilities.dart';
+import 'package:js_first_principles_dom_lab/features/sandbox_prototype/data/playground_store.dart';
+import 'package:js_first_principles_dom_lab/features/sandbox_prototype/domain/playground_templates.dart';
+import 'package:js_first_principles_dom_lab/features/sandbox_prototype/domain/playground_workspace.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox_prototype/presentation/prototype_lab_screen.dart';
+import 'package:js_first_principles_dom_lab/features/settings/data/settings_repository.dart';
 
 class _TestGateway implements SandboxWebViewGateway {
   @override
@@ -45,24 +49,78 @@ class _TestGateway implements SandboxWebViewGateway {
 }
 
 void main() {
-  testWidgets(
-    'PrototypeLabScreen renders controls, presets, and sandbox status',
-    (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [sandboxGatewayProvider.overrideWithValue(_TestGateway())],
-          child: const MaterialApp(home: PrototypeLabScreen()),
-        ),
-      );
-      await tester.pumpAndSettle();
+  Future<MemoryPlaygroundStore> pumpCompiler(
+    WidgetTester tester, {
+    PlaygroundWorkspace? saved,
+  }) async {
+    final store = MemoryPlaygroundStore()..saved = saved;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sandboxGatewayProvider.overrideWithValue(_TestGateway()),
+          playgroundStoreProvider.overrideWithValue(store),
+          settingsRepositoryProvider.overrideWithValue(
+            InMemorySettingsRepository(),
+          ),
+        ],
+        child: const MaterialApp(home: PrototypeLabScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return store;
+  }
 
-      expect(find.text('Phase 1: Sandbox & Module Prototype'), findsOneWidget);
-      expect(find.text('Run'), findsOneWidget);
-      expect(find.text('Stop / Recover'), findsOneWidget);
-      expect(find.text('ES Modules + DOM'), findsOneWidget);
-      expect(find.text('while (true) {}'), findsOneWidget);
-      expect(find.text('Network Firewall'), findsOneWidget);
-      expect(find.textContaining('WebView 130.0.0.0'), findsAtLeastNWidgets(1));
-    },
-  );
+  testWidgets('JS Compiler shows the editor, file tabs and output tabs', (
+    tester,
+  ) async {
+    await pumpCompiler(tester);
+
+    expect(find.text('JS Compiler'), findsOneWidget);
+    expect(find.text('Hello, JavaScript'), findsOneWidget);
+    expect(find.text('Run'), findsOneWidget);
+    expect(find.text('Code'), findsOneWidget);
+    expect(find.text('Console'), findsOneWidget);
+    expect(find.text('Preview'), findsOneWidget);
+    for (final file in ['main.js', 'index.html', 'styles.css']) {
+      expect(find.text(file), findsOneWidget);
+    }
+    expect(find.text('{ }'), findsOneWidget);
+  });
+
+  testWidgets('saved code is restored instead of the default example', (
+    tester,
+  ) async {
+    final saved = PlaygroundWorkspace.fromTemplate(
+      playgroundTemplateById('dom_counter'),
+    );
+    await pumpCompiler(tester, saved: saved);
+    expect(find.text('DOM counter (ES modules)'), findsOneWidget);
+    expect(find.text('state.js'), findsOneWidget);
+    expect(find.text('dom.js'), findsOneWidget);
+  });
+
+  testWidgets('examples can be opened from the project picker', (tester) async {
+    final store = await pumpCompiler(tester);
+    await tester.tap(find.text('Hello, JavaScript'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start from an example'), findsOneWidget);
+    await tester.tap(find.text('Event loop order'));
+    await tester.pumpAndSettle();
+    expect(find.text('Event loop order'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    expect(store.saved?.templateId, 'event_loop');
+  });
+
+  testWidgets('console explains that commands need a run first', (
+    tester,
+  ) async {
+    await pumpCompiler(tester);
+    await tester.tap(find.text('Console'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'document.title');
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await tester.pumpAndSettle();
+    expect(find.text('document.title'), findsOneWidget);
+    expect(find.textContaining('Run your code first'), findsOneWidget);
+  });
 }

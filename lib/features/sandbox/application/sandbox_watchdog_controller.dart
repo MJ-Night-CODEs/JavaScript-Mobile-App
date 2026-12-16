@@ -19,7 +19,16 @@ enum SandboxRunStatus {
   error,
 }
 
-enum SandboxLogSeverity { info, log, warn, error, system }
+enum SandboxLogSeverity {
+  info,
+  log,
+  warn,
+  error,
+  system,
+
+  /// A command the learner typed into the console input.
+  input,
+}
 
 @immutable
 class SandboxLogEntry {
@@ -56,6 +65,9 @@ class SandboxState {
     this.timeoutMs = 3000,
     this.maxConsoleMessages = 200,
     this.allowExternalNetwork = false,
+    this.lastProject,
+    this.runStartedAt,
+    this.lastRunMs,
   });
 
   final SandboxRunStatus status;
@@ -71,6 +83,16 @@ class SandboxState {
   final int timeoutMs;
   final int maxConsoleMessages;
   final bool allowExternalNetwork;
+
+  /// The most recent project sent to the sandbox, from the compiler or a lesson.
+  final VirtualProject? lastProject;
+
+  /// When the current or most recent run started.
+  final DateTime? runStartedAt;
+
+  /// Milliseconds from run start until the page finished loading, or until
+  /// the run was stopped.
+  final int? lastRunMs;
 
   bool get effectiveLoopGuardEnabled {
     if (loopGuardOverride != null) return loopGuardOverride!;
@@ -94,6 +116,10 @@ class SandboxState {
     int? timeoutMs,
     int? maxConsoleMessages,
     bool? allowExternalNetwork,
+    VirtualProject? lastProject,
+    DateTime? runStartedAt,
+    int? lastRunMs,
+    bool clearLastRunMs = false,
   }) {
     return SandboxState(
       status: status ?? this.status,
@@ -113,6 +139,9 @@ class SandboxState {
       timeoutMs: timeoutMs ?? this.timeoutMs,
       maxConsoleMessages: maxConsoleMessages ?? this.maxConsoleMessages,
       allowExternalNetwork: allowExternalNetwork ?? this.allowExternalNetwork,
+      lastProject: lastProject ?? this.lastProject,
+      runStartedAt: runStartedAt ?? this.runStartedAt,
+      lastRunMs: clearLastRunMs ? null : (lastRunMs ?? this.lastRunMs),
     );
   }
 }
@@ -224,6 +253,10 @@ class SandboxWatchdogController extends Notifier<SandboxState> {
     state = state.copyWith(maxConsoleMessages: clamped);
   }
 
+  /// Adds an explanatory note from the app (not from the page) to the console.
+  void appendNote(String message) =>
+      _appendLog(SandboxLogSeverity.system, message);
+
   void clearLogs() {
     state = state.copyWith(logs: const []);
   }
@@ -262,6 +295,9 @@ class SandboxWatchdogController extends Notifier<SandboxState> {
     state = state.copyWith(
       status: SandboxRunStatus.starting,
       activeRunId: runId,
+      lastProject: project,
+      runStartedAt: _runStartedAt,
+      clearLastRunMs: true,
       logs: clearConsoleBeforeRun ? const [] : state.logs,
       statusMessage:
           'Running "${project.name}" (loop guard: ${state.effectiveLoopGuardEnabled ? "ON" : "OFF"})...',
@@ -311,10 +347,10 @@ class SandboxWatchdogController extends Notifier<SandboxState> {
     if (runId != null) {
       _server.unmountRun(runId);
     }
-
-    _appendLog(SandboxLogSeverity.system, reason);
+    _recordRunDuration();
 
     if (viewId == null) {
+      _appendLog(SandboxLogSeverity.system, reason);
       state = state.copyWith(
         status: SandboxRunStatus.stopped,
         clearActiveRunId: true,
@@ -441,6 +477,7 @@ class SandboxWatchdogController extends Notifier<SandboxState> {
             state.status == SandboxRunStatus.running) {
           _lastHeartbeatAckAt = DateTime.now();
           // Keep watchdog running briefly for async/timer loops, or mark page loaded.
+          _recordRunDuration();
           state = state.copyWith(
             status: SandboxRunStatus.completed,
             statusMessage:
@@ -556,7 +593,7 @@ class SandboxWatchdogController extends Notifier<SandboxState> {
       case SandboxMessageType.runtimeError:
         _appendLog(
           SandboxLogSeverity.error,
-          '${msg.errorName ?? "Error"}: ${msg.text ?? "Unknown error"}',
+          describeRuntimeError(msg.errorName, msg.text),
           source: msg.source,
           line: msg.line,
           stack: msg.stack,
@@ -571,6 +608,7 @@ class SandboxWatchdogController extends Notifier<SandboxState> {
 
       case SandboxMessageType.loopAborted:
         _cancelWatchdog();
+        _recordRunDuration();
         _appendLog(
           SandboxLogSeverity.warn,
           msg.text ?? 'Execution stopped due to loop timeout.',
@@ -609,6 +647,85 @@ class SandboxWatchdogController extends Notifier<SandboxState> {
     ];
     state = state.copyWith(logs: next);
   }
+
+  /// Builds a console message such as `ReferenceError: x is not defined`.
+  ///
+  /// Browsers already prefix `ErrorEvent.message` with `Uncaught Name:`, so
+  /// that prefix is removed before the name is added once.
+  @visibleForTesting
+  static String describeRuntimeError(String? errorName, String? text) {
+    final name = errorName ?? 'Error';
+    var body = (text ?? 'Unknown error').trim();
+    if (body.startsWith('Uncaught ')) body = body.substring(9);
+    if (body.startsWith('$name:')) return body;
+    return '$name: $body';
+  }
+
+  void _recordRunDuration() {
+    final started = _runStartedAt;
+    if (started == null || state.lastRunMs != null) return;
+    state = state.copyWith(
+      lastRunMs: DateTime.now().difference(started).inMilliseconds,
+    );
+  }
+
+  /// Runs [source] typed into the console against the live page of the
+  /// current run, like a browser DevTools console.
+  ///
+  /// The page's CSP forbids `eval`, so the command is injected through the
+  /// WebView itself. It is first tried as an expression, whose value is
+  /// logged, and then as statements. Variables declared in a command stay
+  /// local to it; assign to `window.name = ...` to keep a value. The watchdog
+  /// runs while the command executes, so `while (true) {}` is recovered the
+  /// same way as in a normal run.
+  Future<void> evaluateInPage(String source) async {
+    final trimmed = source.trim();
+    if (trimmed.isEmpty) return;
+    _appendLog(SandboxLogSeverity.input, trimmed);
+    final viewId = state.activeViewId;
+    final runId = state.activeRunId;
+    if (viewId == null || runId == null) {
+      _appendLog(
+        SandboxLogSeverity.warn,
+        'Run your code first, then type commands here to inspect the live page.',
+      );
+      return;
+    }
+    const report =
+        "catch (e) { console.error((e && e.name ? e.name : 'Error') + ': ' + (e && e.message !== undefined ? e.message : String(e))); }";
+    final asExpression =
+        '(function () { try { var __jsLabValue = (\n$trimmed\n); console.log(__jsLabValue); } $report })(); "ok";';
+    final asStatements =
+        '(function () { try {\n$trimmed\n; } $report })(); "ok";';
+
+    _runStartedAt = DateTime.now();
+    _lastHeartbeatAckAt = DateTime.now();
+    _startWatchdog(runId: runId, viewId: viewId);
+    try {
+      final wait = Duration(milliseconds: state.timeoutMs + 3000);
+      final first = await _gateway
+          .evaluateScript(viewId: viewId, script: asExpression)
+          .timeout(wait);
+      if (!_looksOk(first) && state.activeRunId == runId) {
+        final second = await _gateway
+            .evaluateScript(viewId: viewId, script: asStatements)
+            .timeout(wait);
+        if (!_looksOk(second)) {
+          _appendLog(
+            SandboxLogSeverity.error,
+            'SyntaxError: this command could not be parsed.',
+          );
+        }
+      }
+    } catch (_) {
+      // Timed out or the view was recycled by the watchdog.
+    } finally {
+      if (state.activeRunId == runId) _cancelWatchdog();
+    }
+  }
+
+  static bool _looksOk(String? result) =>
+      result != null && result.contains('ok');
 
   void _cancelWatchdog() {
     _watchdogTimer?.cancel();

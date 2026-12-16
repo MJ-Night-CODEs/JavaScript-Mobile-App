@@ -89,6 +89,24 @@ class FakeSandboxWebViewGateway implements SandboxWebViewGateway {
 }
 
 void main() {
+  test('runtime errors name the error type once', () {
+    expect(
+      SandboxWatchdogController.describeRuntimeError(
+        'ReferenceError',
+        'Uncaught ReferenceError: x is not defined',
+      ),
+      'ReferenceError: x is not defined',
+    );
+    expect(
+      SandboxWatchdogController.describeRuntimeError('TypeError', 'boom'),
+      'TypeError: boom',
+    );
+    expect(
+      SandboxWatchdogController.describeRuntimeError(null, null),
+      'Error: Unknown error',
+    );
+  });
+
   VirtualProject sampleProject() => VirtualProject(
     id: 'test_proj',
     name: 'Sample',

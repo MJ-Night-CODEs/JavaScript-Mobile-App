@@ -252,7 +252,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       if (!mounted) return;
       if (!attached) {
         setState(() {
-          _sandboxMessage = 'Open the Sandbox Prototype once to attach its WebView, then return and try again.';
+          _sandboxMessage = 'Open the JS Compiler once to attach its WebView, then return and try again.';
         });
         return;
       }
@@ -292,12 +292,12 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           .runProject(project);
       if (!started) {
         throw StateError(
-          'The sandbox WebView is not ready. Open Sandbox Prototype, wait for it to initialize, then try again.',
+          'The sandbox WebView is not ready. Open the JS Compiler, wait for it to initialize, then try again.',
         );
       }
       if (mounted) {
         setState(() {
-          _sandboxMessage = 'Example sent to the sandbox. Open Sandbox Prototype and check the run name and preview output.';
+          _sandboxMessage = 'Example sent to the sandbox. Open the JS Compiler, Preview tab, to see the page; tap Edit here to change it.';
         });
       }
     } catch (error) {

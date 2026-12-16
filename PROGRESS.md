@@ -548,3 +548,42 @@ style was followed; no assets or text were copied.
 - Dark mode still works; it uses the same brand with darker surfaces.
 - Verified on the Pixel 3a (light mode): dashboard, drawer, curriculum, lesson
   intro and demonstration stage.
+
+## JS Compiler (2026-12-16)
+
+The "Sandbox Prototype" developer screen (three fixed demos, no editing) is
+replaced by the **JS Compiler**, built on the `re_editor` package that was
+already a dependency. The sandbox engine itself was working and is reused.
+
+- Editor: syntax highlighting for JS/HTML/CSS/JSON, line numbers, auto-closing
+  brackets, autocomplete for common browser APIs, undo/redo, touch
+  copy/paste menu, and a key bar (indent, cursor arrows, brackets, quotes,
+  `=>`, `${}`, `console.log();`). Honors the existing editor settings (font
+  size, theme, word wrap, line numbers, syntax highlighting, autosave,
+  default tab, auto-clear console).
+- Projects: `main.js`, `index.html`, `styles.css` plus any added `.js`,
+  `.html`, `.css` or `.json` files (ES module imports work; `fetch('./x.json')`
+  works). Eight starter examples. Workspace autosaves on the device.
+- Run → Console or Preview automatically. Console shows levels in colour,
+  `+ms` since start, run time, error and warning counts, and a
+  **Go to file:line** button that opens and selects the failing line.
+- Console input runs commands in the live page (expression value is logged;
+  statements fall back), protected by the watchdog.
+- Inline `<script>` blocks are moved into files so they run under the CSP;
+  inline `onclick=` attributes produce an explanatory warning.
+- Preview shows lesson experiments too, with **Edit here** to copy them into
+  the editor.
+- Fixes: watchdog recovery message no longer logged twice; runtime errors no
+  longer read "ReferenceError: Uncaught ReferenceError: …"; editor does not
+  raise the keyboard on its own (package default `autofocus: true`).
+
+Verification: `flutter analyze` clean, 77 tests pass. Every example was run
+through the real `LoopbackSandboxServer` in headless Chromium (clicks, form
+input, canvas pixels, fetch, loop guard, inline-script move, console-input
+wrappers). On the Pixel 3a (release APK): editing, key bar, Run, console,
+console input, ES-module preview with taps, error jump, and infinite-loop
+recovery all confirmed.
+
+Not yet checked on device: running a lesson experiment and using **Edit
+here** (it needs a lesson whose prediction is already answered; the learner's
+own progress was left untouched).

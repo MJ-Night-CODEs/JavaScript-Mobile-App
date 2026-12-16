@@ -170,7 +170,7 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
                         ),
                         const SizedBox(height: 8),
                         const Text(
-                          'Begin with Level 1 Foundations. Each lesson asks you to predict what JavaScript will do, then explains the rule behind the result. You can also explore the sandbox prototype or answer today’s Daily Challenge.',
+                          'Begin with Level 1 Foundations. Each lesson asks you to predict what JavaScript will do, then explains the rule behind the result. You can also write and run your own code in the JS Compiler or answer today’s Daily Challenge.',
                         ),
                         const SizedBox(height: 12),
                         Wrap(
@@ -269,7 +269,7 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
             children: [
               ActionChip(
                 avatar: const Icon(Icons.science_outlined),
-                label: const Text('Sandbox Prototype'),
+                label: const Text('JS Compiler'),
                 onPressed: widget.onOpenSandboxPrototype,
               ),
               ActionChip(
@@ -316,7 +316,7 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
               subtitle: Text(
                 dash.todayChallengeState == null
                     ? 'Predict today’s "${dash.todayChallenge.topic}" challenge before running code—predicting first builds durable mental models.'
-                    : 'Test ES Module relative imports and infinite-loop watchdog recovery inside the Sandbox Prototype.',
+                    : 'Write JavaScript, HTML and CSS and run it offline in the JS Compiler.',
               ),
             ),
           ),
@@ -333,7 +333,7 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
                   const SizedBox(height: 8),
                   if (dash.recentActivities.isEmpty)
                     const Text(
-                      'No recorded activity yet. Answer today’s Daily Challenge or explore the Sandbox Prototype to begin your learning log.',
+                      'No recorded activity yet. Answer today’s Daily Challenge or write some code in the JS Compiler to begin your learning log.',
                     )
                   else
                     for (final act in dash.recentActivities)
