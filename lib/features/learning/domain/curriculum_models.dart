@@ -144,6 +144,7 @@ class ExperimentPrompt {
     required this.starterCss,
     required this.starterJs,
     required this.thingsToTry,
+    this.extraFiles = const {},
   });
 
   final String instructions;
@@ -151,6 +152,34 @@ class ExperimentPrompt {
   final String starterCss;
   final String starterJs;
   final List<String> thingsToTry;
+
+  /// Additional same-origin JavaScript files served beside `main.js`, keyed by
+  /// path (for example `worker.js`). The sandbox CSP only allows scripts from
+  /// its own origin, so workers must load from a real file instead of a blob.
+  final Map<String, String> extraFiles;
+}
+
+/// "Then vs now": a technique from the 2002-era reference book next to the
+/// current approach, with the reasons the practice changed.
+///
+/// The legacy code is an original paraphrase of the historical pattern, never
+/// a copy of the book's listing.
+@immutable
+class LegacyComparison {
+  const LegacyComparison({
+    required this.bookChapter,
+    required this.legacyCode,
+    required this.modernCode,
+    required this.whatChanged,
+  });
+
+  /// The book chapter that taught the historical technique.
+  final String bookChapter;
+  final String legacyCode;
+  final String modernCode;
+
+  /// Each entry is one concrete reason the modern version is preferred.
+  final List<String> whatChanged;
 }
 
 /// Supported assessment question/challenge formats (Section 25).
@@ -266,6 +295,7 @@ class Lesson {
     this.analogy,
     this.workedExamples = const [],
     this.tokenDefinitions = const {},
+    this.legacyComparison,
   });
 
   /// Permanent stable ID so content updates preserve learner progress (Section 18).
@@ -315,6 +345,9 @@ class Lesson {
   /// Meanings shown when a learner taps a recognized word in a code block.
   /// Values should include the token's role (keyword, method, variable, etc.).
   final Map<String, String> tokenDefinitions;
+
+  /// Optional "Then vs now" comparison with the reference book's era.
+  final LegacyComparison? legacyComparison;
 }
 
 /// Curriculum module grouping ordered lessons under a [CurriculumLevel].

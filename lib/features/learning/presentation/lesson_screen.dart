@@ -246,8 +246,11 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   Future<void> _runExperiment() async {
     setState(() => _sandboxMessage = 'Preparing the lesson example…');
     try {
-      final sandbox = ref.read(sandboxWatchdogProvider);
-      if (sandbox.activeViewId == null) {
+      final attached = await ref
+          .read(sandboxWatchdogProvider.notifier)
+          .waitUntilAttached();
+      if (!mounted) return;
+      if (!attached) {
         setState(() {
           _sandboxMessage = 'Open the Sandbox Prototype once to attach its WebView, then return and try again.';
         });
@@ -274,6 +277,14 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             type: VirtualFileType.javascript,
             content: experiment.starterJs,
           ),
+          for (final extra in experiment.extraFiles.entries)
+            VirtualFile(
+              path: extra.key,
+              type:
+                  VirtualFileType.fromPath(extra.key) ??
+                  VirtualFileType.javascript,
+              content: extra.value,
+            ),
         ],
       );
       final started = await ref
@@ -628,6 +639,13 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
               code: lesson.experiment.starterJs,
               tokenDefinitions: lesson.tokenDefinitions,
             ),
+            for (final extra in lesson.experiment.extraFiles.entries) ...[
+              Text(extra.key),
+              _CodeBlock(
+                code: extra.value,
+                tokenDefinitions: lesson.tokenDefinitions,
+              ),
+            ],
             for (var i = 0; i < lesson.experiment.thingsToTry.length; i++)
               ListTile(
                 leading: CircleAvatar(child: Text('${i + 1}')),
@@ -658,6 +676,14 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
               title: 'Apply it elsewhere',
               text: lesson.howToApplyElsewhere,
             ),
+            if (lesson.legacyComparison case final comparison?) ...[
+              const SizedBox(height: 8),
+              _ThenVsNowCard(
+                key: PageStorageKey<String>('then-vs-now-${lesson.id}'),
+                comparison: comparison,
+                tokenDefinitions: lesson.tokenDefinitions,
+              ),
+            ],
           ],
         );
       case 6:
@@ -1031,6 +1057,134 @@ class _SemanticCallout extends StatelessWidget {
   );
 }
 
+/// Interactive "Then vs now" card contrasting the reference book's 2002-era
+/// technique with current practice. The learner flips between eras and then
+/// reveals why each change was made.
+class _ThenVsNowCard extends StatefulWidget {
+  const _ThenVsNowCard({
+    super.key,
+    required this.comparison,
+    required this.tokenDefinitions,
+  });
+
+  final LegacyComparison comparison;
+  final Map<String, String> tokenDefinitions;
+
+  @override
+  State<_ThenVsNowCard> createState() => _ThenVsNowCardState();
+}
+
+class _ThenVsNowCardState extends State<_ThenVsNowCard> {
+  bool _showModern = false;
+  int _revealed = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final comparison = widget.comparison;
+    final reasons = comparison.whatChanged;
+    return Card(
+      color: theme.colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.history_edu,
+                  color: theme.colorScheme.onSecondaryContainer,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'THEN VS NOW',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.onSecondaryContainer,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Reference book: ${comparison.bookChapter}. The older pattern below is paraphrased so you can spot it in old tutorials and legacy code.',
+              style: TextStyle(color: theme.colorScheme.onSecondaryContainer),
+            ),
+            const SizedBox(height: 8),
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(
+                  value: false,
+                  label: Text('Book era (2002)'),
+                  icon: Icon(Icons.history),
+                ),
+                ButtonSegment(
+                  value: true,
+                  label: Text('Today'),
+                  icon: Icon(Icons.auto_awesome),
+                ),
+              ],
+              selected: {_showModern},
+              onSelectionChanged: (selection) =>
+                  setState(() => _showModern = selection.first),
+            ),
+            _CodeBlock(
+              key: ValueKey(_showModern),
+              code: _showModern
+                  ? comparison.modernCode
+                  : comparison.legacyCode,
+              tokenDefinitions: widget.tokenDefinitions,
+            ),
+            Text(
+              'Why it changed (${_revealed.clamp(0, reasons.length)} of ${reasons.length})',
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: theme.colorScheme.onSecondaryContainer,
+              ),
+            ),
+            for (var i = 0; i < _revealed && i < reasons.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${i + 1}. ',
+                      style: TextStyle(
+                        color: theme.colorScheme.onSecondaryContainer,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        reasons[i],
+                        style: TextStyle(
+                          color: theme.colorScheme.onSecondaryContainer,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            if (_revealed < reasons.length)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: OutlinedButton.icon(
+                  onPressed: () => setState(() => _revealed += 1),
+                  icon: const Icon(Icons.lightbulb_outline),
+                  label: Text(
+                    _revealed == 0 ? 'Show the first change' : 'Next change',
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _StepDiagram extends StatefulWidget {
   const _StepDiagram({super.key, required this.steps});
   final List<String> steps;
@@ -1098,6 +1252,7 @@ class _StepDiagramState extends State<_StepDiagram> {
 
 class _CodeBlock extends StatefulWidget {
   const _CodeBlock({
+    super.key,
     required this.code,
     this.tokenDefinitions = const {},
     this.allowTokenTaps = true,
@@ -1112,28 +1267,60 @@ class _CodeBlock extends StatefulWidget {
 }
 
 class _CodeBlockState extends State<_CodeBlock> {
+  // Compiled once per app run. Previously a fresh keyword RegExp was compiled
+  // for every token on every rebuild, which made long lessons stutter on
+  // low-end phones while scrolling or switching stages.
+  static final _tokenPattern = RegExp(
+    r'''//[^\n]*|/\*[\s\S]*?\*/|'[^']*'|"[^"]*"|`[^`]*`|===|!==|=>|\b(?:const|let|var|function|return|if|else|typeof|new|true|false|null|undefined|async|await|class|try|catch|finally|throw)\b|\b\d+\b|[A-Za-z_\$][\w\$]*|[+*/=<>!]''',
+  );
+  static const _keywords = {
+    'const', 'let', 'var', 'function', 'return', 'if', 'else', 'typeof', //
+    'new', 'true', 'false', 'null', 'undefined', 'async', 'await', 'class',
+    'try', 'catch', 'finally', 'throw',
+  };
+
   final _recognizers = <TapGestureRecognizer>[];
+  TextSpan? _cachedSpan;
+  ColorScheme? _cachedColors;
+
+  @override
+  void didUpdateWidget(covariant _CodeBlock oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.code != widget.code ||
+        oldWidget.allowTokenTaps != widget.allowTokenTaps ||
+        !identical(oldWidget.tokenDefinitions, widget.tokenDefinitions)) {
+      _cachedSpan = null;
+    }
+  }
 
   @override
   void dispose() {
-    for (final recognizer in _recognizers) {
-      recognizer.dispose();
-    }
+    _disposeRecognizers();
     super.dispose();
   }
 
-  TextSpan _highlight(BuildContext context) {
+  void _disposeRecognizers() {
     for (final recognizer in _recognizers) {
       recognizer.dispose();
     }
     _recognizers.clear();
+  }
+
+  TextSpan _highlighted(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final pattern = RegExp(
-      r'''//[^\n]*|/\*[\s\S]*?\*/|'[^']*'|"[^"]*"|`[^`]*`|===|!==|=>|\b(?:const|let|var|function|return|if|else|typeof|new|true|false|null|undefined)\b|\b\d+\b|[A-Za-z_$][\w$]*|[+*/=<>!]''',
-    );
+    if (_cachedSpan != null && identical(colors, _cachedColors)) {
+      return _cachedSpan!;
+    }
+    _cachedColors = colors;
+    return _cachedSpan = _highlight(context, colors);
+  }
+
+  TextSpan _highlight(BuildContext context, ColorScheme colors) {
+    _disposeRecognizers();
+    final successColor = AppTheme.semanticsOf(context).success;
     final spans = <InlineSpan>[];
     var offset = 0;
-    for (final match in pattern.allMatches(widget.code)) {
+    for (final match in _tokenPattern.allMatches(widget.code)) {
       if (match.start > offset) {
         spans.add(TextSpan(text: widget.code.substring(offset, match.start)));
       }
@@ -1143,13 +1330,11 @@ class _CodeBlockState extends State<_CodeBlock> {
           token.startsWith("'") ||
           token.startsWith('"') ||
           token.startsWith('`');
-      final isKeyword = RegExp(
-        r'^(const|let|var|function|return|if|else|typeof|new|true|false|null|undefined)$',
-      ).hasMatch(token);
+      final isKeyword = _keywords.contains(token);
       final color = isComment
           ? colors.outline
           : isString
-          ? AppTheme.semanticsOf(context).success
+          ? successColor
           : isKeyword
           ? colors.primary
           : colors.tertiary;
@@ -1207,7 +1392,7 @@ class _CodeBlockState extends State<_CodeBlock> {
         borderRadius: BorderRadius.circular(10),
       ),
       child: SelectableText.rich(
-        _highlight(context),
+        _highlighted(context),
         key: PageStorageKey<String>('lesson-code-text-${widget.code.hashCode}'),
       ),
     );

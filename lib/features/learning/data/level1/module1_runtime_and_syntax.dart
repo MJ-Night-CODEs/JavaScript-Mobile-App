@@ -9,7 +9,7 @@ final CurriculumModule level1Module1 = CurriculumModule(
   lessons: [
     Lesson(
       id: 'l1_what_is_js',
-      contentVersion: 2,
+      contentVersion: 3,
       level: CurriculumLevel.level1Foundations,
       moduleId: 'l1_m1_runtime_syntax',
       moduleTitle: 'Module 1: Runtime, HTML/CSS/JS & Syntax',
@@ -162,6 +162,33 @@ btn.addEventListener('click', () => {
       ),
       explanationSummary: 'HTML provides structure, CSS provides presentation, and JavaScript provides behavior by calling APIs exposed by its host environment.',
       underlyingRule: 'ECMAScript defines core computation and guards `typeof <undeclared>` to evaluate to `"undefined"`; host environments inject globals like `document` and `console`.',
+      legacyComparison: LegacyComparison(
+        bookChapter: 'Chapters 1–2, HTML and JavaScript primers',
+        legacyCode: r'''<!-- Book-era style (paraphrased) -->
+<HEAD>
+<SCRIPT LANGUAGE="JavaScript">
+<!-- hide script from old browsers
+document.write("Hello, visitor!");
+// end hiding -->
+</SCRIPT>
+</HEAD>''',
+        modernCode: r'''<!-- Today -->
+<head>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <p id="greeting"></p>
+</body>
+
+// main.js (modules are deferred: the page is parsed first)
+document.querySelector('#greeting').textContent = 'Hello, visitor!';''',
+        whatChanged: [
+          'The LANGUAGE attribute is obsolete. JavaScript is the default, and type="module" opts into modern modules.',
+          'The <!-- hide from old browsers --> trick protected browsers from 1995 that could not run scripts. No current browser needs it.',
+          'document.write inserts markup while the page is still loading and can wipe the whole page if called later. Updating a specific element with textContent is predictable and safe.',
+          'Scripts in the head used to block page rendering. Module scripts (or defer) run after the HTML is parsed, so the element they need already exists.',
+        ],
+      ),
       howToApplyElsewhere: 'When writing reusable utility modules, keep pure logic independent of `document` so it can run anywhere, and isolate DOM calls at the edges.',
       exercises: const [
         LessonExercise(

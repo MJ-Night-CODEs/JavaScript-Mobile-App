@@ -9,7 +9,7 @@ final CurriculumModule level5Module1 = CurriculumModule(
   lessons: const [
     Lesson(
       id: 'l5_event_basics',
-      contentVersion: 1,
+      contentVersion: 2,
       level: CurriculumLevel.level5Events,
       moduleId: 'l5_m1_event_basics',
       moduleTitle: 'Module 1: Event Basics',
@@ -248,6 +248,36 @@ document.querySelector('#clear').addEventListener('click', () => {
       ),
       explanationSummary: 'Register listeners for the event that describes the action, read the event object, and respond with one focused update. Prefer semantic elements and clean up temporary listeners.',
       underlyingRule: 'An EventTarget invokes registered callbacks when an event of the matching type is dispatched to it or reaches it. Event fields describe the dispatch; canceling a default action and stopping propagation are separate operations.',
+      legacyComparison: LegacyComparison(
+        bookChapter: 'Chapters 10–11, Dynamic Menus and Forms',
+        legacyCode: r'''// Book-era style (paraphrased)
+// <INPUT TYPE="button" VALUE="Next" onClick="MoveNext()">
+// <FORM NAME="order" onSubmit="return checkForm()">
+function checkForm() {
+  if (document.order.qty.value == "") {
+    alert("Please enter a quantity");
+    return false;
+  }
+  return true;
+}''',
+        modernCode: r'''// Today
+// <button id="next" type="button">Next</button>
+// <form id="order"><input name="qty" type="number" min="1" required> …
+document.querySelector('#next').addEventListener('click', moveNext);
+const form = document.querySelector('#order');
+form.addEventListener('submit', (event) => {
+  if (!form.checkValidity()) {
+    event.preventDefault();
+    form.reportValidity(); // accessible built-in messages
+  }
+});''',
+        whatChanged: [
+          'Inline onClick="…" mixes behavior into markup, allows only one handler, and is blocked by strict Content Security Policies. addEventListener supports several listeners and options like once.',
+          'return false from an inline handler is a special case. event.preventDefault() is the explicit, standard way to cancel a default action.',
+          'A real <button> element is focusable and works with Enter and Space. Old image or link "buttons" needed extra code for keyboards.',
+          'required, min and type="number" let the browser validate before your code runs, and reportValidity shows accessible messages instead of alert().',
+        ],
+      ),
       howToApplyElsewhere: 'Use input for live text feedback, change for committed selections, submit/reset for form actions, and button click for explicit commands. Keep feedback accessible and make keyboard behavior work through native controls.',
       exercises: [
         LessonExercise(

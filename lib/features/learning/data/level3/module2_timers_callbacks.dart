@@ -9,7 +9,7 @@ final CurriculumModule level3Module2 = CurriculumModule(
   lessons: const [
     Lesson(
       id: 'l3_timers_callbacks',
-      contentVersion: 1,
+      contentVersion: 2,
       level: CurriculumLevel.level3Async,
       moduleId: 'l3_m2_timers_callbacks',
       moduleTitle: 'Module 2: Timers & Callbacks',
@@ -200,6 +200,32 @@ button.addEventListener('click', () => {
       ),
       explanationSummary: 'Timers schedule callback tasks. Delays are minimum waits rather than precise appointments. Save timer IDs and cancel future work when it is no longer needed.',
       underlyingRule: 'A timer callback becomes eligible after its delay, then waits until the browser event loop can run its task. Intervals repeat until cleared, and neither timeout nor interval cancellation stops code already executing.',
+      legacyComparison: LegacyComparison(
+        bookChapter: 'Chapter 7, Setting Timeout',
+        legacyCode: r'''// Book-era style (paraphrased)
+// <INPUT TYPE="button" VALUE="Remind me"
+//   onClick="timerID = setTimeout('showReminder()', 5000)">
+function showReminder() {
+  alert("5 seconds have passed.");
+}''',
+        modernCode: r'''// Today
+const button = document.querySelector('#remind');
+const status = document.querySelector('#status');
+let timerId = null;
+button.addEventListener('click', () => {
+  clearTimeout(timerId); // a second tap restarts instead of stacking
+  status.textContent = 'Reminder set for 5 seconds…';
+  timerId = setTimeout(() => {
+    status.textContent = '5 seconds have passed.';
+  }, 5000);
+});''',
+        whatChanged: [
+          'Passing a string to setTimeout makes the browser evaluate text as code, like eval. Strict Content Security Policies, including this lab’s, block it. Pass a function.',
+          'Keeping the timer id lets you cancel or restart it. Without clearTimeout, repeated taps stack up several reminders.',
+          'The global timerID variable came from an inline onClick attribute. addEventListener keeps behavior in JavaScript and scoped.',
+          'alert() blocks the page when the timer fires. Writing to a role="status" element announces the message without freezing anything.',
+        ],
+      ),
       howToApplyElsewhere: 'Keep timer callbacks short, clean up repeating timers, and use timestamps to measure elapsed time. Avoid using repeated intervals as a precise clock or animation system.',
       exercises: [
         LessonExercise(

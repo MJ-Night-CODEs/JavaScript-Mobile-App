@@ -9,7 +9,7 @@ final CurriculumModule level4Module3 = CurriculumModule(
   lessons: const [
     Lesson(
       id: 'l4_creating_updating_page',
-      contentVersion: 1,
+      contentVersion: 2,
       level: CurriculumLevel.level4Dom,
       moduleId: 'l4_m3_creating_updating_page',
       moduleTitle: 'Module 3: Creating and Updating the Page',
@@ -262,6 +262,27 @@ button.addEventListener('click', () => {
       ),
       explanationSummary: 'Create nodes, configure their attributes and classes, then attach them. Use textContent for literal or user-provided text; use innerHTML only for trusted markup.',
       underlyingRule: 'DOM insertion methods move or attach node objects. textContent creates text; innerHTML parses markup. Attributes and class tokens can be changed independently of the node structure.',
+      legacyComparison: LegacyComparison(
+        bookChapter: 'Chapters 5–6, Background Effects and the DOM',
+        legacyCode: r'''// Book-era style (paraphrased)
+// <A HREF="/" onmouseover="document.bgColor='green'">Green</A>
+document.bgColor = "green";
+document.write("<P>Welcome, " + visitorName + "</P>");
+document.myForm.myField.value = "";''',
+        modernCode: r'''// Today
+document.body.classList.add('theme-green');   // style lives in CSS
+const message = document.createElement('p');
+message.textContent = `Welcome, ${visitorName}`; // never parsed as HTML
+document.querySelector('#messages').append(message);
+document.querySelector('#my-field').value = '';''',
+        whatChanged: [
+          'document.bgColor is a deprecated leftover. Toggling a CSS class keeps colors in the stylesheet, where themes, dark mode and contrast are managed.',
+          'Building markup by joining strings with document.write lets a name such as <img onerror=…> run as code (XSS). createElement plus textContent treats it as plain text.',
+          'document.write after the page has loaded replaces the entire document. append changes only the element you choose.',
+          'Reaching elements through document.formName.fieldName depends on old name lookups. querySelector with an id or label-linked control is explicit.',
+          'Hover-only effects (onmouseover) do not exist on touch screens. Use buttons and focus styles that work for touch, mouse and keyboard.',
+        ],
+      ),
       howToApplyElsewhere: 'Build a small node, set accessible text and state classes, then append it. Prefer CSS classes for visual states and keep untrusted values in textContent rather than markup parsing APIs.',
       exercises: [
         LessonExercise(
