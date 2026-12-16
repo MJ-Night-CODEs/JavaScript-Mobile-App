@@ -60,15 +60,26 @@ class _FakeBilling implements BillingGateway {
 }
 
 class _FakeAds implements AdsGateway {
-  _FakeAds({this.consent = true});
+  _FakeAds({this.consent = true, this.offlineChecks = 0});
 
-  final bool consent;
+  bool consent;
+
+  /// The first [offlineChecks] consent checks fail as if offline.
+  int offlineChecks;
+  int consentChecks = 0;
+  @override
+  bool consentRequestFailed = false;
   int initialized = 0;
   int shown = 0;
   int disposed = 0;
 
   @override
-  Future<bool> gatherConsent() async => consent;
+  Future<bool> gatherConsent() async {
+    consentChecks++;
+    consentRequestFailed = consentChecks <= offlineChecks;
+    return consent && !consentRequestFailed;
+  }
+
   @override
   Future<bool> canRequestAds() async => consent;
   @override
@@ -242,5 +253,49 @@ void main() {
     now = now.add(const Duration(minutes: 5));
     controller.onQuizFinished();
     expect(ads.shown, 2);
+  });
+
+  test('ads retry the consent check when offline, but not a refusal', () async {
+    final offline = _FakeAds(offlineChecks: 1);
+    final container = ProviderContainer(
+      overrides: [
+        billingGatewayProvider.overrideWithValue(UnavailableBillingGateway()),
+        premiumFlagStoreProvider.overrideWithValue(MemoryPremiumFlagStore()),
+        adsGatewayProvider.overrideWithValue(offline),
+        adsRetryDelayProvider.overrideWithValue(
+          const Duration(milliseconds: 10),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(adsProvider.notifier).start();
+    expect(container.read(adsProvider).ready, isFalse);
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    expect(offline.consentChecks, 2);
+    expect(container.read(adsProvider).ready, isTrue);
+
+    final refused = _FakeAds(consent: false);
+    final other = ProviderContainer(
+      overrides: [
+        billingGatewayProvider.overrideWithValue(UnavailableBillingGateway()),
+        premiumFlagStoreProvider.overrideWithValue(MemoryPremiumFlagStore()),
+        adsGatewayProvider.overrideWithValue(refused),
+        adsRetryDelayProvider.overrideWithValue(
+          const Duration(milliseconds: 10),
+        ),
+      ],
+    );
+    addTearDown(other.dispose);
+    await other.read(adsProvider.notifier).start();
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    expect(refused.consentChecks, 1);
+    expect(other.read(adsProvider).ready, isFalse);
+  });
+
+  test('banner retries back off from 30 seconds to 5 minutes', () {
+    expect(MonetizationConfig.bannerRetryDelay(1), const Duration(seconds: 30));
+    expect(MonetizationConfig.bannerRetryDelay(2), const Duration(minutes: 1));
+    expect(MonetizationConfig.bannerRetryDelay(3), const Duration(minutes: 2));
+    expect(MonetizationConfig.bannerRetryDelay(9), const Duration(minutes: 5));
   });
 }

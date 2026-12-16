@@ -11,6 +11,10 @@ abstract interface class AdsGateway {
   /// Asks for consent where the law requires it (EEA, UK, Switzerland) and
   /// returns whether ads may be requested.
   Future<bool> gatherConsent();
+
+  /// Whether the last [gatherConsent] could not reach Google (offline), as
+  /// opposed to the learner's own choice. Only then is it worth retrying.
+  bool get consentRequestFailed;
   Future<bool> canRequestAds();
   Future<bool> privacyOptionsRequired();
   Future<void> showPrivacyOptions();
@@ -31,8 +35,12 @@ class AdMobGateway implements AdsGateway {
   bool _loadingInterstitial = false;
 
   @override
+  bool consentRequestFailed = false;
+
+  @override
   Future<bool> gatherConsent() async {
     final done = Completer<void>();
+    var failed = true;
     void finish([Object? _]) {
       if (!done.isCompleted) done.complete();
     }
@@ -40,13 +48,17 @@ class AdMobGateway implements AdsGateway {
     try {
       ConsentInformation.instance.requestConsentInfoUpdate(
         ConsentRequestParameters(),
-        () => ConsentForm.loadAndShowConsentFormIfRequired(finish),
+        () {
+          failed = false;
+          ConsentForm.loadAndShowConsentFormIfRequired(finish);
+        },
         finish,
       );
       await done.future.timeout(const Duration(seconds: 30), onTimeout: () {});
     } catch (_) {
       // Fall through: use whatever consent was stored earlier.
     }
+    consentRequestFailed = failed;
     return canRequestAds();
   }
 
@@ -142,6 +154,8 @@ class AdMobGateway implements AdsGateway {
 class NoAdsGateway implements AdsGateway {
   const NoAdsGateway();
 
+  @override
+  bool get consentRequestFailed => false;
   @override
   Future<bool> gatherConsent() async => false;
   @override

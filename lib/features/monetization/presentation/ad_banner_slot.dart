@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,14 +20,18 @@ class _AdBannerSlotState extends ConsumerState<AdBannerSlot> {
   BannerAd? _ad;
   bool _loaded = false;
   int? _requestedWidth;
+  int _failures = 0;
+  Timer? _retry;
 
   @override
   void dispose() {
+    _retry?.cancel();
     _ad?.dispose();
     super.dispose();
   }
 
   void _clear() {
+    _retry?.cancel();
     _ad?.dispose();
     _ad = null;
     _loaded = false;
@@ -47,6 +53,7 @@ class _AdBannerSlotState extends ConsumerState<AdBannerSlot> {
             ad.dispose();
             return;
           }
+          _failures = 0;
           setState(() => _loaded = true);
         },
         onAdFailedToLoad: (ad, _) {
@@ -55,6 +62,14 @@ class _AdBannerSlotState extends ConsumerState<AdBannerSlot> {
             setState(() {
               _ad = null;
               _loaded = false;
+            });
+            // Offline or no ad available: try again later, backing off.
+            _failures++;
+            _retry?.cancel();
+            _retry = Timer(MonetizationConfig.bannerRetryDelay(_failures), () {
+              if (mounted && _ad == null && ref.read(adsProvider).ready) {
+                _load(width);
+              }
             });
           }
         },

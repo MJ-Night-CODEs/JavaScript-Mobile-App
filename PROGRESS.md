@@ -682,3 +682,20 @@ steps instead of reading the wall clock, so tests can drive it. Ads could
 not be checked: the phone had no internet connection
 ("Network is unreachable"), and Google's consent request failed for the
 same reason.
+
+Online device check (same day): with the phone online, Google's consent
+check succeeded (`gdprApplies: 0`, no form needed in Rwanda), the test
+banner showed under the Dashboard and Quiz, and the full-screen test ad
+appeared after the 2nd quiz of the session and closed back to the results.
+Ads had failed earlier because the phone's Private DNS was
+`dns.adguard.com`, which resolves ad servers to 127.0.0.1; the app then
+simply shows no ad space. Fixed: a banner that fails (offline, blocked, no
+fill) now retries after 30 s, doubling to 5 minutes, and a consent check
+that failed because the phone was offline is retried every 2 minutes (at
+most 3 times); a learner's own consent choice is never re-asked. Verified on
+the phone: after switching Private DNS to Automatic, the banner appeared
+without restarting the app. Also verified: Q&A "Run in JS Compiler" (prints
+`2 undefined`), Rate the app (opens the Play listing; "Item not found" until
+published), More apps (Play search `pub:Muhirwa Jules`), Share (system share
+sheet with the message). Not testable before publishing: real purchases,
+Google's review card and in-app updates (they need a Play-installed build).

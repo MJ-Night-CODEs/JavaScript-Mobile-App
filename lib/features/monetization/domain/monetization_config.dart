@@ -19,6 +19,18 @@ abstract final class MonetizationConfig {
   /// full-screen ads.
   static const interstitialEveryNthQuiz = 2;
   static const interstitialMinGap = Duration(minutes: 4);
+
+  /// When the consent check fails because the phone is offline, ads try
+  /// again this often, at most [consentRetries] times per app start.
+  static const consentRetryDelay = Duration(minutes: 2);
+  static const consentRetries = 3;
+
+  /// A banner that failed to load (offline, no fill) tries again after
+  /// 30 s, doubling up to 5 minutes.
+  static Duration bannerRetryDelay(int failures) {
+    final seconds = 30 * (1 << (failures - 1).clamp(0, 4));
+    return Duration(seconds: seconds.clamp(30, 300));
+  }
 }
 
 /// Whether a full-screen ad may be shown after a quiz.

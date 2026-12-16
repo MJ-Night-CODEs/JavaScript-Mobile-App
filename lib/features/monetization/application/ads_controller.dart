@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,17 +20,25 @@ class AdsState {
   final bool privacyOptionsRequired;
 }
 
+/// How long to wait before retrying a consent check that failed offline.
+final adsRetryDelayProvider = Provider<Duration>(
+  (ref) => MonetizationConfig.consentRetryDelay,
+);
+
 final adsProvider = NotifierProvider<AdsController, AdsState>(
   AdsController.new,
 );
 
 class AdsController extends Notifier<AdsState> {
   bool _started = false;
+  int _consentRetries = 0;
+  Timer? _retry;
   int _quizzesSinceAd = 0;
   DateTime? _lastInterstitial;
 
   @override
   AdsState build() {
+    ref.onDispose(() => _retry?.cancel());
     ref.listen(premiumProvider.select((s) => s.isPremium), (_, isPremium) {
       if (isPremium) {
         ref.read(adsGatewayProvider).disposeInterstitial();
@@ -50,6 +60,17 @@ class AdsController extends Notifier<AdsState> {
     final privacy = await _gateway.privacyOptionsRequired();
     if (!allowed || _isPremium) {
       state = AdsState(privacyOptionsRequired: privacy);
+      // Offline at launch: try again later instead of giving up for the
+      // whole session. A learner's own choice is never asked again.
+      if (!allowed &&
+          !_isPremium &&
+          _gateway.consentRequestFailed &&
+          _consentRetries < MonetizationConfig.consentRetries) {
+        _consentRetries++;
+        _started = false;
+        _retry?.cancel();
+        _retry = Timer(ref.read(adsRetryDelayProvider), start);
+      }
       return;
     }
     await _gateway.initialize();
