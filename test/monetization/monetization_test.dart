@@ -17,6 +17,8 @@ class _FakeBilling implements BillingGateway {
   int restores = 0;
   int buys = 0;
   bool available = true;
+  bool? owns;
+  int ownershipChecks = 0;
 
   @override
   Stream<List<PurchaseDetails>> get purchases => controller.stream;
@@ -39,6 +41,12 @@ class _FakeBilling implements BillingGateway {
 
   @override
   Future<void> restore() async => restores++;
+  @override
+  Future<bool?> ownsProduct(String productId) async {
+    ownershipChecks++;
+    return owns;
+  }
+
   @override
   Future<void> complete(PurchaseDetails purchase) async =>
       completed.add(purchase.productID);
@@ -201,6 +209,40 @@ void main() {
       expect(state.isPremium, isFalse);
       expect(state.message, contains('did not go through'));
       expect(flag.unlocked, isFalse);
+    });
+
+    test('a refunded purchase is revoked when Google Play says so', () async {
+      flag.unlocked = true;
+      billing.owns = false;
+      await container.read(premiumProvider.notifier).initialize();
+      final state = container.read(premiumProvider);
+      expect(billing.ownershipChecks, 1);
+      expect(state.isPremium, isFalse);
+      expect(state.message, contains('no longer lists'));
+      expect(flag.unlocked, isFalse);
+    });
+
+    test('Pro is kept when Play confirms it or cannot be asked', () async {
+      for (final answer in [true, null]) {
+        flag.unlocked = true;
+        billing.owns = answer;
+        final fresh = ProviderContainer(
+          overrides: [
+            billingGatewayProvider.overrideWithValue(billing),
+            premiumFlagStoreProvider.overrideWithValue(flag),
+            adsGatewayProvider.overrideWithValue(ads),
+          ],
+        );
+        addTearDown(fresh.dispose);
+        await fresh.read(premiumProvider.notifier).initialize();
+        expect(
+          fresh.read(premiumProvider).isPremium,
+          isTrue,
+          reason: '$answer',
+        );
+        expect(flag.unlocked, isTrue, reason: '$answer');
+      }
+      expect(billing.restores, 0);
     });
 
     test(

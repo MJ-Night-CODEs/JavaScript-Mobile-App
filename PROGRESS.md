@@ -708,3 +708,23 @@ to 2000 characters) and optional app version, Android build and language
 Nothing is sent by the app itself; closing the share sheet keeps the message
 ("Not sent"). The privacy summary mentions it. Verified on the Pixel 3a
 (share sheet, cancel keeps the text); 113 tests pass.
+
+Security review (same day), on the Pixel 3a release build:
+- Android surface: not debuggable (run-as refused), backups off, cleartext
+  only to 127.0.0.1, only standard library receivers exported (DUMP-guarded),
+  WebView remote debugging never enabled, no secrets in git, nothing
+  sensitive in logcat.
+- Compiler server: bound to 127.0.0.1 only; from another user on the phone
+  every request without the random session token gets 403 (traversal and
+  encoded traversal too), and POST gets 405. No servers pile up across runs.
+- Sandbox escape: 16 attacks run in the real WebView from a throwaway copy
+  (different package, removed afterwards). All were blocked: internet
+  fetch, image beacon, WebSocket, file:// and content://, other localhost
+  ports, the server without its token, remote import, eval and new Function,
+  popups, inline scripts, form posts, forged bridge messages, leaving the
+  page.
+- Fixed: a cached "Remove ads" unlock was never checked again, so a refund
+  kept ads off. Each start now asks Google Play (queryPastPurchases) and
+  revokes only on a clear "not owned"; offline keeps Pro. 115 tests pass.
+- Known and accepted: purchases are checked on the phone only (no server);
+  eval is blocked by the sandbox's strict CSP by design.

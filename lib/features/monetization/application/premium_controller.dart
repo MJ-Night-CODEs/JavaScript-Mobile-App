@@ -92,8 +92,18 @@ class PremiumController extends Notifier<PremiumState> {
       storeAvailable: _product != null,
       price: _product?.price,
     );
-    // Re-grant the purchase after a reinstall or on a new phone.
-    if (!state.isPremium) await _gateway.restore();
+    if (state.isPremium) {
+      // The unlock is cached on the phone so Pro works offline. Check it
+      // with Google Play, so a refunded or revoked purchase stops removing
+      // ads. Only a clear "not owned" answer revokes; offline keeps it.
+      final owned = await _gateway.ownsProduct(
+        MonetizationConfig.removeAdsProductId,
+      );
+      if (owned == false) await _revoke();
+    } else {
+      // Re-grant the purchase after a reinstall or on a new phone.
+      await _gateway.restore();
+    }
   }
 
   Future<void> buy() async {
@@ -169,6 +179,17 @@ class PremiumController extends Notifier<PremiumState> {
         } catch (_) {}
       }
     }
+  }
+
+  Future<void> _revoke() async {
+    await ref.read(premiumFlagStoreProvider).save(false);
+    state = state.copyWith(
+      isPremium: false,
+      message:
+          'Google Play no longer lists your "Remove ads" purchase on this '
+          'account, so ads are back. If you paid, tap Restore purchase or '
+          'switch to the Google account you bought it with.',
+    );
   }
 
   Future<void> _grant(String message) async {

@@ -1,5 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'dart:io' show Platform;
+
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/platform_env.dart';
@@ -15,6 +19,11 @@ abstract interface class BillingGateway {
   Future<bool> buy(ProductDetails product);
   Future<void> restore();
   Future<void> complete(PurchaseDetails purchase);
+
+  /// Asks Google Play whether this account owns [productId] right now.
+  /// True or false only when Play answered; null when it could not be asked
+  /// (offline, Play missing, not Android), so callers keep what they had.
+  Future<bool?> ownsProduct(String productId);
 }
 
 final billingGatewayProvider = Provider<BillingGateway>(
@@ -65,6 +74,23 @@ class PlayBillingGateway implements BillingGateway {
   @override
   Future<void> complete(PurchaseDetails purchase) =>
       _iap.completePurchase(purchase);
+
+  @override
+  Future<bool?> ownsProduct(String productId) async {
+    if (!Platform.isAndroid) return null;
+    try {
+      final android = _iap
+          .getPlatformAddition<InAppPurchaseAndroidPlatformAddition>();
+      final response = await android.queryPastPurchases();
+      if (response.error != null) return null;
+      // Refunded or revoked purchases are no longer listed by Play.
+      return response.pastPurchases.any(
+        (p) => p.productID == productId && p.status == PurchaseStatus.purchased,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
 }
 
 /// Used in tests and wherever Google Play is missing.
@@ -88,6 +114,9 @@ class UnavailableBillingGateway implements BillingGateway {
 
   @override
   Future<void> complete(PurchaseDetails purchase) async {}
+
+  @override
+  Future<bool?> ownsProduct(String productId) async => null;
 }
 
 /// Remembers that "Remove ads" was bought, so the app starts ad-free even

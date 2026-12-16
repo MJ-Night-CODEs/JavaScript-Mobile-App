@@ -85,6 +85,14 @@ days), remembers Pro on the device, and restores it automatically after a
 reinstall or on a new phone. "Restore purchase" is also on the Remove ads
 screen.
 
+At each start, if Pro is cached, the app asks Google Play whether the account
+still owns `remove_ads`. When Play clearly answers "no" (refunded, revoked or
+a different account), ads come back; when Play cannot be reached, Pro is kept.
+Purchases are checked on the phone only. Someone with a rooted phone and a
+patched app could still unlock Pro without paying. Stopping that needs a
+server that verifies purchase tokens with the Google Play Developer API,
+which is only worth it if the product earns a lot.
+
 ## 5. Rating, updates and "More apps"
 
 - **Rate the app** opens the Play listing. The in-app review card from Google
@@ -140,3 +148,6 @@ screen.
 - [ ] Bump `version:` in `pubspec.yaml` for every upload
 - [ ] Test on the internal testing track: buy (as a license tester), restore,
       ads with consent, rating and the update check
+- [ ] Test a refund: buy as a license tester, refund it in the Play Console
+      (Order management), restart the app: ads should come back
+- [ ] Build with the upload key: never upload a debug-signed APK or bundle
