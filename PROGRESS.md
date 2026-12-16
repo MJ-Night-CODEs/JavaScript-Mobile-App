@@ -1,7 +1,7 @@
 # JS First Principles & DOM Lab — Project Progress
 
-**Last Updated:** 2026-12-13 (Africa/Kigali)
-**Current Phase:** Phase 3 — Learning system (Levels 1–5 complete; continue with Level 6 Module 1)
+**Last Updated:** 2026-12-16 (Africa/Kigali)
+**Current Phase:** Phase 3 — Learning system (Levels 1–6 complete; continue with Level 7 Module 1)
 
 Status Legend:
 - `Completed`: Implemented and verified on current environment.
@@ -17,7 +17,7 @@ Status Legend:
 | :--- | :--- | :--- | :--- |
 | **Phase 1** | Inspection, architecture, dependencies, risks, sandbox-recovery & module-loading prototypes | **Completed on current host** | Flutter `3.50.3` / Dart `3.14.3`; current test suite, Android builds, and existing sandbox prototypes verified. |
 | **Phase 2** | Foundation: structure, drawer, themes, settings basics, home, onboarding, local database | **Completed on current host and Pixel 3a** | Foundation screens, settings, and persistence pass host tests; prior debug/release device checks are recorded below. |
-| **Phase 3** | Learning system: curriculum, lessons, exercises, progress (Level 1 first, then Levels 2–9) | **In progress** | Levels 1–5 are complete (26 lessons total). Levels 6–9 remain. Device checks for new content are deferred until all modules are complete. |
+| **Phase 3** | Learning system: curriculum, lessons, exercises, progress (Level 1 first, then Levels 2–9) | **In progress** | Levels 1–6 are complete (30 lessons total). Levels 7–9 remain. Lesson search and "Then vs now" book comparisons were added. Device checks for Level 6 content are partial (see 2026-12-16). |
 | **Phase 4** | JavaScript Lab: editor, sandbox, preview, console, errors | **Not Started** | — |
 | **Phase 5** | Inspectors and visualizers (DOM tree, Event inspector, Execution/Scope/Prototype/Event Loop) | **Not Started** | — |
 | **Phase 6** | Modules, Browser APIs and bundled libraries | **Not Started** | — |
@@ -38,7 +38,7 @@ Status Legend:
 
 ### Part I — Learning Experience & Curriculum (Sections 4–5)
 - [x] First-Principles 7-stage lesson structure (Intro, Mental Model, Demo, Predict, Experiment, Explain, Assessment) — **Completed for Level 1** (prediction result remains gated until an answer is recorded)
-- [x] Curriculum Levels 1–9 — **Partial** (Levels 1–5 are complete with 26 original verified lessons; Levels 6–9 are not yet authored)
+- [x] Curriculum Levels 1–9 — **Partial** (Levels 1–6 are complete with 30 original verified lessons; Levels 7–9 are not yet authored)
 
 ### Part II — Interactive Laboratory (Sections 6–10)
 - [ ] Code Lab & Playground UI (`re_editor` multi-file tabs, toolbar, mobile/desktop preview) — **Not Started** (Phase 4)
@@ -75,7 +75,7 @@ Status Legend:
 - [x] Onboarding (4-step offline intro, Predict Before Run, theme preview, Skip, Replay, completion saved) — **Completed** (`lib/features/onboarding/`)
 - [x] Settings (Appearance, Learning, Editor, Sandbox synced to watchdog, Storage & Data stats + reset confirmations, Application info) — **Completed** (`lib/features/settings/`)
 - [x] Offline About & Privacy Policy + Open-Source Licenses — **Completed** (`lib/features/settings/presentation/about_privacy_screen.dart`)
-- [ ] Search, Bookmarks, Notifications, Rating, Share, Feedback, Help — **Not Started** (Phase 7)
+- [ ] Search, Bookmarks, Notifications, Rating, Share, Feedback, Help — **Partial** (offline lesson search on the Curriculum screen is implemented; the rest is Phase 7)
 
 ### Part VIII & IX — Testing, Release & Documentation (Sections 41–52)
 - [x] Host verification (2026-12-12): `flutter pub get` passed; latest `flutter analyze` passed with no issues; latest `flutter test` passed (`30/30`); all nine Level 1 demo snippets executed without JavaScript errors in Node.js `22.22.1`.
@@ -459,7 +459,7 @@ Scope: delegated bubbling events, `closest` and containment guards, children add
 | Pixel 3a / Android checks | **Not Tested** | Device checks remain deferred until all curriculum modules are authored. |
 | Debug/release APK with Level 5 Module 3 | **Not Tested** | APK builds and device checks are deferred until the complete curriculum is authored. |
 
-**Next exact step:** author Level 6 Module 1 (`Browser Storage & Cookies`) with offline local/session storage examples, cookie scope/security distinctions, and persistence limits; run examples in their correct browser environment, run Flutter analysis/tests, update both curriculum documents, and commit in the app repository.
+**Historical next step (completed):** author Level 6 Module 1 (`Browser Storage & Cookies`). It was completed together with Level 6 Modules 2–4 on 2026-12-16; see that section below.
 
 ## Pixel 3a smoke check (2026-12-13)
 
@@ -478,3 +478,56 @@ This check was performed at the user's request before Levels 6–9 are authored.
 | Release APK / complete curriculum | **Not Tested** | Levels 6–9 remain unauthored; release APK build and installation remain pending. |
 
 The screen navigation, running lesson experiment, and narrow-screen code display work in this debug build on the Pixel 3a. The first Flutter install attempt reported uninstalling an old version, so survival of all data from before that attempt cannot be guaranteed. The subsequent `adb install -r` update did not clear data; existing Module 3 progress remained visible after the code-wrap rebuild. Airplane Mode, the old stale-`runId` warning scenario, light-theme rendering, and release installation remain untested.
+
+## Level 6, phone performance and innovations (2026-12-16)
+
+Scope: all four Level 6 modules, phone startup performance, curriculum search, and "Then vs now" book comparisons. The reference book (Easttom, *Learn JavaScript*, 2002) was re-read for Chapters 3, 6, 7, 8 and 16. Every example is original and modernized.
+
+### Level 6 content
+
+| Module | Lesson (order) | Book link | Interactive experiment |
+| :--- | :--- | :--- | :--- |
+| 1 Browser Storage & Cookies | Remember Data with Storage and Cookies (27) | Ch. 8 | Welcome-back form + live local/session/cookie inspector; replaces the book's prompt/alert cookie greeting |
+| 2 Time, URLs & Navigation | Dates, Time Zones, URLs and History (28) | Ch. 6–7 | Bookstore open-now widget for four time zones; search kept in the URL with `replaceState`/`pushState`/`popstate` |
+| 3 Observers & Animation Timing | Watch the Page with Observers (29) | Ch. 4–5, 8 project | Lazy-loading shelf (IntersectionObserver), batched change log (MutationObserver), self-sizing layout (ResizeObserver), reduced-motion-aware rAF banner |
+| 4 Dialogs, Permissions & Capabilities | Dialogs, Feature Detection, Permissions and Workers (30) | Ch. 3, 6, 16 | Live capability table, `<dialog>` instead of `confirm()`, clipboard and geolocation fallbacks, main-thread vs `worker.js` comparison |
+
+Realistic details now taught explicitly: the book's `indexOf("name=")` cookie reader also matches `username=` (find-the-error exercise); its birthday example passes a 1–12 month to `setMonth` (off by one); `getYear()` returns 126 in 2026; 31 January + 1 month = 3 March; `document.cookie` never shows attributes or HttpOnly cookies; the lab CSP blocks `blob:` workers and string `setTimeout`.
+
+### New app features
+
+- **Then vs now cards** (`LegacyComparison`): 8 lessons (4 new, 4 existing: L1 What JS Is, L3 Timers, L4 Creating/Updating, L5 Event Basics) show the book-era pattern and the modern one behind an era toggle, then reveal the reasons for each change one at a time. Existing lessons' `contentVersion` was bumped; IDs are unchanged, so progress is kept.
+- **Lesson search**: an offline search field on the Curriculum screen. Every query word must match; title matches rank first. Book chapters are searchable (for example "chapter 8").
+- **Collapsible levels**: the Curriculum list is now lazy, shows per-level completion, and opens the level of the most recently opened lesson.
+- **Experiment extra files**: `ExperimentPrompt.extraFiles` serves extra same-origin files (used for `worker.js`).
+
+### Phone performance
+
+Causes found: (1) the shell's `IndexedStack` built every tab at launch, including the Sandbox screen, which created an Android WebView (with its renderer process) and the loopback server before the dashboard was usable; (2) the code highlighter compiled a new keyword `RegExp` for every token on every rebuild; (3) dashboard queries ran one after another; (4) the catalog was re-sorted on each lookup.
+
+Fixes: tabs build on first visit; the sandbox mounts only when the Sandbox tab or a lesson opens, and lesson runs wait up to 6 s for the WebView to attach (`waitUntilAttached`); highlighting uses precompiled patterns and is cached per code block and theme; dashboard reads are concurrent, with a shared in-flight `AppDatabase.open()`; lesson lookups use a cached ordered list and an id map.
+
+Pixel 3a, Android 12, release arm64 APK, five cold starts each after a warm-up launch (medians). Renderer processes were counted only when bound to this app; an earlier count included another app's WebView and was discarded.
+
+| Metric | Before (`220d170`) | After | Change |
+| :--- | ---: | ---: | ---: |
+| WebView renderer started at launch | yes | **no** | removed |
+| App memory (PSS) 6 s after launch | 175.6 MB | **115.2 MB** | −34% |
+| App CPU time in first 6 s | 1460 ms | **610 ms** | −58% |
+| `am start -W` TotalTime (first frame) | 430 ms | 394 ms | −8% (near noise) |
+| Release APK size (arm64 only) | — | 19.7 MB | vs 54.5 MB fat APK |
+
+### Verification
+
+| Check | Result | Evidence |
+| :--- | :--- | :--- |
+| `flutter analyze` | **Pass** | No issues. |
+| `flutter test` | **Pass** | 65 tests (was 51). New: Level 6 structure and per-line annotation counts, contiguous catalog order, Then vs now coverage, search ranking/AND/chapter lookup, lazy sandbox mounting, curriculum search and collapsed levels, Then vs now toggle and reveal. |
+| Level 6 snippets in Chromium | **Pass (30/30)** | Exported from the Dart sources and run over `http://127.0.0.1` in real-time Chromium (the Android WebView engine) through the DevTools protocol: every demo, worked example, prediction, exercise snippet and experiment, with scripted interactions. The app's own behavioral harness was generated for each code exercise: reference solutions pass and starter code fails. |
+| Then vs now code | **Pass** | All JavaScript legacy/modern snippets pass `node --check` (one HTML-only snippet skipped). |
+| Worker performance finding | **Fixed** | A loop written inline in `onmessage` took 6353 ms vs 296 ms on the main thread in Chromium; the same loop in a named function took 307 ms. `worker.js` now uses the shared `heavySum` function. |
+| Release APK on Pixel 3a | **Pass (partial UI)** | Built, installed with `adb install -r` (progress kept: 9 lessons in progress). Cold start, drawer, the new Curriculum screen (30 lessons, collapsible levels, Level 3 auto-opened) were seen on device. |
+| Level 6 lessons, Then vs now, search, sandbox runs on the Pixel | **Not Tested** | Device UI checks stopped when the phone was in use by another app; `uiautomator dump` also returned "null root node". Resume with: search "cookie" → open lesson → Predict → Run experiment → Explanation card → submit exercise 2 reference solution; repeat the Run for the capabilities lesson to see `worker.js` and the geolocation denial fallback. |
+| Airplane Mode / release smoke of older content | **Not Tested** | Not rerun in this round. |
+
+**Next exact step:** finish the Level 6 device checks listed above, then author Level 7 Module 1 (`ES Modules`). The sandbox already serves multi-file ES module projects.

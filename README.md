@@ -6,16 +6,20 @@ Developer: **Muhirwa Jules**
 
 ## Current implementation
 
-The app includes the Phase 2 foundation and the Level 1 curriculum, with Module 1 enriched in this update:
+The app includes the Phase 2 foundation and Levels 1–6 of the curriculum (30 lessons):
 
 - Offline onboarding, dashboard, settings, themes, and local SQLite learning data.
 - Nine Level 1 lessons across five modules, from JavaScript runtimes and syntax through operators, control flow, functions, collections, and error handling.
 - Seven-stage lessons: Introduction, Mental Model, Demonstration, Predict, Experiment, Explanation, and Assessment.
 - Prediction-before-result flow, progressive exercise hints, reference solutions, local assessment attempts, and mastery-based lesson progress.
 - A local WebView sandbox prototype for running lesson experiments on Android.
-- Module 1 adds step-through mental models, a concept analogy, syntax-colored and tappable code terms, line-by-line notes, and expandable worked examples with expected output.
+- Step-through mental models, concept analogies, syntax-colored and tappable code terms, line-by-line notes, and expandable worked examples with expected output.
+- Level 6 Browser APIs: storage and cookies, dates/time zones/URLs/history, observers and animation timing, dialogs/permissions/Web Workers.
+- **Then vs now** cards that contrast the 2002 reference book's techniques with current practice, revealed one reason at a time.
+- Offline lesson search and collapsible levels on the Curriculum screen.
+- Faster phone startup: screens, the WebView sandbox and its local server are created on first use instead of at launch (on a Pixel 3a: −34% memory, −58% startup CPU).
 
-Level 2–9 lesson content and the full editor, DOM inspector, and event inspector are later implementation steps. Behavioral code exercises use the Android sandbox and have not yet been verified on a built Android app.
+Level 7–9 lesson content and the full editor, DOM inspector, and event inspector are later implementation steps. Behavioral code exercises use the Android sandbox and have not yet been verified on a built Android app.
 
 ## Requirements
 
@@ -34,6 +38,8 @@ flutter analyze
 flutter test
 flutter run
 flutter build apk --debug
+# Smaller, faster release build for 64-bit phones such as the Pixel 3a:
+flutter build apk --release --target-platform android-arm64
 ```
 
 On 2026-12-12, the current source passed `flutter analyze` and all 30 Flutter tests. The enriched Module 1 JavaScript examples were executed with Node.js, including syntax-error and automatic-semicolon-insertion cases. The updated debug APK built and was installed on the connected Google Pixel 3a (Android 12 / API 32; WebView 158.0.8127.94) without uninstalling the app or clearing its data. The learner and direct device inspection verified both lesson introductions, a tappable token definition, diagram stepping, expandable outputs, the second lesson prediction gate/feedback, and its sandbox output from the local server. A semantic-color contrast fix is included in the latest APK but still needs visual confirmation on-device; Airplane Mode verification of this latest APK is also outstanding. The release APK was built and checked on the Pixel before this Module 1 update; rebuild it to verify these latest changes in release mode. See `PROGRESS.md` for remaining Module 1 checks; Level 2 has not started.
@@ -41,7 +47,7 @@ On 2026-12-12, the current source passed `flutter analyze` and all 30 Flutter te
 ## Project structure
 
 - `lib/features/learning/domain/` — lesson, exercise, and mastery models.
-- `lib/features/learning/data/level1/` — bundled Level 1 lessons.
+- `lib/features/learning/data/level1/` … `level6/` — bundled lessons by level.
 - `lib/features/learning/presentation/` — curriculum and seven-stage lesson screens.
 - `lib/core/database/` — SQLite schema, migrations, and learning repositories.
 - `lib/features/sandbox/` — loopback server, message validation, loop guard, and Android WebView bridge.
