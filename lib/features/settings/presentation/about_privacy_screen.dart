@@ -105,21 +105,22 @@ class AboutPrivacyScreen extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 16),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.gavel_outlined),
-            title: const Text('Open-Source Licenses'),
-            subtitle: const Text(
-              'Flutter, Riverpod, Re-Editor, Sqflite, AndroidX WebKit',
+        const SizedBox(height: 24),
+        // The packages the app is built with (BSD, MIT and Apache licensed)
+        // require their notices to ship with the app, so they stay reachable,
+        // but as a quiet footer link rather than a feature card.
+        Center(
+          child: TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: colors.onSurfaceVariant,
+              textStyle: textTheme.bodySmall,
             ),
-            onTap: () {
-              showLicensePage(
-                context: context,
-                applicationName: 'JS First Principles & DOM Lab',
-                applicationVersion: '1.0.0+1',
-              );
-            },
+            onPressed: () => showLicensePage(
+              context: context,
+              applicationName: 'JS First Principles & DOM Lab',
+              applicationVersion: '1.0.0+1',
+            ),
+            child: const Text('Third-party notices'),
           ),
         ),
       ],

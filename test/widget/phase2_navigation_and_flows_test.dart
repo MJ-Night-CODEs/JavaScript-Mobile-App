@@ -351,6 +351,14 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Muhirwa Jules'), findsOneWidget);
+      // Licence notices stay reachable as a footer link, not a feature card.
+      expect(find.text('Open-Source Licenses'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Third-party notices'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Third-party notices'), findsOneWidget);
     },
   );
 
