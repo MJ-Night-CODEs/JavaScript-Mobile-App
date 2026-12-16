@@ -354,6 +354,11 @@ void main() {
     await openDrawerAndTap('Q&A');
     expect(find.textContaining('Search 36 questions'), findsOneWidget);
 
+    await openDrawerAndTap('Send feedback');
+    expect(find.text('Help make the app better'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     await openDrawerAndTap('Rate the app');
     await openDrawerAndTap('Share with friends');
     await openDrawerAndTap('More apps');
@@ -405,6 +410,8 @@ void main() {
         120,
         scrollable: drawerScrollable.first,
       );
+      await tester.ensureVisible(settingsDestination);
+      await tester.pumpAndSettle();
       await tester.tap(settingsDestination);
       await tester.pumpAndSettle();
 

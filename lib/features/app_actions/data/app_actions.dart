@@ -20,6 +20,22 @@ enum UpdateCheckResult {
   notFromPlay,
 }
 
+/// How a feedback message left the app.
+enum FeedbackChannel {
+  /// The learner's email app opened with the message filled in.
+  email,
+
+  /// No support address or no email app: the share sheet opened instead
+  /// and the learner picked an app.
+  share,
+
+  /// The learner closed the share sheet without picking an app.
+  cancelled,
+
+  /// Nothing could be opened.
+  failed,
+}
+
 /// Store and sharing actions, behind an interface for tests.
 abstract interface class AppActions {
   Future<bool> openStoreListing();
@@ -30,6 +46,12 @@ abstract interface class AppActions {
   /// Google's in-app review card. Google decides whether it actually shows.
   Future<void> requestReview();
   Future<String> versionLabel();
+
+  /// Opens the email app (or the share sheet) with a feedback message.
+  Future<FeedbackChannel> sendFeedback({
+    required String subject,
+    required String body,
+  });
 }
 
 final appActionsProvider = Provider<AppActions>(
@@ -118,6 +140,38 @@ class PlatformAppActions implements AppActions {
       return '1.0.0';
     }
   }
+
+  @override
+  Future<FeedbackChannel> sendFeedback({
+    required String subject,
+    required String body,
+  }) async {
+    const address = AppMetadata.supportEmail;
+    if (address.isNotEmpty) {
+      // Encoded by hand: Uri.queryParameters writes spaces as "+", which
+      // some email apps show literally.
+      final mail = Uri.parse(
+        'mailto:$address'
+        '?subject=${Uri.encodeComponent(subject)}'
+        '&body=${Uri.encodeComponent(body)}',
+      );
+      try {
+        if (await launchUrl(mail, mode: LaunchMode.externalApplication)) {
+          return FeedbackChannel.email;
+        }
+      } catch (_) {}
+    }
+    try {
+      final result = await SharePlus.instance.share(
+        ShareParams(subject: subject, text: '$subject\n\n$body'),
+      );
+      return result.status == ShareResultStatus.dismissed
+          ? FeedbackChannel.cancelled
+          : FeedbackChannel.share;
+    } catch (_) {
+      return FeedbackChannel.failed;
+    }
+  }
 }
 
 /// Records calls instead of leaving the app (tests).
@@ -151,4 +205,17 @@ class RecordingAppActions implements AppActions {
 
   @override
   Future<String> versionLabel() async => '1.0.0 (build 1)';
+
+  final feedback = <({String subject, String body})>[];
+  FeedbackChannel feedbackChannel = FeedbackChannel.email;
+
+  @override
+  Future<FeedbackChannel> sendFeedback({
+    required String subject,
+    required String body,
+  }) async {
+    calls.add('feedback');
+    feedback.add((subject: subject, body: body));
+    return feedbackChannel;
+  }
 }

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/lifecycle/autosave_coordinator.dart';
 import '../../app_actions/presentation/app_action_handlers.dart';
 import '../../engagement/application/engagement_controller.dart';
+import '../../feedback/presentation/feedback_screen.dart';
 import '../../home/application/home_dashboard_controller.dart';
 import '../../home/presentation/home_dashboard_screen.dart';
 import '../../learning/data/curriculum_catalog.dart';
@@ -149,6 +150,13 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
     Navigator.of(
       context,
     ).push<void>(MaterialPageRoute<void>(builder: (_) => const GoProScreen()));
+  }
+
+  void _openFeedback() {
+    _closeDrawer();
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const FeedbackScreen()),
+    );
   }
 
   void _drawerAction(Future<void> Function(BuildContext) action) {
@@ -313,6 +321,7 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
           },
           onGoPro: _openGoPro,
           onRate: () => _drawerAction((c) => AppActionHandlers.rate(c, ref)),
+          onFeedback: _openFeedback,
           onShare: () => _drawerAction((_) => AppActionHandlers.share(ref)),
           onMoreApps: () =>
               _drawerAction((c) => AppActionHandlers.moreApps(c, ref)),
@@ -357,6 +366,7 @@ class _AppNavigationDrawer extends ConsumerWidget {
     required this.onReplayOnboarding,
     required this.onGoPro,
     required this.onRate,
+    required this.onFeedback,
     required this.onShare,
     required this.onMoreApps,
     required this.onCheckUpdates,
@@ -371,6 +381,7 @@ class _AppNavigationDrawer extends ConsumerWidget {
   final VoidCallback onReplayOnboarding;
   final VoidCallback onGoPro;
   final VoidCallback onRate;
+  final VoidCallback onFeedback;
   final VoidCallback onShare;
   final VoidCallback onMoreApps;
   final VoidCallback onCheckUpdates;
@@ -570,6 +581,12 @@ class _AppNavigationDrawer extends ConsumerWidget {
                   titleTextStyle: actionStyle,
                   title: const Text('Rate the app'),
                   onTap: onRate,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.feedback_outlined),
+                  titleTextStyle: actionStyle,
+                  title: const Text('Send feedback'),
+                  onTap: onFeedback,
                 ),
                 ListTile(
                   leading: const Icon(Icons.share_outlined),

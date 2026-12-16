@@ -699,3 +699,12 @@ without restarting the app. Also verified: Q&A "Run in JS Compiler" (prints
 published), More apps (Play search `pub:Muhirwa Jules`), Share (system share
 sheet with the message). Not testable before publishing: real purchases,
 Google's review card and in-app updates (they need a Play-installed build).
+
+Send feedback (same day): new drawer item under "Support the app". A form
+with four kinds (bug, idea, lesson/answer correction, other), a message (up
+to 2000 characters) and optional app version, Android build and language
+(shown before sending). Send opens the email app addressed to
+`AppMetadata.supportEmail`, or the share sheet while no address is set.
+Nothing is sent by the app itself; closing the share sheet keeps the message
+("Not sent"). The privacy summary mentions it. Verified on the Pixel 3a
+(share sheet, cancel keeps the text); 113 tests pass.

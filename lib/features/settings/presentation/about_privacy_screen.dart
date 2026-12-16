@@ -129,7 +129,11 @@ class _AboutPrivacyScreenState extends ConsumerState<AboutPrivacyScreen> {
                   '5. Your JavaScript runs inside a restricted Android WebView '
                   'served from 127.0.0.1 on your phone. External network requests '
                   'from your code are blocked by default.\n'
-                  '6. The INTERNET permission is used for that local server, ads, '
+                  '6. "Send feedback" opens your own email or messaging app with '
+                  'your message; nothing is sent until you press Send there. '
+                  'It includes the app and Android version only if you leave '
+                  'that option on.\n'
+                  '7. The INTERNET permission is used for that local server, ads, '
                   'Google Play purchases, ratings and updates.',
                 ),
               ],

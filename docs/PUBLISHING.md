@@ -97,6 +97,14 @@ screen.
   `AppMetadata.playDeveloperName` to your developer name **exactly** as it
   appears in the Play Console.
 
+- **Send feedback** opens the learner's email app addressed to
+  `AppMetadata.supportEmail` (`lib/core/app_metadata.dart`). Create a
+  dedicated address (for example a new Gmail account) and put it there; do
+  not use a personal address, because learners and the Play listing will see
+  it. Use the same address as the Play listing's contact email. While it is
+  empty, feedback goes through the share sheet (the learner picks any app and
+  recipient), so set it before release.
+
 ## 6. Store listing and policy forms
 
 - **Privacy policy URL** (required because of ads and purchases). Host a page,
@@ -126,6 +134,7 @@ screen.
 - [ ] GDPR consent message published in AdMob
 - [ ] `remove_ads` product active in the Play Console
 - [ ] `playDeveloperName` matches your Play developer name
+- [ ] `supportEmail` set to a dedicated support address
 - [ ] Privacy policy hosted and linked in the listing
 - [ ] Data safety, ads declaration, target audience and content rating done
 - [ ] Bump `version:` in `pubspec.yaml` for every upload

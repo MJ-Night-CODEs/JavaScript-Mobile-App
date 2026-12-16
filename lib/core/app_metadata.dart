@@ -12,6 +12,12 @@ abstract final class AppMetadata {
   /// searches for it, so it must match the Play Console account name.
   static const playDeveloperName = developerName;
 
+  /// Where "Send feedback" emails go. Use a dedicated support address (for
+  /// example a new Gmail account) rather than a personal one: it is shown to
+  /// every learner who sends feedback and on the Play listing. While empty,
+  /// feedback is sent through the share sheet instead.
+  static const supportEmail = '';
+
   static final Uri playListingMarket = Uri.parse(
     'market://details?id=$packageName',
   );
