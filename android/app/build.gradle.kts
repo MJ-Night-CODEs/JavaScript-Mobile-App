@@ -49,6 +49,8 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName(if (hasUploadKey) "upload" else "debug")
+            // Added to Flutter's own R8 rules; see the file for why.
+            proguardFiles("proguard-rules.pro")
         }
     }
 
