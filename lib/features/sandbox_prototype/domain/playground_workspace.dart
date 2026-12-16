@@ -24,6 +24,7 @@ class PlaygroundWorkspace {
     required this.templateId,
     required Map<String, String> files,
     required this.activeFile,
+    this.title,
   }) : files = Map.unmodifiable(files);
 
   factory PlaygroundWorkspace.fromTemplate(
@@ -78,6 +79,7 @@ class PlaygroundWorkspace {
       final active = json['activeFile'];
       return PlaygroundWorkspace(
         templateId: json['templateId'] as String? ?? 'blank',
+        title: json['title'] as String?,
         files: decoded,
         activeFile: active is String && decoded.containsKey(active)
             ? active
@@ -95,10 +97,24 @@ class PlaygroundWorkspace {
   final Map<String, String> files;
   final String activeFile;
 
+  /// Shown in the toolbar for projects that are not a starter example, such
+  /// as a program opened from the library.
+  final String? title;
+
+  /// The name to show for this project.
+  String get displayTitle =>
+      title ??
+      playgroundTemplates
+          .where((template) => template.id == templateId)
+          .firstOrNull
+          ?.title ??
+      'My project';
+
   String get activeContent => files[activeFile] ?? '';
 
   String encode() => jsonEncode({
     'templateId': templateId,
+    'title': ?title,
     'activeFile': activeFile,
     'files': files,
   });
@@ -112,6 +128,7 @@ class PlaygroundWorkspace {
       templateId: templateId ?? this.templateId,
       files: files ?? this.files,
       activeFile: activeFile ?? this.activeFile,
+      title: title,
     );
   }
 

@@ -21,7 +21,7 @@ Status Legend:
 | **Phase 4** | JavaScript Lab: editor, sandbox, preview, console, errors | **Not Started** | — |
 | **Phase 5** | Inspectors and visualizers (DOM tree, Event inspector, Execution/Scope/Prototype/Event Loop) | **Not Started** | — |
 | **Phase 6** | Modules, Browser APIs and bundled libraries | **Not Started** | — |
-| **Phase 7** | Remaining features: projects, adaptive learning, search, bookmarks, backup, notifications, rating, sharing, feedback, help, About | **Not Started** | — |
+| **Phase 7** | Remaining features: projects, adaptive learning, search, bookmarks, backup, notifications, rating, sharing, feedback, help, About | **Partial** | Quiz, Q&A, Programs, streaks, rating, sharing, updates, More apps, ads and Remove ads are done (2026-12-16). Bookmarks, backup, notifications and feedback remain. |
 | **Phase 8** | Security, offline and compatibility hardening | **Not Started** | — |
 | **Phase 9** | Testing and release (APK/AAB, compatibility matrix, offline release tests) | **Not Started** | — |
 
@@ -596,3 +596,63 @@ server and on the Pixel with the learner's own file (`3 52`).
 Not yet checked on device: running a lesson experiment and using **Edit
 here** (it needs a lesson whose prediction is already answered; the learner's
 own progress was left untouched).
+
+## Practice, store and earning features (2026-12-16)
+
+The navigation drawer is now grouped into **Learn** (Dashboard, Curriculum,
+JS Compiler), **Practice** (Quiz, Q&A, Programs), **Support the app** (Remove
+ads, Rate the app, Share with friends, More apps) and **App** (Check for
+updates, Settings, About & Privacy, onboarding, theme). Its header shows the
+day streak and a PRO badge.
+
+- **Quiz**: 80 original questions in 8 topics (values, control flow,
+  functions, objects, classes, async, DOM, browser), 55 of them "what does
+  this print?". Questions and options are shuffled; each answer shows an
+  explanation. Results show the score, a new-best badge and a review of
+  mistakes. Mixed challenge of 10 random questions. Best scores, accuracy and
+  quiz counts are kept on the device.
+- **Q&A**: 36 learner and interview questions in 6 categories, searchable
+  (including hidden keywords), with code; 25 examples print a documented
+  output and open in the JS Compiler.
+- **Programs**: 35 programs in 6 categories (27 console programs, 8
+  interactive pages such as a to-do list, tip calculator, stopwatch and
+  theme toggle). Each has a summary, concepts, the code, numbered "How it
+  works" steps and the expected output. **Run in JS Compiler** opens it as a
+  project named after the program and runs it; the learner's previous
+  project can be restored with **Undo**.
+- **Streak**: lessons, quizzes, the daily challenge and programs count
+  towards a daily streak (dashboard card and drawer header). Day changes use
+  calendar dates, so daylight-saving days are handled.
+- **Ads** (Google AdMob, test ids for now): consent through Google's UMP
+  form; a banner under Dashboard, Curriculum, Quiz, Q&A and Programs only; a
+  full-screen ad only after a finished quiz, at most every 2nd quiz and 4
+  minutes apart; content rating capped at T. Ads start after the dashboard
+  appears, and never for Pro learners.
+- **Remove ads**: one-time Play Billing product `remove_ads`; purchases are
+  acknowledged, remembered on the device and restored on start.
+- **Rate / update / share / more apps**: the Rate button opens the listing;
+  Google's review card appears automatically after a score of 80%+ (3+
+  quizzes, at most every 60 days). Check for updates uses Play in-app
+  updates, falling back to the listing for side-loaded builds.
+- About & Privacy now explains ads, consent and purchases, shows the real
+  version, and offers "Ad privacy choices" when required.
+- Release builds sign with `android/key.properties` when present (debug key
+  otherwise). Release lint is skipped because lint crashes while parsing two
+  plugin sources (`in_app_purchase_android`, `webview_flutter_android`).
+- Setup steps for the developer's own accounts: `docs/PUBLISHING.md`.
+
+Verification: `flutter analyze` clean; 108 tests pass (new: streak and
+review rules, premium purchase/restore/error with a fake store, ads consent
+and frequency cap, content integrity, quiz flow, program and Q&A search and
+"Run in JS Compiler", compiler Undo and pending launches, drawer actions).
+Every quiz output question and Q&A output was run in Node 22 (0
+mismatches); every console program's output was checked in Node (2 wrong
+hand-written outputs fixed); all 8 interactive programs were driven in
+headless Chromium through the real `LoopbackSandboxServer` (clicks, form
+submits, inputs, timers, localStorage). Release APK: 24.0 MB (was 20.8 MB;
+the ads, billing, review and update SDKs add about 3 MB). Installed on the
+Pixel 3a.
+
+Not verified: real ads, purchases, the review card and in-app updates need
+the developer's AdMob and Play Console accounts and a Play-installed build;
+the on-device walkthrough of the new screens is pending (the phone was in use).

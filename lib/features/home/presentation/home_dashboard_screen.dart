@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../engagement/application/engagement_controller.dart';
 import '../../learning/data/curriculum_catalog.dart';
 import '../../settings/application/settings_controller.dart';
 import '../application/home_dashboard_controller.dart';
@@ -17,6 +18,9 @@ class HomeDashboardScreen extends ConsumerStatefulWidget {
     required this.onReplayOnboarding,
     required this.onOpenLearning,
     required this.onContinueLearning,
+    this.onOpenQuiz,
+    this.onOpenQa,
+    this.onOpenPrograms,
   });
 
   final VoidCallback onOpenSandboxPrototype;
@@ -24,6 +28,9 @@ class HomeDashboardScreen extends ConsumerStatefulWidget {
   final VoidCallback onReplayOnboarding;
   final VoidCallback onOpenLearning;
   final ValueChanged<String> onContinueLearning;
+  final VoidCallback? onOpenQuiz;
+  final VoidCallback? onOpenQa;
+  final VoidCallback? onOpenPrograms;
 
   @override
   ConsumerState<HomeDashboardScreen> createState() =>
@@ -260,13 +267,35 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
           ),
           const SizedBox(height: 16),
 
-          // 4. Quick Access (Only real working Phase 2 destinations)
+          // 4. Streak and practice
+          _StreakCard(onOpenQuiz: widget.onOpenQuiz),
+          const SizedBox(height: 16),
+
+          // 5. Quick Access
           Text('Quick Access', style: textTheme.titleMedium),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
+              if (widget.onOpenQuiz != null)
+                ActionChip(
+                  avatar: const Icon(Icons.quiz_outlined),
+                  label: const Text('Quiz'),
+                  onPressed: widget.onOpenQuiz,
+                ),
+              if (widget.onOpenQa != null)
+                ActionChip(
+                  avatar: const Icon(Icons.forum_outlined),
+                  label: const Text('Q&A'),
+                  onPressed: widget.onOpenQa,
+                ),
+              if (widget.onOpenPrograms != null)
+                ActionChip(
+                  avatar: const Icon(Icons.integration_instructions_outlined),
+                  label: const Text('Programs'),
+                  onPressed: widget.onOpenPrograms,
+                ),
               ActionChip(
                 avatar: const Icon(Icons.science_outlined),
                 label: const Text('JS Compiler'),
@@ -291,7 +320,7 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
           ),
           const SizedBox(height: 16),
 
-          // 5. Daily Offline Challenge
+          // 6. Daily Offline Challenge
           if (settings.dailyChallengeEnabled) ...[
             _DailyChallengeCard(
               dash: dash,
@@ -300,6 +329,7 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
               onSubmit: () async {
                 final sel = _pendingSelection;
                 if (sel == null) return;
+                ref.read(engagementProvider.notifier).recordActivity();
                 await ref
                     .read(homeDashboardProvider.notifier)
                     .submitDailyChallenge(sel);
@@ -308,7 +338,7 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
             const SizedBox(height: 16),
           ],
 
-          // 6. Recommendations
+          // 7. Recommendations
           Card(
             child: ListTile(
               leading: Icon(Icons.lightbulb_outline, color: colors.primary),
@@ -322,7 +352,7 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
           ),
           const SizedBox(height: 16),
 
-          // 7. Recent Activity
+          // 8. Recent Activity
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -348,6 +378,68 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _StreakCard extends ConsumerWidget {
+  const _StreakCard({required this.onOpenQuiz});
+
+  final VoidCallback? onOpenQuiz;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stats = ref.watch(engagementProvider);
+    final today = ref.watch(clockProvider)();
+    final streak = stats.currentStreak(today);
+    final activeToday = stats.activeOn(today);
+    final theme = Theme.of(context);
+    final message = streak == 0
+        ? 'Learn something today to start a streak.'
+        : activeToday
+        ? 'You practised today. See you tomorrow!'
+        : 'Practise today to keep your streak alive.';
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Icon(
+              Icons.local_fire_department,
+              size: 40,
+              color: streak > 0 ? Colors.deepOrange : theme.disabledColor,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    streak == 1 ? '1-day streak' : '$streak-day streak',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(message),
+                  if (stats.bestStreak > 1)
+                    Text(
+                      'Best: ${stats.bestStreak} days',
+                      style: theme.textTheme.labelMedium,
+                    ),
+                ],
+              ),
+            ),
+            if (onOpenQuiz != null) ...[
+              const SizedBox(width: 8),
+              FilledButton.tonal(
+                onPressed: onOpenQuiz,
+                child: const Text('Quiz'),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

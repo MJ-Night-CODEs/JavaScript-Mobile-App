@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox/application/sandbox_watchdog_controller.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox/data/android_sandbox_bridge.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox/domain/sandbox_capabilities.dart';
+import 'package:js_first_principles_dom_lab/features/programs/data/program_library.dart';
+import 'package:js_first_principles_dom_lab/features/programs/domain/program_workspace.dart';
+import 'package:js_first_principles_dom_lab/features/sandbox_prototype/application/compiler_launch.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox_prototype/data/playground_store.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox_prototype/domain/playground_templates.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox_prototype/domain/playground_workspace.dart';
@@ -122,5 +125,57 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('document.title'), findsOneWidget);
     expect(find.textContaining('Run your code first'), findsOneWidget);
+  });
+
+  testWidgets('a program sent from the library opens, saves, and can be '
+      'undone', (tester) async {
+    final store = await pumpCompiler(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(PrototypeLabScreen)),
+    );
+    container
+        .read(compilerLaunchProvider.notifier)
+        .open(workspaceForProgram(programById('fizzbuzz')!), run: false);
+    await tester.pumpAndSettle();
+
+    expect(find.text('FizzBuzz'), findsOneWidget);
+    expect(find.text('Opened "FizzBuzz"'), findsOneWidget);
+    expect(container.read(compilerLaunchProvider), isNull);
+    await tester.pump(const Duration(seconds: 1));
+    expect(store.saved?.displayTitle, 'FizzBuzz');
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hello, JavaScript'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    expect(store.saved?.templateId, isNot('program_fizzbuzz'));
+  });
+
+  testWidgets('a program opened before the compiler exists is picked up', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        sandboxGatewayProvider.overrideWithValue(_TestGateway()),
+        playgroundStoreProvider.overrideWithValue(MemoryPlaygroundStore()),
+        settingsRepositoryProvider.overrideWithValue(
+          InMemorySettingsRepository(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container
+        .read(compilerLaunchProvider.notifier)
+        .open(workspaceForProgram(programById('todo_list')!), run: false);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: PrototypeLabScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('To-do list'), findsOneWidget);
+    expect(container.read(compilerLaunchProvider), isNull);
+    await tester.pump(const Duration(seconds: 1));
   });
 }

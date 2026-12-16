@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:js_first_principles_dom_lab/core/database/app_database.dart';
 import 'package:js_first_principles_dom_lab/core/database/learning_repository.dart';
+import 'package:js_first_principles_dom_lab/features/app_actions/data/app_actions.dart';
 import 'package:js_first_principles_dom_lab/features/home/domain/daily_challenge.dart';
 import 'package:js_first_principles_dom_lab/features/home/presentation/home_dashboard_screen.dart';
 import 'package:js_first_principles_dom_lab/features/learning/data/curriculum_catalog.dart';
@@ -283,6 +284,83 @@ void main() {
     expect(find.text('E • EXPERIMENT AND BREAK THINGS'), findsOneWidget);
   });
 
+  testWidgets('Drawer offers practice screens and app store actions', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        settingsRepo: InMemorySettingsRepository(
+          const AppSettings(onboardingCompleted: true),
+        ),
+        learningRepo: _FakeLearningRepository(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final actions = ProviderScope.containerOf(
+      tester.element(find.byType(AppShellScreen)),
+    ).read(appActionsProvider) as RecordingAppActions;
+
+    Future<void> openDrawerAndTap(String label) async {
+      await tester.tap(find.byTooltip('Open navigation menu'));
+      await tester.pumpAndSettle();
+      final item = find.descendant(
+        of: find.byType(Drawer),
+        matching: find.text(label),
+      );
+      await tester.scrollUntilVisible(
+        item,
+        120,
+        scrollable: find
+            .descendant(
+              of: find.byType(Drawer),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.ensureVisible(item);
+      await tester.pumpAndSettle();
+      await tester.tap(item);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    for (final label in ['LEARN', 'PRACTICE', 'Quiz']) {
+      expect(
+        find.descendant(of: find.byType(Drawer), matching: find.text(label)),
+        findsOneWidget,
+        reason: label,
+      );
+    }
+    expect(find.text('0 days'), findsOneWidget);
+    await tester.tap(find.text('Quiz').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Mixed challenge'), findsOneWidget);
+
+    await openDrawerAndTap('Programs');
+    expect(find.text('Hello, World!'), findsOneWidget);
+
+    await openDrawerAndTap('Q&A');
+    expect(find.textContaining('Search 36 questions'), findsOneWidget);
+
+    await openDrawerAndTap('Rate the app');
+    await openDrawerAndTap('Share with friends');
+    await openDrawerAndTap('More apps');
+    await openDrawerAndTap('Check for updates');
+    expect(actions.calls, [
+      'storeListing',
+      'share',
+      'moreApps',
+      'checkForUpdate',
+    ]);
+    expect(find.textContaining('You have the latest version'), findsOneWidget);
+
+    await openDrawerAndTap('Remove ads');
+    expect(find.text('JS Lab Pro'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets(
     'Navigation Drawer switches destinations and Settings persists theme changes',
     (tester) async {
@@ -301,7 +379,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Offline JS & DOM Lab'), findsOneWidget);
-      final settingsDestination = find.text('Settings').last;
+      final settingsDestination = find.descendant(
+        of: find.byType(Drawer),
+        matching: find.text('Settings'),
+      );
       final drawerScrollable = find.descendant(
         of: find.byType(Drawer),
         matching: find.byType(Scrollable),
@@ -336,20 +417,25 @@ void main() {
       // Open drawer and switch to About & Privacy.
       await tester.tap(find.byTooltip('Open navigation menu'));
       await tester.pumpAndSettle();
-      final aboutDestination = find.text('About & Privacy').last;
+      final aboutDestination = find.descendant(
+        of: find.byType(Drawer),
+        matching: find.text('About & Privacy'),
+      );
       final reopenedDrawerScrollable = find.descendant(
         of: find.byType(Drawer),
         matching: find.byType(Scrollable),
       );
-      await tester.drag(reopenedDrawerScrollable.first, const Offset(0, -200));
+      await tester.scrollUntilVisible(
+        aboutDestination,
+        120,
+        scrollable: reopenedDrawerScrollable.first,
+      );
+      await tester.ensureVisible(aboutDestination);
       await tester.pumpAndSettle();
       await tester.tap(aboutDestination);
       await tester.pumpAndSettle();
 
-      expect(
-        find.text('Offline Privacy Policy (Local Summary)'),
-        findsOneWidget,
-      );
+      expect(find.text('Privacy Policy (Summary)'), findsOneWidget);
       expect(find.text('Muhirwa Jules'), findsOneWidget);
       // Licence notices stay reachable as a footer link, not a feature card.
       expect(find.text('Open-Source Licenses'), findsNothing);

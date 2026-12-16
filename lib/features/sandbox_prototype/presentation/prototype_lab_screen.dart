@@ -10,6 +10,7 @@ import '../../sandbox/domain/virtual_file.dart';
 import '../../sandbox/presentation/sandbox_webview_widget.dart';
 import '../../settings/application/settings_controller.dart';
 import '../../settings/domain/app_settings.dart';
+import '../application/compiler_launch.dart';
 import '../data/playground_store.dart';
 import '../domain/playground_templates.dart';
 import '../domain/playground_workspace.dart';
@@ -92,6 +93,44 @@ class _PrototypeLabScreenState extends ConsumerState<PrototypeLabScreen> {
             activeFile: initialFile,
           ),
     );
+    // A program may have been opened before this screen was first built.
+    final pending = ref.read(compilerLaunchProvider);
+    if (pending != null) _applyLaunch(pending);
+  }
+
+  /// Opens code sent from Programs or Q&A, keeping the learner's previous
+  /// project one tap away.
+  void _applyLaunch(CompilerLaunchRequest request) {
+    // Cleared after the current notification so every listener sees it.
+    final launches = ref.read(compilerLaunchProvider.notifier);
+    Future.microtask(() => launches.consumed(request.serial));
+    final previous = _workspace == null ? null : _synced(_workspace!);
+    _replaceWorkspace(request.workspace);
+    _scheduleSave();
+    setState(() => _tab = _Tab.code);
+    final messenger = ScaffoldMessenger.of(context);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Opened "${request.workspace.displayTitle}"'),
+          action: previous == null
+              ? null
+              : SnackBarAction(
+                  label: 'Undo',
+                  onPressed: () {
+                    if (!mounted) return;
+                    _replaceWorkspace(previous);
+                    _scheduleSave();
+                  },
+                ),
+        ),
+      );
+    if (request.run) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _run();
+      });
+    }
   }
 
   void _replaceWorkspace(PlaygroundWorkspace workspace) {
@@ -457,6 +496,9 @@ class _PrototypeLabScreenState extends ConsumerState<PrototypeLabScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(compilerLaunchProvider, (_, request) {
+      if (request != null && _workspace != null) _applyLaunch(request);
+    });
     final sandbox = ref.watch(sandboxWatchdogProvider);
     final settings = ref.watch(settingsControllerProvider).settings;
     _autoSave = settings.autoSave;
@@ -472,13 +514,7 @@ class _PrototypeLabScreenState extends ConsumerState<PrototypeLabScreen> {
     final body = Column(
       children: [
         _Toolbar(
-          title: workspace == null
-              ? 'Loading…'
-              : playgroundTemplates
-                        .where((t) => t.id == workspace.templateId)
-                        .firstOrNull
-                        ?.title ??
-                    'My project',
+          title: workspace?.displayTitle ?? 'Loading…',
           running: running,
           canUndo:
               workspace != null && _controllerFor(workspace.activeFile).canUndo,

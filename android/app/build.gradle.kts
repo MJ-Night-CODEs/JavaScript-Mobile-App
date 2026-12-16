@@ -1,8 +1,20 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Release signing for Google Play. Create android/key.properties (never commit
+// it) with storeFile, storePassword, keyAlias and keyPassword; see
+// docs/PUBLISHING.md. Without it, release builds use the debug key so they
+// can still be installed for testing, but Play will reject them.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val hasUploadKey = keystoreProperties.getProperty("storeFile") != null
 
 android {
     namespace = "com.jslab.firstprinciples.js_first_principles_dom_lab"
@@ -23,11 +35,29 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasUploadKey) {
+            create("upload") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Release signing must be configured via key.properties before store publishing.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (hasUploadKey) "upload" else "debug")
         }
+    }
+
+    lint {
+        // The release lint pass crashes inside lint itself (NoSuchMethodError
+        // in its JavaDoc parser) while scanning some plugin modules. It only
+        // reports warnings, so skip it for release builds; run
+        // `./gradlew lint` separately when needed.
+        checkReleaseBuilds = false
     }
 }
 

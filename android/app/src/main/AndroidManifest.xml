@@ -2,7 +2,8 @@
     <!--
       INTERNET permission is required on Android for:
       1) Local loopback TCP socket (127.0.0.1) serving ES modules to the sandbox WebView.
-      2) Optional online exercises/update checks when explicitly enabled by the learner.
+      2) Ads in the free version, Google Play purchases (remove ads), in-app
+         reviews and update checks. These need a connection only when used.
       Core learning, sandbox execution, and persistence work completely offline.
     -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -35,8 +36,38 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!--
+          AdMob app ID. This is Google's public TEST app ID, which only serves
+          test ads. Replace it with your own (AdMob > Apps > App settings)
+          before publishing, together with the ad unit IDs in
+          lib/features/monetization/domain/monetization_config.dart.
+        -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713" />
+        <!-- Initialize the ads SDK and load ads on background threads so
+             they do not slow down app launch on older phones. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.flag.OPTIMIZE_INITIALIZATION"
+            android:value="true" />
+        <meta-data
+            android:name="com.google.android.gms.ads.flag.OPTIMIZE_AD_LOADING"
+            android:value="true" />
     </application>
     <queries>
+        <!-- Open the Play Store listing, web pages and the share sheet. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="market" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="text/plain" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
