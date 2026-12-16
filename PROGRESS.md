@@ -656,3 +656,13 @@ Pixel 3a.
 Not verified: real ads, purchases, the review card and in-app updates need
 the developer's AdMob and Play Console accounts and a Play-installed build;
 the on-device walkthrough of the new screens is pending (the phone was in use).
+
+Release crash fix (same day): the first release build with these features
+crashed at launch ("Failed to create an instance of
+androidx.work.impl.WorkDatabase"). The ads SDK brings WorkManager 2.7.0 and
+Room 2.2.5, and R8 full mode removed constructors they create by reflection.
+`android/app/proguard-rules.pro` now keeps them. Host tests could not catch
+this because it only happens in the shrunk Android build. Verified on the
+Pixel 3a: cold start 2.1 s with no crash; Programs → Guess the number → Run
+in JS Compiler opened and ran the page. Test ads currently fail to load
+(`Ad failed to load : 0`); the banner then takes no space.
