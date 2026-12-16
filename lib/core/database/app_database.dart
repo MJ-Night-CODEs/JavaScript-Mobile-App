@@ -99,13 +99,11 @@ class AppDatabase {
   Future<Database> open({String? overridePath}) {
     final db = _db;
     if (db != null && db.isOpen) return Future.value(db);
-    return _opening ??= _openOnce(overridePath: overridePath).whenComplete(
-      () => _opening = null,
-    );
+    return _opening ??= _openOnce(overridePath: overridePath)
+        .whenComplete(() => _opening = null);
   }
 
   Future<Database> _openOnce({String? overridePath}) async {
-
     final dbPath =
         overridePath ??
         p.join(await getDatabasesPath(), DatabaseSchema.databaseFileName);

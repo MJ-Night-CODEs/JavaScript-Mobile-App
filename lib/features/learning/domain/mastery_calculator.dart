@@ -33,8 +33,7 @@ class MasteryCalculator {
     }
 
     final clamped = score.clamp(0.0, 1.0);
-    final isCompleted =
-        predictionCompleted && clamped >= completionThreshold;
+    final isCompleted = predictionCompleted && clamped >= completionThreshold;
 
     return (
       masteryScore: clamped,

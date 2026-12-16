@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Semantic theme extension so no screen scatters hardcoded status or code surface colors.
@@ -41,9 +42,9 @@ class LabSemanticColors extends ThemeExtension<LabSemanticColors> {
     info: Color(0xFF1D4ED8),
     onInfo: Color(0xFFFFFFFF),
     infoContainer: Color(0xFFDBEAFE),
-    codeSurface: Color(0xFFF3F6FC),
-    codeBorder: Color(0xFFD0D9E8),
-    codeText: Color(0xFF162033),
+    codeSurface: Color(0xFF272822),
+    codeBorder: Color(0xFF49483E),
+    codeText: Color(0xFFF8F8F2),
   );
 
   static const dark = LabSemanticColors(
@@ -56,9 +57,9 @@ class LabSemanticColors extends ThemeExtension<LabSemanticColors> {
     info: Color(0xFF60A5FA),
     onInfo: Color(0xFF0B1F44),
     infoContainer: Color(0xFF1E3A8A),
-    codeSurface: Color(0xFF111827),
-    codeBorder: Color(0xFF2B3548),
-    codeText: Color(0xFFE5EDF9),
+    codeSurface: Color(0xFF272822),
+    codeBorder: Color(0xFF49483E),
+    codeText: Color(0xFFF8F8F2),
   );
 
   @override
@@ -120,55 +121,144 @@ class LabSemanticColors extends ThemeExtension<LabSemanticColors> {
   }
 }
 
-/// Centralized Material 3 theme builder enforcing accessible touch targets,
-/// high-contrast color schemes, and consistent typography.
+/// Syntax colors for the dark code panel, shared by light and dark themes so
+/// code always reads like an editor (Monokai-style palette).
+@immutable
+class CodePalette {
+  const CodePalette._();
+
+  static const background = Color(0xFF272822);
+  static const gutter = Color(0xFF75715E);
+  static const gutterLine = Color(0xFF49483E);
+  static const text = Color(0xFFF8F8F2);
+  static const keyword = Color(0xFF66D9EF);
+  static const string = Color(0xFFE6DB74);
+  static const comment = Color(0xFF8F8A73);
+  static const number = Color(0xFFAE81FF);
+  static const identifier = Color(0xFFA6E22E);
+  static const operator = Color(0xFFF92672);
+}
+
+/// Centralized Material 3 theme: a raspberry brand color, solid app bars,
+/// outlined tinted list cards, serif reading text and dark code panels.
+/// Touch targets stay at least 48dp.
 class AppTheme {
   const AppTheme._();
 
-  static const Color _brandSeed = Color(0xFF1D4ED8);
+  /// Raspberry brand color used for app bars, banners and accents.
+  static const Color brand = Color(0xFFAD1457);
+  static const Color brandDark = Color(0xFF880E4F);
+
+  /// Dark mauve used for numbered circles.
+  static const Color badge = Color(0xFF5D4452);
+
+  /// Font family for long-form lesson text (Noto Serif on Android).
+  static const String readingFont = 'serif';
 
   static ThemeData light({bool highContrast = false}) {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: _brandSeed,
+    final base = ColorScheme.fromSeed(
+      seedColor: brand,
       brightness: Brightness.light,
       contrastLevel: highContrast ? 0.5 : 0.0,
     );
-    return _buildTheme(scheme, LabSemanticColors.light);
+    final scheme = base.copyWith(
+      primary: highContrast ? brandDark : brand,
+      onPrimary: Colors.white,
+      surface: const Color(0xFFFAFAFA),
+      // Pale rose fill used by list cards.
+      surfaceContainerLow: const Color(0xFFF6E6EA),
+      secondaryContainer: const Color(0xFFF3D4DE),
+      onSecondaryContainer: const Color(0xFF3E0B22),
+    );
+    return _buildTheme(scheme, LabSemanticColors.light, appBar: brand);
   }
 
   static ThemeData dark({bool highContrast = false}) {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF60A5FA),
+    final base = ColorScheme.fromSeed(
+      seedColor: brand,
       brightness: Brightness.dark,
       contrastLevel: highContrast ? 0.5 : 0.0,
     );
-    return _buildTheme(scheme, LabSemanticColors.dark);
+    final scheme = base.copyWith(
+      primary: highContrast ? const Color(0xFFFFB1C8) : const Color(0xFFF48FB1),
+      onPrimary: const Color(0xFF3E0B22),
+      surface: const Color(0xFF16121A),
+      surfaceContainerLow: const Color(0xFF2A1C24),
+    );
+    return _buildTheme(
+      scheme,
+      LabSemanticColors.dark,
+      appBar: const Color(0xFF8E1049),
+    );
   }
 
   static ThemeData _buildTheme(
     ColorScheme scheme,
-    LabSemanticColors semantics,
-  ) {
+    LabSemanticColors semantics, {
+    required Color appBar,
+  }) {
     const minButtonSize = Size(48, 48);
-    return ThemeData(
+    final isDark = scheme.brightness == Brightness.dark;
+    final cardBorder = isDark
+        ? scheme.primary.withValues(alpha: 0.55)
+        : scheme.primary;
+    final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
+      brightness: scheme.brightness,
+    );
+    return base.copyWith(
       extensions: [semantics],
+      scaffoldBackgroundColor: scheme.surface,
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
+      appBarTheme: AppBarTheme(
+        backgroundColor: appBar,
+        foregroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 2,
+        scrolledUnderElevation: 4,
+        titleTextStyle: base.textTheme.titleLarge?.copyWith(
+          color: Colors.white,
+          fontWeight: FontWeight.w700,
+        ),
+        iconTheme: const IconThemeData(color: Colors.white),
+        actionsIconTheme: const IconThemeData(color: Colors.white),
+        systemOverlayStyle: const SystemUiOverlayStyle(
+          statusBarColor: brandDark,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+        ),
+      ),
       cardTheme: CardThemeData(
         elevation: 0,
+        color: scheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: scheme.outlineVariant),
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: cardBorder, width: 1.4),
         ),
         margin: EdgeInsets.zero,
       ),
+      drawerTheme: DrawerThemeData(
+        backgroundColor: scheme.surface,
+        shape: const RoundedRectangleBorder(),
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: isDark ? scheme.onSurface : Colors.black87,
+      ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(minimumSize: minButtonSize),
+        style: FilledButton.styleFrom(
+          minimumSize: minButtonSize,
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
+        ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(minimumSize: minButtonSize),
+        style: OutlinedButton.styleFrom(
+          minimumSize: minButtonSize,
+          foregroundColor: scheme.primary,
+          side: BorderSide(color: cardBorder),
+        ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(minimumSize: minButtonSize),
@@ -176,9 +266,24 @@ class AppTheme {
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(minimumSize: minButtonSize),
       ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: scheme.primary),
       inputDecorationTheme: InputDecorationTheme(
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: scheme.primary, width: 2),
+        ),
       ),
+    );
+  }
+
+  /// Serif body style for lesson reading text.
+  static TextStyle readingStyle(BuildContext context) {
+    final theme = Theme.of(context);
+    return (theme.textTheme.bodyLarge ?? const TextStyle()).copyWith(
+      fontFamily: readingFont,
+      height: 1.55,
+      color: theme.colorScheme.onSurface,
     );
   }
 

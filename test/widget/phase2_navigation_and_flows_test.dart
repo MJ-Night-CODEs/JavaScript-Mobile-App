@@ -224,8 +224,6 @@ void main() {
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Learning').first);
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Curriculum').last);
     await tester.pumpAndSettle();
 
@@ -358,8 +356,6 @@ void main() {
 
   Future<void> openCurriculum(WidgetTester tester) async {
     await tester.tap(find.byTooltip('Open navigation menu'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Learning').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Curriculum').last);
     await tester.pumpAndSettle();

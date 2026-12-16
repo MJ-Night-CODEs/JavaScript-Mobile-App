@@ -93,7 +93,11 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
           ],
           // 1. Welcome Card
           Card(
-            color: colors.primaryContainer,
+            color:
+                Theme.of(context).appBarTheme.backgroundColor ?? colors.primary,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -101,16 +105,13 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
                 children: [
                   Row(
                     children: [
-                      Icon(
-                        Icons.bolt_outlined,
-                        color: colors.onPrimaryContainer,
-                      ),
+                      Icon(Icons.bolt_outlined, color: Colors.white),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'JS First Principles & DOM Lab',
                           style: textTheme.titleLarge?.copyWith(
-                            color: colors.onPrimaryContainer,
+                            color: Colors.white,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -120,23 +121,27 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
                   const SizedBox(height: 6),
                   Text(
                     'Understand WHY JavaScript behaves as it does—from memory models and closures to live DOM trees. Everything runs offline.',
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: colors.onPrimaryContainer,
-                    ),
+                    style: textTheme.bodyMedium?.copyWith(color: Colors.white),
                   ),
                   const SizedBox(height: 12),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      Chip(
-                        avatar: const Icon(Icons.flag_outlined, size: 18),
-                        label: Text(dash.currentLevelLabel),
-                      ),
-                      const Chip(
-                        avatar: Icon(Icons.offline_pin_outlined, size: 18),
-                        label: Text('Offline Ready'),
-                      ),
+                      for (final (icon, label) in [
+                        (Icons.flag_outlined, dash.currentLevelLabel),
+                        (Icons.offline_pin_outlined, 'Offline Ready'),
+                      ])
+                        Chip(
+                          avatar: Icon(icon, size: 18, color: AppTheme.brand),
+                          label: Text(label),
+                          backgroundColor: Colors.white,
+                          labelStyle: const TextStyle(
+                            color: AppTheme.brand,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          side: BorderSide.none,
+                        ),
                     ],
                   ),
                 ],

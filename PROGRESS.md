@@ -531,3 +531,20 @@ Pixel 3a, Android 12, release arm64 APK, five cold starts each after a warm-up l
 | Airplane Mode / release smoke of older content | **Not Tested** | Not rerun in this round. |
 
 **Next exact step:** finish the Level 6 device checks listed above, then author Level 7 Module 1 (`ES Modules`). The sandbox already serves multi-file ES module projects.
+
+## Visual restyle (2026-12-16)
+
+Restyled to the look of a reference learning app on the test phone (light
+theme, raspberry `#AD1457` app bar, outlined rose cards). Only the overall
+style was followed; no assets or text were copied.
+
+- Theme: solid raspberry app bar and status bar, pale rose outlined cards,
+  serif reading text in lessons, dark editor-style code panels
+  (Monokai-like colors, line numbers, wrapping kept for narrow screens).
+- Drawer: raspberry header with round "JS" badge, flat destination list.
+- Curriculum: numbered mauve circles on lesson cards, pill-shaped level banners.
+- Lesson: raspberry title banner per stage, raspberry section headings;
+  BLUE/PURPLE callouts use real blue and purple again.
+- Dark mode still works; it uses the same brand with darker surfaces.
+- Verified on the Pixel 3a (light mode): dashboard, drawer, curriculum, lesson
+  intro and demonstration stage.

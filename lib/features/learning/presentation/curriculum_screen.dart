@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/learning_repository.dart';
+import '../../../core/theme/app_theme.dart';
 import '../data/curriculum_catalog.dart';
 import '../domain/curriculum_models.dart';
 import '../domain/lesson_search.dart';
@@ -185,31 +186,47 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
     switch (row) {
       case _HeaderRow():
         final completed = _lessons.where(_isCompleted).length;
-        return Card(
-          color: colors.primaryContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Your JavaScript learning path',
-                  style: theme.textTheme.titleLarge,
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: theme.appBarTheme.backgroundColor ?? colors.primary,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Your JavaScript learning path',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
                 ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Build from JavaScript foundations into the runtime mechanics behind each statement and function call. Predict first, inspect the explanation, and practise each idea.',
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Build from JavaScript foundations into the runtime mechanics behind each statement and function call. Predict first, inspect the explanation, and practise each idea.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: Colors.white.withValues(alpha: 0.92),
                 ),
-                const SizedBox(height: 12),
-                LinearProgressIndicator(
+              ),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  minHeight: 6,
+                  color: Colors.white,
+                  backgroundColor: Colors.white24,
                   value: _lessons.isEmpty ? 0 : completed / _lessons.length,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  '$completed of ${_lessons.length} available lessons completed',
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '$completed of ${_lessons.length} available lessons completed',
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: Colors.white,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       case _SearchRow():
@@ -252,21 +269,49 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
       case _LevelRow(:final level, :final lessons):
         final expanded = _expanded.contains(level);
         final done = lessons.where(_isCompleted).length;
+        final banner = theme.appBarTheme.backgroundColor ?? colors.primary;
         return Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: Card(
-            color: colors.surfaceContainerHigh,
-            child: ListTile(
-              minVerticalPadding: 12,
-              title: Text(level.title, style: theme.textTheme.titleMedium),
-              subtitle: Text(
-                '${level.difficultyLabel} • $done of ${lessons.length} completed',
-              ),
-              trailing: Icon(expanded ? Icons.expand_less : Icons.expand_more),
+          padding: const EdgeInsets.only(top: 14),
+          child: Material(
+            color: banner,
+            borderRadius: BorderRadius.circular(28),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(28),
               onTap: () => setState(() {
                 _expandedInitialized = true;
                 expanded ? _expanded.remove(level) : _expanded.add(level);
               }),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            level.title,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            '${level.difficultyLabel} • $done of ${lessons.length} completed',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.85),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      expanded ? Icons.expand_less : Icons.expand_more,
+                      color: Colors.white,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         );
@@ -276,7 +321,14 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(module.title, style: theme.textTheme.titleSmall),
+              Text(
+                module.title,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: colors.primary,
+                  fontWeight: FontWeight.w700,
+                  fontFamily: AppTheme.readingFont,
+                ),
+              ),
               const SizedBox(height: 2),
               Text(module.description, style: theme.textTheme.bodySmall),
             ],
@@ -316,10 +368,19 @@ class _LessonTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (label, icon) = switch (progress?.status) {
-      LessonCompletionStatus.completed => ('Completed', Icons.check_circle),
-      LessonCompletionStatus.inProgress => ('In progress', Icons.timelapse),
-      _ => ('Not started', Icons.play_circle_outline),
+    final theme = Theme.of(context);
+    final (label, icon, iconColor) = switch (progress?.status) {
+      LessonCompletionStatus.completed => (
+        'Completed',
+        Icons.check_circle,
+        AppTheme.semanticsOf(context).success,
+      ),
+      LessonCompletionStatus.inProgress => (
+        'In progress',
+        Icons.timelapse,
+        theme.colorScheme.primary,
+      ),
+      _ => ('Not started', Icons.chevron_right, theme.colorScheme.outline),
     };
     final details = [
       if (showModule) 'Level ${lesson.level.number}',
@@ -328,14 +389,50 @@ class _LessonTile extends StatelessWidget {
       '${((progress?.masteryScore ?? 0) * 100).round()}% mastery',
       if (lesson.legacyComparison != null) 'Then vs now',
     ].join(' • ');
-    return Card(
-      child: ListTile(
-        minVerticalPadding: 12,
-        leading: Icon(icon),
-        title: Text(lesson.title),
-        subtitle: Text(details),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 24,
+                  backgroundColor: AppTheme.badge,
+                  foregroundColor: Colors.white,
+                  child: Text(
+                    '${lesson.orderIndex}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 18,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(lesson.title, style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 2),
+                      Text(
+                        details,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(icon, color: iconColor),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

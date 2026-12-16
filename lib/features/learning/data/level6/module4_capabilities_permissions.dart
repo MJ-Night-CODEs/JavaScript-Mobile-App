@@ -10,8 +10,7 @@ final CurriculumModule level6Module4 = CurriculumModule(
   id: 'l6_m4_capabilities_permissions',
   level: CurriculumLevel.level6BrowserApis,
   title: 'Module 4: Dialogs, Permissions & Capabilities',
-  description:
-      'Ask users nicely, detect features honestly and keep heavy work off the main thread.',
+  description: 'Ask users nicely, detect features honestly and keep heavy work off the main thread.',
   lessons: const [
     Lesson(
       id: 'l6_capabilities_permissions',
@@ -21,56 +20,37 @@ final CurriculumModule level6Module4 = CurriculumModule(
       moduleTitle: 'Module 4: Dialogs, Permissions & Capabilities',
       orderIndex: 30,
       title: 'Dialogs, Feature Detection, Permissions and Workers',
-      subtitle:
-          'Replace alert/prompt, detect capabilities, handle "denied", use a Web Worker',
+      subtitle: 'Replace alert/prompt, detect capabilities, handle "denied", use a Web Worker',
       estimatedMinutes: 24,
-      analogy:
-          'alert() is a shop assistant who locks the door until you answer. A <dialog> is the same assistant standing beside you while the shop stays open. Feature detection is checking whether a door has a handle before pulling it, instead of guessing from the building’s brand name. A Web Worker is a second worker in the back room doing the heavy lifting so the person at the counter keeps serving customers.',
+      analogy: 'alert() is a shop assistant who locks the door until you answer. A <dialog> is the same assistant standing beside you while the shop stays open. Feature detection is checking whether a door has a handle before pulling it, instead of guessing from the building’s brand name. A Web Worker is a second worker in the back room doing the heavy lifting so the person at the counter keeps serving customers.',
       tokenDefinitions: {
-        'dialog':
-            'HTML element for an in-page dialog. showModal() makes it modal with a backdrop and focus handling.',
-        'showModal':
-            'Opens a <dialog> as a modal: the rest of the page becomes inert until it closes.',
-        'close':
-            'Closes a <dialog> and optionally sets its returnValue. It does nothing if already closed.',
-        'returnValue':
-            'The string a <dialog> was closed with, for example from a form button value.',
-        'navigator':
-            'Object describing the browser’s capabilities, such as clipboard, geolocation and onLine.',
-        'isSecureContext':
-            'True on HTTPS or localhost. Many powerful APIs only exist in secure contexts.',
-        'clipboard':
-            'navigator.clipboard: asynchronous clipboard API that needs a secure context and permission.',
+        'dialog': 'HTML element for an in-page dialog. showModal() makes it modal with a backdrop and focus handling.',
+        'showModal': 'Opens a <dialog> as a modal: the rest of the page becomes inert until it closes.',
+        'close': 'Closes a <dialog> and optionally sets its returnValue. It does nothing if already closed.',
+        'returnValue': 'The string a <dialog> was closed with, for example from a form button value.',
+        'navigator': 'Object describing the browser’s capabilities, such as clipboard, geolocation and onLine.',
+        'isSecureContext': 'True on HTTPS or localhost. Many powerful APIs only exist in secure contexts.',
+        'clipboard': 'navigator.clipboard: asynchronous clipboard API that needs a secure context and permission.',
         'writeText': 'Copies text to the clipboard and returns a Promise.',
-        'geolocation':
-            'navigator.geolocation: asks the user for location permission and reports position or an error.',
+        'geolocation': 'navigator.geolocation: asks the user for location permission and reports position or an error.',
         'getCurrentPosition':
             'Requests one location reading with success and error callbacks.',
-        'Worker':
-            'Runs a script on a background thread. It cannot touch the DOM and talks through messages.',
+        'Worker': 'Runs a script on a background thread. It cannot touch the DOM and talks through messages.',
         'postMessage':
             'Sends a copy of a value to a worker (or back to the page).',
         'onmessage': 'Handler that receives messages sent with postMessage.',
         'terminate': 'Stops a worker immediately.',
       },
       keyTerms: {
-        'Modal dialog':
-            'A dialog that blocks interaction with the rest of the interface until it is answered.',
-        'Feature detection':
-            'Checking that an API exists before using it, instead of guessing from the browser name.',
-        'Permission':
-            'User consent for a powerful capability such as location, camera or notifications.',
-        'Secure context':
-            'A page served over HTTPS or from localhost, required by many modern APIs.',
-        'Main thread':
-            'The thread that runs your page scripts, handles input and renders the page.',
+        'Modal dialog': 'A dialog that blocks interaction with the rest of the interface until it is answered.',
+        'Feature detection': 'Checking that an API exists before using it, instead of guessing from the browser name.',
+        'Permission': 'User consent for a powerful capability such as location, camera or notifications.',
+        'Secure context': 'A page served over HTTPS or from localhost, required by many modern APIs.',
+        'Main thread': 'The thread that runs your page scripts, handles input and renders the page.',
       },
-      introduction:
-          'Early JavaScript talked to users with alert, prompt and confirm, and guessed abilities from the browser’s name. Modern pages use in-page dialogs that keep the page usable, check whether each feature exists, ask for permission at the moment it is needed, handle refusal gracefully, and move heavy calculations to Web Workers so the interface never freezes.',
-      problemSolved:
-          'Users can refuse permissions, browsers and WebViews ship different APIs, and long calculations block taps and scrolling. This lesson shows how to stay useful in every one of those situations.',
-      whyJsNeedsIt:
-          'The same page runs in desktop browsers, phone browsers and in-app WebViews like this one, each with different capabilities and permission rules. Code that assumes everything is available breaks for real users.',
+      introduction: 'Early JavaScript talked to users with alert, prompt and confirm, and guessed abilities from the browser’s name. Modern pages use in-page dialogs that keep the page usable, check whether each feature exists, ask for permission at the moment it is needed, handle refusal gracefully, and move heavy calculations to Web Workers so the interface never freezes.',
+      problemSolved: 'Users can refuse permissions, browsers and WebViews ship different APIs, and long calculations block taps and scrolling. This lesson shows how to stay useful in every one of those situations.',
+      whyJsNeedsIt: 'The same page runs in desktop browsers, phone browsers and in-app WebViews like this one, each with different capabilities and permission rules. Code that assumes everything is available breaks for real users.',
       commonMisunderstandings: [
         'alert, prompt and confirm pause your script and the whole page until dismissed. Some in-app WebViews do not show them at all.',
         'prompt returns null when cancelled and a string otherwise, even for numbers.',
@@ -84,12 +64,9 @@ final CurriculumModule level6Module4 = CurriculumModule(
       ],
       mentalModel: MentalModelDiagram(
         title: 'Check, ask, handle every answer',
-        caption:
-            'Detect the feature, request it in response to the user, and plan for yes, no and unavailable.',
-        asciiOrSteps:
-            'user action → feature exists? → secure context? → request (permission prompt) → granted: use it | denied/unavailable: fallback UI',
-        connections:
-            'Level 3 Module 4 handled loading, success and error states for data. The same three-state thinking applies to permissions. Level 3 Module 1 showed why long synchronous work blocks the event loop; workers fix that.',
+        caption: 'Detect the feature, request it in response to the user, and plan for yes, no and unavailable.',
+        asciiOrSteps: 'user action → feature exists? → secure context? → request (permission prompt) → granted: use it | denied/unavailable: fallback UI',
+        connections: 'Level 3 Module 4 handled loading, success and error states for data. The same three-state thinking applies to permissions. Level 3 Module 1 showed why long synchronous work blocks the event loop; workers fix that.',
         steps: [
           'Start from a user action such as a button tap.',
           'Detect the feature and the secure context before calling it.',
@@ -115,17 +92,21 @@ console.log(dialog.open, dialog.returnValue);''',
       demoLineNotes: [
         CodeLineNote(
           lineLabel: 'Line 1',
-          explanation:
-              'navigator and window are parameters, so the check can be tested with fake objects.',
+          explanation: 'navigator and window are parameters, so the check can be tested with fake objects.',
         ),
-        CodeLineNote(lineLabel: 'Line 2', explanation: 'A plain object collects the answers.'),
+        CodeLineNote(
+          lineLabel: 'Line 2',
+          explanation: 'A plain object collects the answers.',
+        ),
         CodeLineNote(
           lineLabel: 'Line 3',
-          explanation: 'Clipboard needs both the object and its writeText method.',
+          explanation:
+              'Clipboard needs both the object and its writeText method.',
         ),
         CodeLineNote(
           lineLabel: 'Line 4',
-          explanation: 'The in operator checks for geolocation without calling it.',
+          explanation:
+              'The in operator checks for geolocation without calling it.',
         ),
         CodeLineNote(
           lineLabel: 'Line 5',
@@ -135,33 +116,45 @@ console.log(dialog.open, dialog.returnValue);''',
           lineLabel: 'Line 6',
           explanation: 'Only an explicit true counts as a secure context.',
         ),
-        CodeLineNote(lineLabel: 'Line 7', explanation: 'The object is returned.'),
+        CodeLineNote(
+          lineLabel: 'Line 7',
+          explanation: 'The object is returned.',
+        ),
         CodeLineNote(lineLabel: 'Line 8', explanation: 'The function ends.'),
         CodeLineNote(
           lineLabel: 'Line 9',
-          explanation:
-              'An empty "old browser" reports false for everything instead of throwing.',
+          explanation: 'An empty "old browser" reports false for everything instead of throwing.',
         ),
-        CodeLineNote(lineLabel: 'Line 10', explanation: 'A native dialog element is created.'),
-        CodeLineNote(lineLabel: 'Line 11', explanation: 'It must be in the document to open.'),
+        CodeLineNote(
+          lineLabel: 'Line 10',
+          explanation: 'A native dialog element is created.',
+        ),
+        CodeLineNote(
+          lineLabel: 'Line 11',
+          explanation: 'It must be in the document to open.',
+        ),
         CodeLineNote(
           lineLabel: 'Line 12',
-          explanation: 'showModal opens it; the rest of the page becomes inert.',
+          explanation:
+              'showModal opens it; the rest of the page becomes inert.',
         ),
         CodeLineNote(lineLabel: 'Line 13', explanation: 'open is now true.'),
         CodeLineNote(
           lineLabel: 'Line 14',
-          explanation: 'close records a return value. No script was blocked meanwhile.',
+          explanation:
+              'close records a return value. No script was blocked meanwhile.',
         ),
-        CodeLineNote(lineLabel: 'Line 15', explanation: 'The dialog is closed and kept "saved".'),
+        CodeLineNote(
+          lineLabel: 'Line 15',
+          explanation: 'The dialog is closed and kept "saved".',
+        ),
       ],
-      demoExpectedOutput:
-          '{"clipboard":false,"geolocation":false,"worker":false,"secure":false}\ntrue\nfalse saved',
-      demoWhyItOccurs:
-          'Feature detection inspects what exists without calling anything, so a missing API produces false instead of an exception. The dialog element opens and closes under script control and reports how it was closed through returnValue.',
+      demoExpectedOutput: '{"clipboard":false,"geolocation":false,"worker":false,"secure":false}\ntrue\nfalse saved',
+      demoWhyItOccurs: 'Feature detection inspects what exists without calling anything, so a missing API produces false instead of an exception. The dialog element opens and closes under script control and reports how it was closed through returnValue.',
       workedExamples: [
         WorkedExample(
-          title: 'Turn geolocation callbacks into a result you can always handle',
+          title:
+              'Turn geolocation callbacks into a result you can always handle',
           code: r'''function locate(geo, timeout = 5000) {
   return new Promise((resolve) => {
     if (!geo) return resolve({ ok: false, reason: 'unsupported' });
@@ -178,30 +171,60 @@ locate(deniedGeo).then((r) => console.log(r.reason));
 locate(undefined).then((r) => console.log(r.reason));
 locate(kigaliGeo).then((r) => console.log(r.ok, r.lat));''',
           expectedOutput: 'denied\nunsupported\ntrue -1.95',
-          explanation:
-              'Every outcome resolves to an object with ok and a reason, so calling code has one place to decide what to show. Passing the geolocation object in lets you test denial and success without a real permission prompt.',
+          explanation: 'Every outcome resolves to an object with ok and a reason, so calling code has one place to decide what to show. Passing the geolocation object in lets you test denial and success without a real permission prompt.',
           lineNotes: [
-            CodeLineNote(lineLabel: 'Line 1', explanation: 'The geolocation object is a parameter.'),
-            CodeLineNote(lineLabel: 'Line 2', explanation: 'A Promise wraps the callback API.'),
+            CodeLineNote(
+              lineLabel: 'Line 1',
+              explanation: 'The geolocation object is a parameter.',
+            ),
+            CodeLineNote(
+              lineLabel: 'Line 2',
+              explanation: 'A Promise wraps the callback API.',
+            ),
             CodeLineNote(
               lineLabel: 'Line 3',
-              explanation: 'Missing support resolves immediately with a reason.',
+              explanation:
+                  'Missing support resolves immediately with a reason.',
             ),
-            CodeLineNote(lineLabel: 'Line 4', explanation: 'The request begins.'),
-            CodeLineNote(lineLabel: 'Line 5', explanation: 'Success resolves with the latitude.'),
+            CodeLineNote(
+              lineLabel: 'Line 4',
+              explanation: 'The request begins.',
+            ),
+            CodeLineNote(
+              lineLabel: 'Line 5',
+              explanation: 'Success resolves with the latitude.',
+            ),
             CodeLineNote(
               lineLabel: 'Line 6',
               explanation: 'Error code 1 means the user denied permission.',
             ),
-            CodeLineNote(lineLabel: 'Line 7', explanation: 'A timeout avoids waiting forever.'),
+            CodeLineNote(
+              lineLabel: 'Line 7',
+              explanation: 'A timeout avoids waiting forever.',
+            ),
             CodeLineNote(lineLabel: 'Line 8', explanation: 'The call ends.'),
             CodeLineNote(lineLabel: 'Line 9', explanation: 'The Promise ends.'),
-            CodeLineNote(lineLabel: 'Line 10', explanation: 'The function ends.'),
-            CodeLineNote(lineLabel: 'Line 11', explanation: 'A fake that always denies.'),
-            CodeLineNote(lineLabel: 'Line 12', explanation: 'A fake that succeeds near Kigali.'),
+            CodeLineNote(
+              lineLabel: 'Line 10',
+              explanation: 'The function ends.',
+            ),
+            CodeLineNote(
+              lineLabel: 'Line 11',
+              explanation: 'A fake that always denies.',
+            ),
+            CodeLineNote(
+              lineLabel: 'Line 12',
+              explanation: 'A fake that succeeds near Kigali.',
+            ),
             CodeLineNote(lineLabel: 'Line 13', explanation: 'Prints denied.'),
-            CodeLineNote(lineLabel: 'Line 14', explanation: 'Prints unsupported.'),
-            CodeLineNote(lineLabel: 'Line 15', explanation: 'Prints true -1.95.'),
+            CodeLineNote(
+              lineLabel: 'Line 14',
+              explanation: 'Prints unsupported.',
+            ),
+            CodeLineNote(
+              lineLabel: 'Line 15',
+              explanation: 'Prints true -1.95.',
+            ),
           ],
         ),
         WorkedExample(
@@ -217,24 +240,51 @@ worker.onmessage = (event) => {
 worker.postMessage(1000000);
 console.log('UI still responsive');''',
           expectedOutput: 'UI still responsive\nsum 500000500000',
-          explanation:
-              'The loop runs on a background thread, so the page logs and stays interactive first. This compact version builds the worker from a Blob URL. Pages with a strict Content Security Policy, like this lab’s sandbox, block blob: workers, so the Experiment loads a separate worker.js file instead, which is also how real projects are organized.',
+          explanation: 'The loop runs on a background thread, so the page logs and stays interactive first. This compact version builds the worker from a Blob URL. Pages with a strict Content Security Policy, like this lab’s sandbox, block blob: workers, so the Experiment loads a separate worker.js file instead, which is also how real projects are organized.',
           lineNotes: [
-            CodeLineNote(lineLabel: 'Line 1', explanation: 'Worker code is written as text for this demo.'),
-            CodeLineNote(lineLabel: 'Line 2', explanation: 'A temporary URL points at that code.'),
-            CodeLineNote(lineLabel: 'Line 3', explanation: 'The worker thread starts.'),
-            CodeLineNote(lineLabel: 'Line 4', explanation: 'Results arrive as message events.'),
-            CodeLineNote(lineLabel: 'Line 5', explanation: 'The sum is printed when ready.'),
-            CodeLineNote(lineLabel: 'Line 6', explanation: 'The worker is stopped.'),
-            CodeLineNote(lineLabel: 'Line 7', explanation: 'The temporary URL is released.'),
+            CodeLineNote(
+              lineLabel: 'Line 1',
+              explanation: 'Worker code is written as text for this demo.',
+            ),
+            CodeLineNote(
+              lineLabel: 'Line 2',
+              explanation: 'A temporary URL points at that code.',
+            ),
+            CodeLineNote(
+              lineLabel: 'Line 3',
+              explanation: 'The worker thread starts.',
+            ),
+            CodeLineNote(
+              lineLabel: 'Line 4',
+              explanation: 'Results arrive as message events.',
+            ),
+            CodeLineNote(
+              lineLabel: 'Line 5',
+              explanation: 'The sum is printed when ready.',
+            ),
+            CodeLineNote(
+              lineLabel: 'Line 6',
+              explanation: 'The worker is stopped.',
+            ),
+            CodeLineNote(
+              lineLabel: 'Line 7',
+              explanation: 'The temporary URL is released.',
+            ),
             CodeLineNote(lineLabel: 'Line 8', explanation: 'The handler ends.'),
-            CodeLineNote(lineLabel: 'Line 9', explanation: 'A copy of the number is sent to the worker.'),
-            CodeLineNote(lineLabel: 'Line 10', explanation: 'The page continues immediately.'),
+            CodeLineNote(
+              lineLabel: 'Line 9',
+              explanation: 'A copy of the number is sent to the worker.',
+            ),
+            CodeLineNote(
+              lineLabel: 'Line 10',
+              explanation: 'The page continues immediately.',
+            ),
           ],
         ),
       ],
       prediction: PredictionPrompt(
-        question: 'A dialog is closed twice with different values. What prints?',
+        question:
+            'A dialog is closed twice with different values. What prints?',
         code: r'''const d = document.createElement('dialog');
 document.body.append(d);
 d.show();
@@ -243,8 +293,7 @@ d.close('ok');
 console.log(d.returnValue);''',
         options: ['ok', 'cancel', '(an empty string)', 'InvalidStateError'],
         correctIndex: 1,
-        whyItOccurs:
-            'The first close sets returnValue to "cancel" and closes the dialog. Closing an already closed dialog does nothing, so "ok" is ignored and no error is thrown.',
+        whyItOccurs: 'The first close sets returnValue to "cancel" and closes the dialog. Closing an already closed dialog does nothing, so "ok" is ignored and no error is thrown.',
         wrongOptionFeedback: {
           0: 'The second close finds the dialog already closed and returns without changing anything.',
           2: 'returnValue was set by the first close.',
@@ -252,8 +301,7 @@ console.log(d.returnValue);''',
         },
       ),
       experiment: ExperimentPrompt(
-        instructions:
-            'A capability dashboard running inside this app’s real Android WebView. It lists which APIs exist here, replaces confirm() with an accessible <dialog>, tries the clipboard and location with graceful fallbacks, and compares heavy work on the main thread with a Web Worker loaded from worker.js. Watch the spinner during each run.',
+        instructions: 'A capability dashboard running inside this app’s real Android WebView. It lists which APIs exist here, replaces confirm() with an accessible <dialog>, tries the clipboard and location with graceful fallbacks, and compares heavy work on the main thread with a Web Worker loaded from worker.js. Watch the spinner during each run.',
         starterHtml: r'''<h1>What can this browser do?</h1>
 <table><tbody id="caps"></tbody></table>
 <div class="spinner" aria-hidden="true"></div>
@@ -379,12 +427,9 @@ onmessage = (event) => postMessage(heavySum(event.data));''',
           'Compare the two heavy-work buttons. On the main thread the spinner stops; in the worker it keeps turning, with the same result.',
         ],
       ),
-      explanationSummary:
-          'Modern pages talk to users with in-page dialogs, check for each capability instead of guessing the browser, request permissions in response to a user action and handle every answer, and move long computations into Web Workers.',
-      underlyingRule:
-          'Blocking dialogs (alert, prompt, confirm) suspend the event loop until dismissed. The <dialog> element does not. Capability APIs may be absent, restricted to secure contexts, or denied by the user, and they report this through missing properties, rejected Promises or error callbacks. Workers run scripts on separate threads with no DOM access and communicate by copying messages.',
-      howToApplyElsewhere:
-          'Wrap each capability in a small function that returns ok/reason results, and inject the browser object so you can test it. Show the permission request next to the feature that needs it. Use a worker for parsing large files, image processing or long calculations.',
+      explanationSummary: 'Modern pages talk to users with in-page dialogs, check for each capability instead of guessing the browser, request permissions in response to a user action and handle every answer, and move long computations into Web Workers.',
+      underlyingRule: 'Blocking dialogs (alert, prompt, confirm) suspend the event loop until dismissed. The <dialog> element does not. Capability APIs may be absent, restricted to secure contexts, or denied by the user, and they report this through missing properties, rejected Promises or error callbacks. Workers run scripts on separate threads with no DOM access and communicate by copying messages.',
+      howToApplyElsewhere: 'Wrap each capability in a small function that returns ok/reason results, and inject the browser object so you can test it. Show the permission request next to the feature that needs it. Use a worker for parsing large files, image processing or long calculations.',
       legacyComparison: LegacyComparison(
         bookChapter: 'Chapter 3, Alerts, Prompts and User Feedback (and Chapter 16, browser detection)',
         legacyCode: r'''// Book-era style (paraphrased)
@@ -428,8 +473,7 @@ if (navigator.clipboard?.writeText) {
           type: AssessmentType.multipleChoice,
           conceptTag: 'feature_detection',
           learningObjective: 'Prefer feature detection over browser detection.',
-          instructions:
-              'You want to copy text with the Clipboard API when it is available. Which check is most reliable?',
+          instructions: 'You want to copy text with the Clipboard API when it is available. Which check is most reliable?',
           options: [
             'if (navigator.clipboard?.writeText) { … } and catch a rejected Promise',
             'if (navigator.userAgent.includes("Chrome")) { … }',
@@ -446,38 +490,32 @@ if (navigator.clipboard?.writeText) {
             'Check the thing you are about to use.',
             'Even when it exists, the browser can still refuse it.',
           ],
-          explanation:
-              'Checking that writeText exists, then handling a rejection, covers missing support, insecure contexts and denied permission.',
+          explanation: 'Checking that writeText exists, then handling a rejection, covers missing support, insecure contexts and denied permission.',
         ),
         LessonExercise(
           id: 'l6_caps_ex2',
           type: AssessmentType.codeCompletion,
           conceptTag: 'injectable_feature_detection',
           learningObjective: 'Write testable feature detection.',
-          instructions:
-              'Complete detect(nav). Return an object { clipboard, geolocation } with booleans: clipboard is true only when nav.clipboard.writeText is a function; geolocation is true when nav has a geolocation property. It must not throw for an empty object.',
-          starterCode:
-              'function detect(nav) {\n  // return { clipboard: boolean, geolocation: boolean }\n}',
+          instructions: 'Complete detect(nav). Return an object { clipboard, geolocation } with booleans: clipboard is true only when nav.clipboard.writeText is a function; geolocation is true when nav has a geolocation property. It must not throw for an empty object.',
+          starterCode: 'function detect(nav) {\n  // return { clipboard: boolean, geolocation: boolean }\n}',
           behavioralTests: [
             BehavioralTestCase(
               description: 'an empty navigator supports nothing',
-              assertionScript:
-                  'const r=detect({});return r.clipboard===false&&r.geolocation===false;',
+              assertionScript: 'const r=detect({});return r.clipboard===false&&r.geolocation===false;',
             ),
             BehavioralTestCase(
-              description: 'detects working features and rejects incomplete ones',
-              assertionScript:
-                  'const full=detect({clipboard:{writeText(){}},geolocation:{}});const partial=detect({clipboard:{}});return full.clipboard===true&&full.geolocation===true&&partial.clipboard===false;',
+              description:
+                  'detects working features and rejects incomplete ones',
+              assertionScript: 'const full=detect({clipboard:{writeText(){}},geolocation:{}});const partial=detect({clipboard:{}});return full.clipboard===true&&full.geolocation===true&&partial.clipboard===false;',
             ),
           ],
           hints: [
             'Optional chaining (nav.clipboard?.writeText) avoids errors when clipboard is missing.',
             'Use typeof … === "function" for clipboard and the in operator for geolocation.',
           ],
-          referenceSolution:
-              'function detect(nav) {\n  return {\n    clipboard: typeof nav.clipboard?.writeText === "function",\n    geolocation: "geolocation" in nav,\n  };\n}',
-          explanation:
-              'Accepting nav as a parameter makes the check testable with fake objects, and the checks never call the APIs, so they cannot trigger permission prompts or errors.',
+          referenceSolution: 'function detect(nav) {\n  return {\n    clipboard: typeof nav.clipboard?.writeText === "function",\n    geolocation: "geolocation" in nav,\n  };\n}',
+          explanation: 'Accepting nav as a parameter makes the check testable with fake objects, and the checks never call the APIs, so they cannot trigger permission prompts or errors.',
         ),
       ],
     ),

@@ -138,8 +138,7 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
         onReplayOnboarding: () => setState(() => _replayingOnboarding = true),
         onOpenAboutPrivacy: () =>
             _selectDestination(AppDestination.aboutPrivacy),
-        onDataChanged: () =>
-            ref.read(homeDashboardProvider.notifier).refresh(),
+        onDataChanged: () => ref.read(homeDashboardProvider.notifier).refresh(),
       ),
       AppDestination.aboutPrivacy => const AboutPrivacyScreen(),
     };
@@ -250,141 +249,136 @@ class _AppNavigationDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final headerColor =
+        theme.appBarTheme.backgroundColor ?? theme.colorScheme.primary;
 
     return Drawer(
-      child: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              color: colors.primaryContainer,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+      child: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                Container(
+                  color: headerColor,
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    MediaQuery.paddingOf(context).top + 24,
+                    16,
+                    20,
+                  ),
+                  child: Column(
                     children: [
-                      CircleAvatar(
-                        backgroundColor: colors.primary,
-                        foregroundColor: colors.onPrimary,
-                        child: const Icon(Icons.code),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'JS First Principles',
-                              style: textTheme.titleMedium?.copyWith(
-                                color: colors.onPrimaryContainer,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            Text(
-                              'Offline JS & DOM Lab',
-                              style: textTheme.bodySmall?.copyWith(
-                                color: colors.onPrimaryContainer,
-                              ),
+                      Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.25),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
                             ),
                           ],
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          'JS',
+                          style: textTheme.titleLarge?.copyWith(
+                            color: headerColor,
+                            fontWeight: FontWeight.w900,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'JS First Principles',
+                        textAlign: TextAlign.center,
+                        style: textTheme.headlineSmall?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Offline JS & DOM Lab',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: Colors.white70,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: averageMastery,
+                          minHeight: 6,
+                          color: Colors.white,
+                          backgroundColor: Colors.white24,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '$completedCount lessons completed • ${(averageMastery * 100).round()}% mastery',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: Colors.white,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  LinearProgressIndicator(
-                    value: averageMastery,
-                    backgroundColor: colors.surface.withValues(alpha: 0.4),
+                ),
+                const SizedBox(height: 8),
+                for (final destination in AppDestination.values)
+                  _DrawerDestinationTile(
+                    destination: destination,
+                    current: current,
+                    onTap: () => onSelect(destination),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '$completedCount lessons completed • ${(averageMastery * 100).round()}% mastery',
-                    style: textTheme.labelSmall?.copyWith(
-                      color: colors.onPrimaryContainer,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            ExpansionTile(
-              leading: const Icon(Icons.school_outlined),
-              title: const Text('Learning'),
-              children: [
-                _DrawerDestinationTile(
-                  destination: AppDestination.learning,
-                  current: current,
-                  onTap: () => onSelect(AppDestination.learning),
-                ),
-              ],
-            ),
-            ExpansionTile(
-              initiallyExpanded: true,
-              leading: const Icon(Icons.home_outlined),
-              title: const Text('Home'),
-              children: [
-                _DrawerDestinationTile(
-                  destination: AppDestination.home,
-                  current: current,
-                  onTap: () => onSelect(AppDestination.home),
-                ),
-              ],
-            ),
-            ExpansionTile(
-              initiallyExpanded: true,
-              leading: const Icon(Icons.terminal_outlined),
-              title: const Text('Practice'),
-              children: [
-                _DrawerDestinationTile(
-                  destination: AppDestination.sandboxPrototype,
-                  current: current,
-                  onTap: () => onSelect(AppDestination.sandboxPrototype),
-                ),
-              ],
-            ),
-            ExpansionTile(
-              initiallyExpanded: true,
-              leading: const Icon(Icons.info_outline),
-              title: const Text('App Information'),
-              children: [
-                _DrawerDestinationTile(
-                  destination: AppDestination.settings,
-                  current: current,
-                  onTap: () => onSelect(AppDestination.settings),
-                ),
-                _DrawerDestinationTile(
-                  destination: AppDestination.aboutPrivacy,
-                  current: current,
-                  onTap: () => onSelect(AppDestination.aboutPrivacy),
-                ),
                 ListTile(
                   leading: const Icon(Icons.replay_outlined),
                   title: const Text('Replay Onboarding'),
                   onTap: onReplayOnboarding,
                 ),
+                ListTile(
+                  leading: Icon(switch (themeMode) {
+                    ThemeMode.system => Icons.brightness_auto,
+                    ThemeMode.light => Icons.light_mode,
+                    ThemeMode.dark => Icons.dark_mode,
+                  }),
+                  title: Text(
+                    'Theme: ${switch (themeMode) {
+                      ThemeMode.system => 'System',
+                      ThemeMode.light => 'Light',
+                      ThemeMode.dark => 'Dark',
+                    }}',
+                  ),
+                  subtitle: const Text('Tap to cycle Light / Dark / System'),
+                  onTap: onCycleTheme,
+                ),
               ],
             ),
-            const Divider(),
-            ListTile(
-              leading: Icon(switch (themeMode) {
-                ThemeMode.system => Icons.brightness_auto,
-                ThemeMode.light => Icons.light_mode,
-                ThemeMode.dark => Icons.dark_mode,
-              }),
-              title: Text(
-                'Theme: ${switch (themeMode) {
-                  ThemeMode.system => 'System',
-                  ThemeMode.light => 'Light',
-                  ThemeMode.dark => 'Dark',
-                }}',
+          ),
+          const Divider(height: 1),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Works fully offline • Progress stays on this device',
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ),
-              subtitle: const Text('Tap to cycle Light / Dark / System'),
-              onTap: onCycleTheme,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -409,6 +403,9 @@ class _DrawerDestinationTile extends StatelessWidget {
       selected: isSelected,
       selectedTileColor: colors.secondaryContainer,
       selectedColor: colors.onSecondaryContainer,
+      minVerticalPadding: 14,
+      titleTextStyle: Theme.of(context).textTheme.titleMedium
+          ?.copyWith(fontWeight: FontWeight.w600),
       leading: Icon(isSelected ? destination.selectedIcon : destination.icon),
       title: Text(destination.label),
       onTap: onTap,

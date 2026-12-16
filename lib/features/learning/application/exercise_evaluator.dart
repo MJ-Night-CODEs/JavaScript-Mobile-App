@@ -70,8 +70,7 @@ class SandboxBehavioralCodeRunner implements BehavioralCodeRunner {
         const BehavioralTestCaseResult(
           description: 'Sandbox Runtime Check',
           passed: false,
-          detail:
-              'Sandbox WebView is not attached yet. Open on an Android device/emulator or wait for initialization.',
+          detail: 'Sandbox WebView is not attached yet. Open on an Android device/emulator or wait for initialization.',
         ),
       ];
     }
@@ -109,7 +108,9 @@ class SandboxBehavioralCodeRunner implements BehavioralCodeRunner {
       final current = _ref.read(sandboxWatchdogProvider);
       for (final entry in current.logs.reversed) {
         if (entry.message.startsWith('__JSLAB_ASSESSMENT__:')) {
-          final jsonStr = entry.message.substring('__JSLAB_ASSESSMENT__:'.length);
+          final jsonStr = entry.message.substring(
+            '__JSLAB_ASSESSMENT__:'.length,
+          );
           return parseHarnessOutput(jsonStr, tests);
         }
         if (entry.severity == SandboxLogSeverity.error &&
@@ -255,8 +256,7 @@ class ExerciseEvaluator {
           score: isCorrect ? 1.0 : 0.0,
           feedback: isCorrect
               ? exercise.explanation
-              : (specificFeedback ??
-                  'Not quite. ${exercise.explanation}'),
+              : (specificFeedback ?? 'Not quite. ${exercise.explanation}'),
         );
 
       case AssessmentType.codeCompletion:

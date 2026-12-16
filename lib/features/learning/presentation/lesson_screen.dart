@@ -442,8 +442,12 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
               _SemanticCallout(
                 icon: Icons.lightbulb_outline,
                 label: 'BLUE • CONCEPT ANALOGY',
-                color: colors.primaryContainer,
-                foregroundColor: colors.onPrimaryContainer,
+                color: colors.brightness == Brightness.dark
+                    ? const Color(0xFF1E3A8A)
+                    : const Color(0xFFDBEAFE),
+                foregroundColor: colors.brightness == Brightness.dark
+                    ? const Color(0xFFDBEAFE)
+                    : const Color(0xFF1E3A8A),
                 text: lesson.analogy!,
               ),
             const SizedBox(height: 12),
@@ -529,7 +533,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
               leading: const Icon(Icons.check_circle_outline),
               title: const Text('GREEN • Show expected output'),
               children: [
-                _CodeBlock(code: lesson.demoExpectedOutput),
+                _CodeBlock(code: lesson.demoExpectedOutput, isOutput: true),
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(lesson.demoWhyItOccurs),
@@ -557,6 +561,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   _CodeBlock(
                     code: lesson.workedExamples[i].expectedOutput,
                     allowTokenTaps: false,
+                    isOutput: true,
                   ),
                   Padding(
                     padding: const EdgeInsets.all(16),
@@ -574,8 +579,12 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             _SemanticCallout(
               icon: Icons.visibility_outlined,
               label: 'PURPLE • PREDICT BEFORE RUNNING',
-              color: colors.tertiaryContainer,
-              foregroundColor: colors.onTertiaryContainer,
+              color: colors.brightness == Brightness.dark
+                  ? const Color(0xFF4A148C)
+                  : const Color(0xFFEDE7F6),
+              foregroundColor: colors.brightness == Brightness.dark
+                  ? const Color(0xFFEDE7F6)
+                  : const Color(0xFF4A148C),
               text: 'Pause and choose what you think will happen first.',
             ),
             _CodeBlock(
@@ -984,23 +993,54 @@ class _StageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(eyebrow, style: Theme.of(context).textTheme.labelLarge),
-            const SizedBox(height: 6),
-            Text(title, style: Theme.of(context).textTheme.titleLarge),
-            if (subtitle != null) ...[
-              const SizedBox(height: 4),
-              Text(subtitle!),
-            ],
-            const SizedBox(height: 12),
-            ...children,
+    final theme = Theme.of(context);
+    final banner =
+        theme.appBarTheme.backgroundColor ?? theme.colorScheme.primary;
+    final reading = AppTheme.readingStyle(context);
+    return DefaultTextStyle.merge(
+      style: reading,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            eyebrow,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.primary,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: banner,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontFamily: AppTheme.readingFont,
+              ),
+            ),
+          ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              subtitle!,
+              style: reading.copyWith(
+                fontStyle: FontStyle.italic,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
           ],
-        ),
+          const SizedBox(height: 12),
+          ...children,
+        ],
       ),
     );
   }
@@ -1019,9 +1059,16 @@ class _LabeledText extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: 3),
-          Text(text),
+          Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: Theme.of(context).colorScheme.primary,
+              fontWeight: FontWeight.w700,
+              fontFamily: AppTheme.readingFont,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(text, style: AppTheme.readingStyle(context)),
         ],
       ),
     );
@@ -1046,6 +1093,7 @@ class _SemanticCallout extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(
     color: color,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     child: ListTile(
       leading: Icon(icon, color: foregroundColor),
       title: Text(
@@ -1132,9 +1180,7 @@ class _ThenVsNowCardState extends State<_ThenVsNowCard> {
             ),
             _CodeBlock(
               key: ValueKey(_showModern),
-              code: _showModern
-                  ? comparison.modernCode
-                  : comparison.legacyCode,
+              code: _showModern ? comparison.modernCode : comparison.legacyCode,
               tokenDefinitions: widget.tokenDefinitions,
             ),
             Text(
@@ -1256,11 +1302,15 @@ class _CodeBlock extends StatefulWidget {
     required this.code,
     this.tokenDefinitions = const {},
     this.allowTokenTaps = true,
+    this.isOutput = false,
   });
 
   final String code;
   final Map<String, String> tokenDefinitions;
   final bool allowTokenTaps;
+
+  /// Program output: shown plain, without syntax colors or line numbers.
+  final bool isOutput;
 
   @override
   State<_CodeBlock> createState() => _CodeBlockState();
@@ -1271,25 +1321,35 @@ class _CodeBlockState extends State<_CodeBlock> {
   // for every token on every rebuild, which made long lessons stutter on
   // low-end phones while scrolling or switching stages.
   static final _tokenPattern = RegExp(
-    r'''//[^\n]*|/\*[\s\S]*?\*/|'[^']*'|"[^"]*"|`[^`]*`|===|!==|=>|\b(?:const|let|var|function|return|if|else|typeof|new|true|false|null|undefined|async|await|class|try|catch|finally|throw)\b|\b\d+\b|[A-Za-z_\$][\w\$]*|[+*/=<>!]''',
+    r'''//[^\n]*|/\*[\s\S]*?\*/|'[^']*'|"[^"]*"|`[^`]*`|===|!==|=>|\b(?:const|let|var|function|return|if|else|typeof|new|true|false|null|undefined|async|await|class|try|catch|finally|throw)\b|\b\d+(?:\.\d+)?\b|[A-Za-z_\$][\w\$]*|[+*/=<>!&|%-]''',
   );
+  static final _wordStart = RegExp(r'^[A-Za-z_$]');
   static const _keywords = {
     'const', 'let', 'var', 'function', 'return', 'if', 'else', 'typeof', //
     'new', 'true', 'false', 'null', 'undefined', 'async', 'await', 'class',
     'try', 'catch', 'finally', 'throw',
   };
+  static const _codeStyle = TextStyle(
+    fontFamily: 'monospace',
+    height: 1.5,
+    fontSize: 14,
+    color: CodePalette.text,
+  );
 
   final _recognizers = <TapGestureRecognizer>[];
-  TextSpan? _cachedSpan;
-  ColorScheme? _cachedColors;
+
+  /// One span per source line, built once per code string so scrolling and
+  /// theme changes do not re-tokenize.
+  List<TextSpan>? _cachedLines;
 
   @override
   void didUpdateWidget(covariant _CodeBlock oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.code != widget.code ||
         oldWidget.allowTokenTaps != widget.allowTokenTaps ||
+        oldWidget.isOutput != widget.isOutput ||
         !identical(oldWidget.tokenDefinitions, widget.tokenDefinitions)) {
-      _cachedSpan = null;
+      _cachedLines = null;
     }
   }
 
@@ -1306,94 +1366,155 @@ class _CodeBlockState extends State<_CodeBlock> {
     _recognizers.clear();
   }
 
-  TextSpan _highlighted(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    if (_cachedSpan != null && identical(colors, _cachedColors)) {
-      return _cachedSpan!;
+  Color _colorFor(String token, int end) {
+    if (token.startsWith('//') || token.startsWith('/*')) {
+      return CodePalette.comment;
     }
-    _cachedColors = colors;
-    return _cachedSpan = _highlight(context, colors);
+    if (token.startsWith("'") ||
+        token.startsWith('"') ||
+        token.startsWith('`')) {
+      return CodePalette.string;
+    }
+    if (_keywords.contains(token)) return CodePalette.keyword;
+    final first = token.codeUnitAt(0);
+    if (first >= 0x30 && first <= 0x39) return CodePalette.number;
+    if (!_wordStart.hasMatch(token)) return CodePalette.operator;
+    // Function and method calls read like an editor: a name followed by "(".
+    final code = widget.code;
+    if (end < code.length && code.codeUnitAt(end) == 0x28) {
+      return CodePalette.identifier;
+    }
+    return CodePalette.text;
   }
 
-  TextSpan _highlight(BuildContext context, ColorScheme colors) {
+  List<TextSpan> _buildLines(BuildContext context) {
     _disposeRecognizers();
-    final successColor = AppTheme.semanticsOf(context).success;
-    final spans = <InlineSpan>[];
-    var offset = 0;
-    for (final match in _tokenPattern.allMatches(widget.code)) {
-      if (match.start > offset) {
-        spans.add(TextSpan(text: widget.code.substring(offset, match.start)));
-      }
-      final token = match.group(0)!;
-      final isComment = token.startsWith('//') || token.startsWith('/*');
-      final isString =
-          token.startsWith("'") ||
-          token.startsWith('"') ||
-          token.startsWith('`');
-      final isKeyword = _keywords.contains(token);
-      final color = isComment
-          ? colors.outline
-          : isString
-          ? successColor
-          : isKeyword
-          ? colors.primary
-          : colors.tertiary;
-      final definition = widget.tokenDefinitions[token];
-      TapGestureRecognizer? recognizer;
-      if (widget.allowTokenTaps && definition != null) {
-        recognizer = TapGestureRecognizer()
-          ..onTap = () => showDialog<void>(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: Text(token),
-              content: Text(definition),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Close'),
-                ),
-              ],
-            ),
+    final lines = <List<InlineSpan>>[<InlineSpan>[]];
+
+    void add(String text, [TextStyle? style, TapGestureRecognizer? tap]) {
+      final parts = text.split('\n');
+      for (var i = 0; i < parts.length; i++) {
+        if (i > 0) lines.add(<InlineSpan>[]);
+        if (parts[i].isNotEmpty) {
+          lines.last.add(
+            TextSpan(text: parts[i], style: style, recognizer: tap),
           );
-        _recognizers.add(recognizer);
+        }
       }
-      spans.add(
-        TextSpan(
-          text: token,
-          style: TextStyle(
-            color: color,
-            fontWeight: isKeyword ? FontWeight.bold : null,
-            decoration: widget.allowTokenTaps && definition != null
-                ? TextDecoration.underline
-                : null,
+    }
+
+    if (widget.isOutput) {
+      add(widget.code);
+    } else {
+      var offset = 0;
+      for (final match in _tokenPattern.allMatches(widget.code)) {
+        if (match.start > offset) {
+          add(widget.code.substring(offset, match.start));
+        }
+        final token = match.group(0)!;
+        final definition = widget.tokenDefinitions[token];
+        final tappable = widget.allowTokenTaps && definition != null;
+        TapGestureRecognizer? recognizer;
+        if (tappable) {
+          recognizer = TapGestureRecognizer()
+            ..onTap = () => showDialog<void>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: Text(token),
+                content: Text(definition),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Close'),
+                  ),
+                ],
+              ),
+            );
+          _recognizers.add(recognizer);
+        }
+        final isComment = token.startsWith('//') || token.startsWith('/*');
+        add(
+          token,
+          TextStyle(
+            color: _colorFor(token, match.end),
+            fontStyle: isComment ? FontStyle.italic : null,
+            decoration: tappable ? TextDecoration.underline : null,
+            decorationColor: CodePalette.keyword,
           ),
-          recognizer: recognizer,
-        ),
-      );
-      offset = match.end;
+          recognizer,
+        );
+        offset = match.end;
+      }
+      if (offset < widget.code.length) add(widget.code.substring(offset));
     }
-    if (offset < widget.code.length) {
-      spans.add(TextSpan(text: widget.code.substring(offset)));
-    }
-    return TextSpan(
-      style: const TextStyle(fontFamily: 'monospace', height: 1.45),
-      children: spans,
-    );
+    // A final newline should not produce an extra numbered blank line.
+    if (lines.length > 1 && lines.last.isEmpty) lines.removeLast();
+    return [
+      for (final line in lines)
+        line.isEmpty
+            ? const TextSpan(text: ' ', style: _codeStyle)
+            : TextSpan(style: _codeStyle, children: line),
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
+    final lines = _cachedLines ??= _buildLines(context);
+    final showNumbers = !widget.isOutput;
+    final gutterWidth = 9.0 * '${lines.length}'.length + 10;
+    final gutterStyle = _codeStyle.copyWith(color: CodePalette.gutter);
+    final textScaler = MediaQuery.textScalerOf(context);
     return Container(
+      key: PageStorageKey<String>('lesson-code-text-${widget.code.hashCode}'),
       width: double.infinity,
       margin: const EdgeInsets.symmetric(vertical: 6),
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.fromLTRB(showNumbers ? 6 : 14, 12, 14, 12),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        color: widget.isOutput
+            ? const Color(0xFF1E1F1C)
+            : CodePalette.background,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: SelectableText.rich(
-        _highlighted(context),
-        key: PageStorageKey<String>('lesson-code-text-${widget.code.hashCode}'),
+      child: SelectionArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < lines.length; i++)
+              if (showNumbers)
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SelectionContainer.disabled(
+                        child: SizedBox(
+                          width: gutterWidth,
+                          // Decorative: painted directly and hidden from
+                          // screen readers so they read only the code.
+                          child: ExcludeSemantics(
+                            child: RichText(
+                              textAlign: TextAlign.right,
+                              textScaler: textScaler,
+                              text: TextSpan(
+                                text: '${i + 1}',
+                                style: gutterStyle,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Container(
+                        width: 1,
+                        margin: const EdgeInsets.symmetric(horizontal: 10),
+                        color: CodePalette.gutterLine,
+                      ),
+                      Expanded(child: Text.rich(lines[i])),
+                    ],
+                  ),
+                )
+              else
+                Text.rich(lines[i]),
+          ],
+        ),
       ),
     );
   }
