@@ -190,6 +190,24 @@ class SandboxWatchdogController extends Notifier<SandboxState> {
     }
   }
 
+  /// Waits for the lazily mounted sandbox WebView to attach.
+  ///
+  /// The WebView is created on first need instead of at app launch, so a run
+  /// requested right after mounting may arrive a moment before the native view
+  /// reports itself. Returns whether a view is attached when the wait ends.
+  Future<bool> waitUntilAttached({
+    Duration timeout = const Duration(seconds: 6),
+  }) async {
+    if (state.activeViewId != null) return true;
+    final deadline = DateTime.now().add(timeout);
+    while (DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      if (!ref.mounted) return false;
+      if (state.activeViewId != null) return true;
+    }
+    return state.activeViewId != null;
+  }
+
   void setLoopGuardOverride(bool? enabled) {
     state = enabled == null
         ? state.copyWith(clearLoopGuardOverride: true)

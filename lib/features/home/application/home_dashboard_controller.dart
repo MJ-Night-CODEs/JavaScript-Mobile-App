@@ -128,10 +128,15 @@ class HomeDashboardController extends Notifier<HomeDashboardState> {
     try {
       final repo = ref.read(learningRepositoryProvider);
       final db = ref.read(appDatabaseProvider);
-      final progress = await repo.fetchAllLessonProgress();
-      final activities = await repo.fetchRecentActivities(limit: 10);
-      final stats = await repo.getStorageStats();
-      final challengeState = await repo.fetchDailyChallengeState(dateKey);
+      // Issue the independent reads together instead of waiting on each one.
+      final progressFuture = repo.fetchAllLessonProgress();
+      final activitiesFuture = repo.fetchRecentActivities(limit: 10);
+      final statsFuture = repo.getStorageStats();
+      final challengeFuture = repo.fetchDailyChallengeState(dateKey);
+      final progress = await progressFuture;
+      final activities = await activitiesFuture;
+      final stats = await statsFuture;
+      final challengeState = await challengeFuture;
 
       state = HomeDashboardState(
         isLoading: false,

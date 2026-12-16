@@ -91,10 +91,20 @@ class AppDatabase {
   String? get lastError => _lastError;
   bool get isOpen => _db?.isOpen ?? false;
 
-  Future<Database> open({String? overridePath}) async {
-    if (_db != null && _db!.isOpen) {
-      return _db!;
-    }
+  /// Shares one in-flight open between concurrent callers (for example the
+  /// dashboard's parallel reads on first launch) so the file and its
+  /// migrations are only opened once.
+  Future<Database>? _opening;
+
+  Future<Database> open({String? overridePath}) {
+    final db = _db;
+    if (db != null && db.isOpen) return Future.value(db);
+    return _opening ??= _openOnce(overridePath: overridePath).whenComplete(
+      () => _opening = null,
+    );
+  }
+
+  Future<Database> _openOnce({String? overridePath}) async {
 
     final dbPath =
         overridePath ??

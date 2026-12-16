@@ -62,8 +62,10 @@ class SandboxBehavioralCodeRunner implements BehavioralCodeRunner {
     required String learnerCode,
     required List<BehavioralTestCase> tests,
   }) async {
-    final sandbox = _ref.read(sandboxWatchdogProvider);
-    if (sandbox.activeViewId == null) {
+    final attached = await _ref
+        .read(sandboxWatchdogProvider.notifier)
+        .waitUntilAttached();
+    if (!attached) {
       return [
         const BehavioralTestCaseResult(
           description: 'Sandbox Runtime Check',

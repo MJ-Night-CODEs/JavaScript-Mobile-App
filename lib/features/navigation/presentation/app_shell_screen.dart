@@ -52,6 +52,17 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
   AppDestination _destination = AppDestination.home;
   bool _replayingOnboarding = false;
 
+  /// Destinations built so far. Tabs are created the first time they are
+  /// shown and then kept alive by the IndexedStack, so cold start only pays for
+  /// the dashboard instead of every screen at once.
+  final Set<AppDestination> _builtDestinations = {AppDestination.home};
+
+  /// The sandbox owns a native WebView renderer process and a loopback server.
+  /// It is mounted on first need (opening the sandbox or a lesson) rather than
+  /// during app launch, which is the slowest part of startup on older phones.
+  bool get _sandboxMounted =>
+      _builtDestinations.contains(AppDestination.sandboxPrototype);
+
   @override
   void initState() {
     super.initState();
@@ -69,7 +80,17 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
     unawaited(ref.read(autosaveCoordinatorProvider).flushAll());
   }
 
+  /// Mounts the hidden sandbox host while the shell is still on screen so its
+  /// WebView can be laid out and attached before a lesson route covers it.
+  Future<void> _ensureSandboxMounted() async {
+    if (_sandboxMounted) return;
+    setState(() => _builtDestinations.add(AppDestination.sandboxPrototype));
+    await WidgetsBinding.instance.endOfFrame;
+  }
+
   Future<void> _openLesson(Lesson lesson) async {
+    await _ensureSandboxMounted();
+    if (!mounted) return;
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(builder: (_) => LessonScreen(lesson: lesson)),
     );
@@ -90,10 +111,38 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
   }
 
   void _selectDestination(AppDestination next) {
-    setState(() => _destination = next);
+    setState(() {
+      _destination = next;
+      _builtDestinations.add(next);
+    });
     if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {
       Navigator.of(context).pop();
     }
+  }
+
+  Widget _buildDestination(AppDestination destination) {
+    return switch (destination) {
+      AppDestination.home => HomeDashboardScreen(
+        onOpenSandboxPrototype: () =>
+            _selectDestination(AppDestination.sandboxPrototype),
+        onOpenSettings: () => _selectDestination(AppDestination.settings),
+        onReplayOnboarding: () => setState(() => _replayingOnboarding = true),
+        onOpenLearning: () => _selectDestination(AppDestination.learning),
+        onContinueLearning: _continueLesson,
+      ),
+      AppDestination.learning => CurriculumScreen(onOpenLesson: _openLesson),
+      AppDestination.sandboxPrototype => const PrototypeLabScreen(
+        embedded: true,
+      ),
+      AppDestination.settings => SettingsScreen(
+        onReplayOnboarding: () => setState(() => _replayingOnboarding = true),
+        onOpenAboutPrivacy: () =>
+            _selectDestination(AppDestination.aboutPrivacy),
+        onDataChanged: () =>
+            ref.read(homeDashboardProvider.notifier).refresh(),
+      ),
+      AppDestination.aboutPrivacy => const AboutPrivacyScreen(),
+    };
   }
 
   @override
@@ -134,7 +183,7 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
           return;
         }
         if (_destination != AppDestination.home) {
-          setState(() => _destination = AppDestination.home);
+          _selectDestination(AppDestination.home);
         }
       },
       child: Scaffold(
@@ -169,26 +218,10 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
         body: IndexedStack(
           index: _destination.tabIndex,
           children: [
-            HomeDashboardScreen(
-              onOpenSandboxPrototype: () =>
-                  _selectDestination(AppDestination.sandboxPrototype),
-              onOpenSettings: () => _selectDestination(AppDestination.settings),
-              onReplayOnboarding: () =>
-                  setState(() => _replayingOnboarding = true),
-              onOpenLearning: () => _selectDestination(AppDestination.learning),
-              onContinueLearning: _continueLesson,
-            ),
-            CurriculumScreen(onOpenLesson: _openLesson),
-            const PrototypeLabScreen(embedded: true),
-            SettingsScreen(
-              onReplayOnboarding: () =>
-                  setState(() => _replayingOnboarding = true),
-              onOpenAboutPrivacy: () =>
-                  _selectDestination(AppDestination.aboutPrivacy),
-              onDataChanged: () =>
-                  ref.read(homeDashboardProvider.notifier).refresh(),
-            ),
-            const AboutPrivacyScreen(),
+            for (final destination in AppDestination.values)
+              _builtDestinations.contains(destination)
+                  ? _buildDestination(destination)
+                  : const SizedBox.shrink(),
           ],
         ),
       ),
