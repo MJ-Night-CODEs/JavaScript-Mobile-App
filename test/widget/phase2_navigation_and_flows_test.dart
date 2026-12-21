@@ -127,8 +127,8 @@ void main() {
     await tester.tap(find.text('What JavaScript Is & Where It Runs'));
     await tester.pumpAndSettle();
 
-    expect(find.text('A • INTRODUCTION'), findsOneWidget);
-    expect(find.text('BLUE • CONCEPT ANALOGY'), findsOneWidget);
+    expect(find.text('INTRODUCTION'), findsOneWidget);
+    expect(find.text('Analogy'), findsOneWidget);
     expect(learningRepo.lessons.single.lessonId, 'l1_what_is_js');
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
@@ -140,7 +140,7 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     final workedExample = find.text(
-      'GREEN • Core JavaScript works in either host',
+      'Core JavaScript works in either host',
     );
     await tester.ensureVisible(workedExample);
     await tester.pumpAndSettle();
@@ -153,7 +153,7 @@ void main() {
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
     }
-    expect(find.text('D • PREDICT BEFORE RUNNING'), findsOneWidget);
+    expect(find.text('PREDICT BEFORE RUNNING'), findsOneWidget);
     expect(learningRepo.lessons.single.predictionCompleted, isFalse);
 
     final correctPrediction = find.text('"undefined" false');
@@ -176,7 +176,7 @@ void main() {
     );
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('E • EXPERIMENT AND BREAK THINGS'), findsOneWidget);
+    expect(find.text('EXPERIMENT AND BREAK THINGS'), findsOneWidget);
   });
 
   testWidgets('Drawer offers practice screens and app store actions', (
@@ -387,7 +387,7 @@ void main() {
 
       await tester.tap(find.text('What JavaScript Is & Where It Runs'));
       await tester.pumpAndSettle();
-      expect(find.text('A • INTRODUCTION'), findsOneWidget);
+      expect(find.text('INTRODUCTION'), findsOneWidget);
       expect(sandbox, findsOneWidget);
     },
   );
@@ -474,7 +474,7 @@ void main() {
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
     }
-    expect(find.text('F • EXPLANATION'), findsOneWidget);
+    expect(find.text('EXPLANATION'), findsOneWidget);
 
     // Each stage is one large list item, so scroll by ensuring visibility.
     final card = find.text('THEN VS NOW');

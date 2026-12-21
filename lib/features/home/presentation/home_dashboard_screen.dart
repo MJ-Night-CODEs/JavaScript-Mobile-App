@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/prose_text.dart';
 import '../../engagement/application/engagement_controller.dart';
 import '../../learning/data/curriculum_catalog.dart';
 import '../../settings/application/settings_controller.dart';
@@ -487,7 +488,7 @@ class _DailyChallengeCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Text(challenge.prompt, style: textTheme.bodyLarge),
+            ProseText(challenge.prompt, style: textTheme.bodyLarge),
             const SizedBox(height: 8),
             Container(
               width: double.infinity,
@@ -564,7 +565,7 @@ class _DailyChallengeCard extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 6),
-                    Text(challenge.explanation),
+                    ProseText(challenge.explanation),
                   ],
                 ),
               ),

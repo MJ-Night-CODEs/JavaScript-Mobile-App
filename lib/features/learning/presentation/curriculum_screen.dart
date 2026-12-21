@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/learning_repository.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/prose_text.dart';
 import '../application/curriculum_request.dart';
 import '../data/curriculum_catalog.dart';
 import '../domain/curriculum_models.dart';
@@ -400,7 +401,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
                 ),
               ),
               const SizedBox(height: 2),
-              Text(module.description, style: theme.textTheme.bodySmall),
+              ProseText(module.description, style: theme.textTheme.bodySmall),
             ],
           ),
         );

@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'prose_text.dart';
 
 /// A dark, syntax-colored JavaScript panel with line numbers, used by lessons,
 /// the quiz, Q&A and the program library. Words in [tokenDefinitions] are
@@ -132,7 +133,7 @@ class _CodeBlockState extends State<CodeBlock> {
               context: context,
               builder: (context) => AlertDialog(
                 title: Text(token),
-                content: Text(definition),
+                content: ProseText(definition),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),

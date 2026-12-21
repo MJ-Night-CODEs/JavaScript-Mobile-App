@@ -755,3 +755,14 @@ the Pixel, and the tablet emulator both ways.
 
 Known: on the Android 9 emulator the test ad loaded but its picture stayed
 blank.
+
+## Lesson page polish (2026-12-21)
+
+Lessons printed their internal colour codes ("AMBER • WATCH FOR THIS") and
+stage letters ("A •"), repeated a bright yellow block for every
+misunderstanding, and showed raw backticks around code words. Labels are now
+plain words, misunderstandings share one card, notes share one quiet style, and
+`ProseText` shows code words as code (lessons, Curriculum descriptions, daily
+challenge). A test opens every stage of every lesson and fails if colour names
+or raw backticks come back. Checked on the Android 17 emulator in light and
+dark, and at 360x640dp with 2x text.

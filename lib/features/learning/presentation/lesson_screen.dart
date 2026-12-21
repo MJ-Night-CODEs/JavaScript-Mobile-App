@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/database/learning_repository.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/code_block.dart';
+import '../../../core/widgets/prose_text.dart';
 import '../../sandbox/application/sandbox_watchdog_controller.dart';
 import '../../sandbox/domain/virtual_file.dart';
 import '../application/exercise_evaluator.dart';
@@ -430,27 +431,22 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   }
 
   Widget _buildStage(ColorScheme colors) {
+    final semantics = AppTheme.semanticsOf(context);
     switch (_stage) {
       case 0:
         return _StageCard(
-          eyebrow: 'A • INTRODUCTION',
+          eyebrow: 'INTRODUCTION',
           title: lesson.title,
           subtitle: lesson.subtitle,
           children: [
-            Text(lesson.introduction),
+            ProseText(lesson.introduction),
             if (lesson.analogy != null)
-              _SemanticCallout(
+              _Callout(
                 icon: Icons.lightbulb_outline,
-                label: 'BLUE • CONCEPT ANALOGY',
-                color: colors.brightness == Brightness.dark
-                    ? const Color(0xFF1E3A8A)
-                    : const Color(0xFFDBEAFE),
-                foregroundColor: colors.brightness == Brightness.dark
-                    ? const Color(0xFFDBEAFE)
-                    : const Color(0xFF1E3A8A),
+                label: 'Analogy',
+                accent: semantics.info,
                 text: lesson.analogy!,
               ),
-            const SizedBox(height: 12),
             _LabeledText(
               title: 'The problem it solves',
               text: lesson.problemSolved,
@@ -459,30 +455,19 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
               title: 'Why JavaScript needs this',
               text: lesson.whyJsNeedsIt,
             ),
-            Text('Key terms', style: Theme.of(context).textTheme.titleMedium),
+            const _SectionTitle('Key terms'),
             for (final term in lesson.keyTerms.entries)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(term.key),
-                subtitle: Text(term.value),
-              ),
-            Text(
-              'Common misunderstandings',
-              style: Theme.of(context).textTheme.titleMedium,
+              _KeyTerm(term: term.key, meaning: term.value),
+            const _SectionTitle('Common misunderstandings'),
+            _Misunderstandings(
+              key: const ValueKey('misunderstandings'),
+              ideas: lesson.commonMisunderstandings,
             ),
-            for (final idea in lesson.commonMisunderstandings)
-              _SemanticCallout(
-                icon: Icons.warning_amber_outlined,
-                label: 'AMBER • WATCH FOR THIS',
-                color: AppTheme.semanticsOf(context).warningContainer,
-                foregroundColor: AppTheme.semanticsOf(context).onWarning,
-                text: idea,
-              ),
           ],
         );
       case 1:
         return _StageCard(
-          eyebrow: 'B • MENTAL MODEL',
+          eyebrow: 'MENTAL MODEL',
           title: lesson.mentalModel.title,
           subtitle: lesson.mentalModel.caption,
           children: [
@@ -512,14 +497,13 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         );
       case 2:
         return _StageCard(
-          eyebrow: 'C • DEMONSTRATION',
+          eyebrow: 'DEMONSTRATION',
           title: 'Read the example before running it',
           children: [
-            _SemanticCallout(
-              icon: Icons.code,
-              label: 'GREEN • WORKED EXAMPLE',
-              color: AppTheme.semanticsOf(context).successContainer,
-              foregroundColor: AppTheme.semanticsOf(context).onSuccess,
+            _Callout(
+              icon: Icons.touch_app_outlined,
+              label: 'Explore the code',
+              accent: semantics.info,
               text: 'Tap an underlined word to see its role and meaning.',
             ),
             CodeBlock(
@@ -531,12 +515,12 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             ExpansionTile(
               key: PageStorageKey<String>('lesson-${lesson.id}-demo-output'),
               leading: const Icon(Icons.check_circle_outline),
-              title: const Text('GREEN • Show expected output'),
+              title: const Text('Show expected output'),
               children: [
                 CodeBlock(code: lesson.demoExpectedOutput, isOutput: true),
                 Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Text(lesson.demoWhyItOccurs),
+                  child: ProseText(lesson.demoWhyItOccurs),
                 ),
               ],
             ),
@@ -546,7 +530,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   'lesson-${lesson.id}-worked-example-$i',
                 ),
                 leading: const Icon(Icons.menu_book_outlined),
-                title: Text('GREEN • ${lesson.workedExamples[i].title}'),
+                title: ProseText(lesson.workedExamples[i].title),
                 children: [
                   CodeBlock(
                     code: lesson.workedExamples[i].code,
@@ -565,7 +549,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   ),
                   Padding(
                     padding: const EdgeInsets.all(16),
-                    child: Text(lesson.workedExamples[i].explanation),
+                    child: ProseText(lesson.workedExamples[i].explanation),
                   ),
                 ],
               ),
@@ -573,18 +557,13 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         );
       case 3:
         return _StageCard(
-          eyebrow: 'D • PREDICT BEFORE RUNNING',
+          eyebrow: 'PREDICT BEFORE RUNNING',
           title: lesson.prediction.question,
           children: [
-            _SemanticCallout(
+            _Callout(
               icon: Icons.visibility_outlined,
-              label: 'PURPLE • PREDICT BEFORE RUNNING',
-              color: colors.brightness == Brightness.dark
-                  ? const Color(0xFF4A148C)
-                  : const Color(0xFFEDE7F6),
-              foregroundColor: colors.brightness == Brightness.dark
-                  ? const Color(0xFFEDE7F6)
-                  : const Color(0xFF4A148C),
+              label: 'Make your prediction',
+              accent: semantics.info,
               text: 'Pause and choose what you think will happen first.',
             ),
             CodeBlock(
@@ -603,26 +582,22 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   for (var i = 0; i < lesson.prediction.options.length; i++)
                     RadioListTile<int>(
                       value: i,
-                      title: Text(lesson.prediction.options[i]),
+                      title: ProseText(lesson.prediction.options[i]),
                     ),
                 ],
               ),
             ),
             if (_predictionChecked) ...[
-              _SemanticCallout(
+              _Callout(
                 icon: _predictionSelection == lesson.prediction.correctIndex
                     ? Icons.check_circle_outline
                     : Icons.error_outline,
                 label: _predictionSelection == lesson.prediction.correctIndex
-                    ? 'GREEN • CORRECT PREDICTION'
-                    : 'RED • REVIEW THE RESULT',
-                color: _predictionSelection == lesson.prediction.correctIndex
-                    ? AppTheme.semanticsOf(context).successContainer
-                    : colors.errorContainer,
-                foregroundColor:
-                    _predictionSelection == lesson.prediction.correctIndex
-                    ? AppTheme.semanticsOf(context).onSuccess
-                    : colors.onErrorContainer,
+                    ? 'Correct'
+                    : 'Not quite',
+                accent: _predictionSelection == lesson.prediction.correctIndex
+                    ? semantics.success
+                    : colors.error,
                 text: _predictionSelection == lesson.prediction.correctIndex
                     ? lesson.prediction.whyItOccurs
                     : lesson
@@ -636,7 +611,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         );
       case 4:
         return _StageCard(
-          eyebrow: 'E • EXPERIMENT AND BREAK THINGS',
+          eyebrow: 'EXPERIMENT AND BREAK THINGS',
           title: lesson.experiment.instructions,
           children: [
             Text('HTML'),
@@ -658,7 +633,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             for (var i = 0; i < lesson.experiment.thingsToTry.length; i++)
               ListTile(
                 leading: CircleAvatar(child: Text('${i + 1}')),
-                title: Text(lesson.experiment.thingsToTry[i]),
+                title: ProseText(lesson.experiment.thingsToTry[i]),
               ),
             FilledButton.icon(
               onPressed: _runExperiment,
@@ -673,7 +648,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         );
       case 5:
         return _StageCard(
-          eyebrow: 'F • EXPLANATION',
+          eyebrow: 'EXPLANATION',
           title: 'Explain what happened',
           children: [
             _LabeledText(title: 'In short', text: lesson.explanationSummary),
@@ -697,7 +672,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         );
       case 6:
         return _StageCard(
-          eyebrow: 'G • ASSESSMENT',
+          eyebrow: 'ASSESSMENT',
           title: 'Show what you understand',
           subtitle: 'Hints come before solutions. Your attempts are saved on this device.',
           children: [
@@ -814,9 +789,9 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
       children: [
         Text(exercise.type.label, style: textTheme.labelLarge),
         const SizedBox(height: 4),
-        Text(exercise.learningObjective, style: textTheme.titleSmall),
+        ProseText(exercise.learningObjective, style: textTheme.titleSmall),
         const SizedBox(height: 8),
-        Text(exercise.instructions),
+        ProseText(exercise.instructions),
         if (exercise.codeSnippet.isNotEmpty) ...[
           const SizedBox(height: 8),
           CodeBlock(code: exercise.codeSnippet),
@@ -831,7 +806,7 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
                 for (var i = 0; i < exercise.options.length; i++)
                   RadioListTile<int>(
                     value: i,
-                    title: Text(exercise.options[i]),
+                    title: ProseText(exercise.options[i]),
                   ),
               ],
             ),
@@ -867,14 +842,14 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(12),
-                child: Text(exercise.referenceSolution),
+                child: ProseText(exercise.referenceSolution),
               ),
             ),
             for (var i = 0; i < exercise.selfCheckCriteria.length; i++)
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 value: _checkedCriteria.contains(i),
-                title: Text(exercise.selfCheckCriteria[i]),
+                title: ProseText(exercise.selfCheckCriteria[i]),
                 onChanged: (value) => setState(() {
                   if (value == true) {
                     _checkedCriteria.add(i);
@@ -902,7 +877,7 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
             ListTile(
               dense: true,
               leading: const Icon(Icons.lightbulb_outline),
-              title: Text(exercise.hints[i]),
+              title: ProseText(exercise.hints[i]),
             ),
         ],
         const SizedBox(height: 8),
@@ -927,7 +902,7 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(_result!.feedback),
+                  ProseText(_result!.feedback),
                   for (final test in _result!.testResults)
                     ListTile(
                       dense: true,
@@ -935,8 +910,8 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
                       leading: Icon(
                         test.passed ? Icons.check_circle : Icons.error_outline,
                       ),
-                      title: Text(test.description),
-                      subtitle: Text(test.detail),
+                      title: ProseText(test.description),
+                      subtitle: ProseText(test.detail),
                     ),
                   if (_result!.isSelfCheck &&
                       exercise.referenceSolution.isNotEmpty)
@@ -948,7 +923,7 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
                       children: [
                         Padding(
                           padding: const EdgeInsets.all(12),
-                          child: Text(exercise.referenceSolution),
+                          child: ProseText(exercise.referenceSolution),
                         ),
                       ],
                     ),
@@ -1018,7 +993,7 @@ class _StageCard extends StatelessWidget {
               color: banner,
               borderRadius: BorderRadius.circular(24),
             ),
-            child: Text(
+            child: ProseText(
               title,
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineSmall?.copyWith(
@@ -1030,7 +1005,7 @@ class _StageCard extends StatelessWidget {
           ),
           if (subtitle != null) ...[
             const SizedBox(height: 10),
-            Text(
+            ProseText(
               subtitle!,
               style: reading.copyWith(
                 fontStyle: FontStyle.italic,
@@ -1059,49 +1034,192 @@ class _LabeledText extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.w700,
-              fontFamily: AppTheme.readingFont,
-            ),
-          ),
+          Text(title, style: _sectionTitleStyle(context)),
           const SizedBox(height: 4),
-          Text(text, style: AppTheme.readingStyle(context)),
+          ProseText(text, style: AppTheme.readingStyle(context)),
         ],
       ),
     );
   }
 }
 
-class _SemanticCallout extends StatelessWidget {
-  const _SemanticCallout({
+TextStyle? _sectionTitleStyle(BuildContext context) {
+  final theme = Theme.of(context);
+  return theme.textTheme.titleMedium?.copyWith(
+    color: theme.colorScheme.primary,
+    fontWeight: FontWeight.w700,
+    fontFamily: AppTheme.readingFont,
+  );
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 16, bottom: 8),
+    child: Text(text, style: _sectionTitleStyle(context)),
+  );
+}
+
+class _KeyTerm extends StatelessWidget {
+  const _KeyTerm({required this.term, required this.meaning});
+
+  final String term;
+  final String meaning;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ProseText(
+            term,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 2),
+          ProseText(
+            meaning,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The lesson's misunderstandings as one quiet card. The section title says
+/// what they are, so the rows carry only a small warning icon.
+class _Misunderstandings extends StatelessWidget {
+  const _Misunderstandings({super.key, required this.ideas});
+
+  final List<String> ideas;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < ideas.length; i++) ...[
+            if (i > 0)
+              Divider(
+                height: 1,
+                indent: 48,
+                endIndent: 16,
+                color: colors.outlineVariant,
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              child: _IconRow(
+                icon: Icons.warning_amber_rounded,
+                iconColor: AppTheme.semanticsOf(context).warning,
+                child: ProseText(
+                  ideas[i],
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurface,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A short note inside a lesson. The accent colours only the icon and a faint
+/// tint, so notes stay easy to read and look alike in light and dark.
+class _Callout extends StatelessWidget {
+  const _Callout({
     required this.icon,
     required this.label,
-    required this.color,
-    required this.foregroundColor,
+    required this.accent,
     required this.text,
   });
 
   final IconData icon;
   final String label;
-  final Color color;
-  final Color foregroundColor;
+  final Color accent;
   final String text;
 
   @override
-  Widget build(BuildContext context) => Card(
-    color: color,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    child: ListTile(
-      leading: Icon(icon, color: foregroundColor),
-      title: Text(
-        label,
-        style: TextStyle(color: foregroundColor, fontWeight: FontWeight.bold),
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(accent.withValues(alpha: 0.08), colors.surface),
+        borderRadius: BorderRadius.circular(12),
       ),
-      subtitle: Text(text, style: TextStyle(color: foregroundColor)),
-    ),
+      child: _IconRow(
+        icon: icon,
+        iconColor: accent,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: colors.onSurface,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 4),
+            ProseText(
+              text,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.onSurface,
+                height: 1.5,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _IconRow extends StatelessWidget {
+  const _IconRow({
+    required this.icon,
+    required this.iconColor,
+    required this.child,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(icon, size: 20, color: iconColor),
+      const SizedBox(width: 12),
+      Expanded(child: child),
+    ],
   );
 }
 
@@ -1203,7 +1321,7 @@ class _ThenVsNowCardState extends State<_ThenVsNowCard> {
                       ),
                     ),
                     Expanded(
-                      child: Text(
+                      child: ProseText(
                         reasons[i],
                         style: TextStyle(
                           color: theme.colorScheme.onSecondaryContainer,
@@ -1264,7 +1382,7 @@ class _StepDiagramState extends State<_StepDiagram> {
               child: Padding(
                 key: ValueKey(_index),
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text(
+                child: ProseText(
                   widget.steps[_index],
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
