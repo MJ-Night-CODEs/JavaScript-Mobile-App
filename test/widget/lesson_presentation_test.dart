@@ -17,12 +17,16 @@ Future<void> openLesson(
   WidgetTester tester,
   Lesson lesson, {
   bool correct = true,
+  double textScale = 1,
+  double width = 412,
+  bool predicted = true,
 }) async {
-  useScreen(tester, const Size(412, 30000));
+  useScreen(tester, Size(width, 30000));
   final right = lesson.prediction.correctIndex;
   final answer = correct ? right : (right == 0 ? 1 : 0);
-  final repo = FakeLearningRepository()
-    ..attempts.add(
+  final repo = FakeLearningRepository();
+  if (predicted) {
+    repo.attempts.add(
       AssessmentAttemptRecord(
         id: 'p1',
         assessmentId: '${lesson.id}:prediction',
@@ -36,6 +40,7 @@ Future<void> openLesson(
         createdAt: DateTime(2026, 12, 21),
       ),
     );
+  }
   await tester.pumpWidget(
     ProviderScope(
       key: UniqueKey(),
@@ -45,6 +50,11 @@ Future<void> openLesson(
       ],
       child: MaterialApp(
         theme: AppTheme.light(),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
         home: LessonScreen(lesson: lesson),
       ),
     ),
@@ -129,5 +139,85 @@ void main() {
         findsOneWidget,
       );
     }
+  });
+
+  for (final textScale in [1.0, 2.0]) {
+    testWidgets('the current step stays in view at ${textScale}x text', (
+      tester,
+    ) async {
+      final lesson = lessonById('l1_what_is_js')!;
+      await openLesson(tester, lesson, textScale: textScale);
+      Finder chip(int i) => find.byType(ChoiceChip, skipOffstage: false).at(i);
+      final screen = Offset.zero & tester.view.physicalSize;
+
+      void expectCurrentInView(int stage) {
+        expect(tester.widget<ChoiceChip>(chip(stage)).selected, isTrue);
+        final box = tester.getRect(chip(stage));
+        expect(box.left, greaterThanOrEqualTo(0), reason: 'step ${stage + 1}');
+        expect(
+          box.right,
+          lessThanOrEqualTo(screen.right),
+          reason: 'step ${stage + 1}',
+        );
+        final label = tester.getRect(
+          find
+              .descendant(of: chip(stage), matching: find.byType(RichText))
+              .last,
+        );
+        expect(box.top, lessThanOrEqualTo(label.top));
+        expect(
+          box.bottom,
+          greaterThanOrEqualTo(label.bottom),
+          reason: 'step ${stage + 1} label is cut off',
+        );
+      }
+
+      for (var stage = 0; stage < 7; stage++) {
+        expectCurrentInView(stage);
+        if (stage < 6) {
+          await tester.tap(find.text('Continue'));
+          await tester.pumpAndSettle();
+        }
+      }
+      for (var stage = 5; stage >= 0; stage--) {
+        await tester.tap(find.text('Back'));
+        await tester.pumpAndSettle();
+        expectCurrentInView(stage);
+      }
+    });
+  }
+
+  testWidgets('the progress line sits on the page, clear of the app bar', (
+    tester,
+  ) async {
+    // Its filled part is the app bar's own colour in light mode, so touching
+    // the bar made finished progress look empty.
+    await openLesson(tester, lessonById('l1_what_is_js')!);
+    final line = find.byKey(const ValueKey('lesson-progress'));
+    expect(tester.widget<LinearProgressIndicator>(line).value, 1 / 7);
+    expect(
+      tester.getRect(line).top,
+      greaterThan(tester.getRect(find.byType(AppBar)).bottom + 8),
+    );
+  });
+
+  testWidgets('footer buttons fit a small phone at 2x text', (tester) async {
+    await openLesson(
+      tester,
+      lessonById('l1_what_is_js')!,
+      textScale: 2,
+      width: 360,
+      predicted: false,
+    );
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+    }
+    // An overflowing row would fail the test by itself.
+    expect(find.text('Check prediction'), findsOneWidget);
+    expect(
+      tester.getRect(find.text('Check prediction')).right,
+      lessThanOrEqualTo(360),
+    );
   });
 }

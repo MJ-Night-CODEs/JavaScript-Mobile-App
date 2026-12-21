@@ -34,6 +34,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   LessonProgressRecord? _progress;
   List<AssessmentAttemptRecord> _attempts = [];
   int _stage = 0;
+  final _stageKeys = [for (final _ in _stageNames) GlobalKey()];
   int? _predictionSelection;
   bool _predictionChecked = false;
   bool _loading = true;
@@ -310,7 +311,24 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
 
   void _moveStage(int direction) {
     if (direction > 0 && _stage == 3 && !_predictionChecked) return;
-    setState(() => _stage = (_stage + direction).clamp(0, 6));
+    _goToStage((_stage + direction).clamp(0, 6));
+  }
+
+  /// Shows a stage and glides the row of steps so its chip stays in view.
+  void _goToStage(int stage) {
+    setState(() => _stage = stage);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final chip = _stageKeys[stage].currentContext;
+      if (!mounted || chip == null) return;
+      Scrollable.ensureVisible(
+        chip,
+        alignment: 0.5,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+      );
+    });
   }
 
   @override
@@ -347,19 +365,15 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            LinearProgressIndicator(value: (_stage + 1) / _stageNames.length),
-            SizedBox(
-              height: 64,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
                 children: [
                   for (var i = 0; i < _stageNames.length; i++)
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 10,
-                      ),
+                      key: _stageKeys[i],
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: ChoiceChip(
                         label: Text('${i + 1}. ${_stageNames[i]}'),
                         selected: _stage == i,
@@ -367,11 +381,23 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                           if (!selected || (i > 3 && !_predictionChecked)) {
                             return;
                           }
-                          setState(() => _stage = i);
+                          _goToStage(i);
                         },
                       ),
                     ),
                 ],
+              ),
+            ),
+            // On the page rather than against the app bar, whose colour the
+            // filled part shares in light mode.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: LinearProgressIndicator(
+                key: const ValueKey('lesson-progress'),
+                value: (_stage + 1) / _stageNames.length,
+                minHeight: 4,
+                borderRadius: BorderRadius.circular(2),
+                semanticsLabel: 'Lesson progress',
               ),
             ),
             if (_error != null)
@@ -393,35 +419,42 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Row(
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: _stage == 0 ? null : () => _moveStage(-1),
-                    icon: const Icon(Icons.arrow_back),
-                    label: const Text('Back'),
-                  ),
-                  const Spacer(),
-                  if (_stage == 3 && !_predictionChecked)
-                    FilledButton.icon(
-                      onPressed: _predictionSelection == null || _saving
-                          ? null
-                          : _checkPrediction,
-                      icon: const Icon(Icons.visibility_outlined),
-                      label: Text(_saving ? 'Saving…' : 'Check prediction'),
-                    )
-                  else if (_stage < _stageNames.length - 1)
-                    FilledButton.icon(
-                      onPressed: () => _moveStage(1),
-                      icon: const Icon(Icons.arrow_forward),
-                      label: const Text('Continue'),
-                      iconAlignment: IconAlignment.end,
-                    )
-                  else
-                    Text(
-                      '${_passedByExercise.values.where((passed) => passed).length} of ${lesson.exercises.length} exercises passed',
-                      style: Theme.of(context).textTheme.labelLarge,
+              child: SizedBox(
+                width: double.infinity,
+                // Wraps onto a second line when large text needs the room.
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: _stage == 0 ? null : () => _moveStage(-1),
+                      icon: const Icon(Icons.arrow_back),
+                      label: const Text('Back'),
                     ),
-                ],
+                    if (_stage == 3 && !_predictionChecked)
+                      FilledButton.icon(
+                        onPressed: _predictionSelection == null || _saving
+                            ? null
+                            : _checkPrediction,
+                        icon: const Icon(Icons.visibility_outlined),
+                        label: Text(_saving ? 'Saving…' : 'Check prediction'),
+                      )
+                    else if (_stage < _stageNames.length - 1)
+                      FilledButton.icon(
+                        onPressed: () => _moveStage(1),
+                        icon: const Icon(Icons.arrow_forward),
+                        label: const Text('Continue'),
+                        iconAlignment: IconAlignment.end,
+                      )
+                    else
+                      Text(
+                        '${_passedByExercise.values.where((passed) => passed).length} of ${lesson.exercises.length} exercises passed',
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                  ],
+                ),
               ),
             ),
           ],

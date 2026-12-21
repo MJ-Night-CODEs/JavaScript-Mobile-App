@@ -766,3 +766,8 @@ plain words, misunderstandings share one card, notes share one quiet style, and
 challenge). A test opens every stage of every lesson and fails if colour names
 or raw backticks come back. Checked on the Android 17 emulator in light and
 dark, and at 360x640dp with 2x text.
+
+The progress line moved off the app bar (its filled part had the bar's colour
+in light mode, so it looked empty), the row of steps now glides to keep the
+current step in view, and step names and footer buttons no longer clip at 2x
+text.
