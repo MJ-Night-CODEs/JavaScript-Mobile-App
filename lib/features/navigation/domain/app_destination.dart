@@ -14,6 +14,7 @@ enum AppDestination {
     Icons.school,
     showsBanner: true,
   ),
+  insideJs('Inside JS', Icons.memory_outlined, Icons.memory, showsBanner: true),
   sandboxPrototype('JS Compiler', Icons.code, Icons.code),
   quiz('Quiz', Icons.quiz_outlined, Icons.quiz, showsBanner: true),
   qa('Q&A', Icons.forum_outlined, Icons.forum, showsBanner: true),

@@ -426,6 +426,7 @@ class _MenuPage extends ConsumerWidget {
           open: data.levelsOpen,
           child: _LevelList(onOpenLevel: actions.onOpenLevel),
         ),
+        row(AppDestination.insideJs),
         row(AppDestination.sandboxPrototype),
         const _SectionTitle('Practice'),
         row(AppDestination.quiz),

@@ -287,6 +287,7 @@ class _IconBar extends ConsumerWidget {
                   divider,
                   destination(AppDestination.home),
                   destination(AppDestination.learning),
+                  destination(AppDestination.insideJs),
                   destination(AppDestination.sandboxPrototype),
                   divider,
                   destination(AppDestination.quiz),

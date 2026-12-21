@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../inside_js/presentation/inside_js_screen.dart';
 import '../../../core/lifecycle/autosave_coordinator.dart';
 import '../../app_actions/presentation/app_action_handlers.dart';
 import '../../engagement/application/engagement_controller.dart';
@@ -228,6 +229,7 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
         onOpenPrograms: () => _selectDestination(AppDestination.programs),
       ),
       AppDestination.learning => CurriculumScreen(onOpenLesson: _openLesson),
+      AppDestination.insideJs => const InsideJsScreen(),
       AppDestination.quiz => const QuizHomeScreen(),
       AppDestination.qa => const QaScreen(),
       AppDestination.programs => const ProgramsScreen(),

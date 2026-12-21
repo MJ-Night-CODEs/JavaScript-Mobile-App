@@ -6,6 +6,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/code_block.dart';
 import '../../../core/widgets/prose_text.dart';
 import '../../sandbox/application/sandbox_watchdog_controller.dart';
+import '../../inside_js/data/machine_traces.dart';
+import '../../inside_js/domain/machine_trace.dart';
+import '../../inside_js/presentation/trace_page.dart';
 import '../../sandbox/domain/virtual_file.dart';
 import '../application/exercise_evaluator.dart';
 import '../domain/curriculum_models.dart';
@@ -526,6 +529,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
               title: 'How it connects',
               text: lesson.mentalModel.connections,
             ),
+            if (traceForLesson(lesson.id) case final trace?)
+              _WatchItRun(trace: trace),
           ],
         );
       case 2:
@@ -1442,6 +1447,61 @@ class _StepDiagramState extends State<_StepDiagram> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Links a lesson's mental model to its step-by-step walkthrough.
+class _WatchItRun extends StatelessWidget {
+  const _WatchItRun({required this.trace});
+
+  final MachineTrace trace;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: theme.colorScheme.primary.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.memory, color: theme.colorScheme.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Watch it run',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'See the call stack and memory change, one line at a time: '
+            '${trace.title.toLowerCase()}.',
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => TracePage(trace: trace)),
+            ),
+            icon: const Icon(Icons.play_arrow),
+            label: const Text('Step through it'),
+          ),
+        ],
       ),
     );
   }

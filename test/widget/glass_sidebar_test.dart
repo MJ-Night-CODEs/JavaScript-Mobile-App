@@ -239,6 +239,13 @@ void main() {
       await pumpApp(tester, phoneSize);
       await openMenu(tester);
       await tapInPanel(tester, find.byTooltip('Show levels'));
+      // Tapping scrolled the menu to bring the button to the top, leaving
+      // the search field half hidden; a person opens the menu at its top.
+      await tester.drag(
+        inPanel(find.byType(Scrollable)).first,
+        const Offset(0, 600),
+      );
+      await tester.pumpAndSettle();
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       handle.dispose();
