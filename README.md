@@ -17,8 +17,9 @@ The app includes the Phase 2 foundation and Levels 1–6 of the curriculum (30 l
 - Level 6 Browser APIs: storage and cookies, dates/time zones/URLs/history, observers and animation timing, dialogs/permissions/Web Workers.
 - **Then vs now** cards that contrast the 2002 reference book's techniques with current practice, revealed one reason at a time.
 - Offline lesson search and collapsible levels on the Curriculum screen.
-- **Practice from the drawer**: a Quiz (8 topics × 10 questions plus a mixed challenge, instant explanations, best scores, mistake review), Q&A (36 searchable questions in 6 categories, most with runnable examples), and Programs (35 explained programs, from Hello World to interactive pages, that open and run in the JS Compiler with one tap and an Undo).
-- Daily streak on the dashboard and in the drawer.
+- **Frosted glass sidebar**: a floating panel that blurs the page behind it, with a gliding selection pill, lesson search, Curriculum levels that fold open, a Support page that slides in, and a Night mode switch. Screens 600dp and wider (tablets, phones on their side) get a glass icon bar that stretches into the same panel.
+- **Practice from the sidebar**: a Quiz (8 topics × 10 questions plus a mixed challenge, instant explanations, best scores, mistake review), Q&A (36 searchable questions in 6 categories, most with runnable examples), and Programs (35 explained programs, from Hello World to interactive pages, that open and run in the JS Compiler with one tap and an Undo).
+- Daily streak on the dashboard and in the sidebar.
 - **Earning and store features**: banner ads on browsing screens and an occasional ad after quizzes (Google AdMob with consent), a one-time "Remove ads" purchase (Google Play Billing, restored automatically), Rate the app, Share, More apps, and Check for updates (Play in-app updates). The ids are placeholders until the developer's own AdMob and Play Console accounts are connected; see [docs/PUBLISHING.md](docs/PUBLISHING.md).
 - Faster phone startup: screens, the WebView sandbox and its local server are created on first use instead of at launch (on a Pixel 3a: −34% memory, −58% startup CPU).
 

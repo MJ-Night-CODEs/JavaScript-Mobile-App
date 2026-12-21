@@ -122,6 +122,8 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
     }
     if (_expandedEntry != null) return;
     final entry = LocalHistoryEntry(
+      // The panel has its own close button; no back arrow in the app bar.
+      impliesAppBarDismissal: false,
       onRemove: () {
         _expandedEntry = null;
         if (mounted) setState(() {});
@@ -353,7 +355,7 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
                 left: 0,
                 top: 0,
                 bottom: 0,
-                width: 160,
+                width: GlassRailBackdrop.width,
                 child: GlassRailBackdrop(),
               ),
             // Keyed so the pages and the bar keep their state when their

@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:js_first_principles_dom_lab/core/database/app_database.dart';
 import 'package:js_first_principles_dom_lab/core/database/learning_repository.dart';
 import 'package:js_first_principles_dom_lab/features/app_actions/data/app_actions.dart';
 import 'package:js_first_principles_dom_lab/features/home/domain/daily_challenge.dart';
@@ -10,8 +9,6 @@ import 'package:js_first_principles_dom_lab/features/learning/presentation/curri
 import 'package:js_first_principles_dom_lab/features/learning/presentation/lesson_screen.dart';
 import 'package:js_first_principles_dom_lab/features/navigation/presentation/app_shell_screen.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox/application/sandbox_watchdog_controller.dart';
-import 'package:js_first_principles_dom_lab/features/sandbox/data/android_sandbox_bridge.dart';
-import 'package:js_first_principles_dom_lab/features/sandbox/domain/sandbox_capabilities.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox_prototype/presentation/prototype_lab_screen.dart';
 import 'package:js_first_principles_dom_lab/features/settings/data/settings_repository.dart';
 import 'package:js_first_principles_dom_lab/features/settings/domain/app_settings.dart';

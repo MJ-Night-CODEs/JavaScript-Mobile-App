@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:js_first_principles_dom_lab/features/app_actions/data/app_actions.dart';
@@ -154,6 +155,22 @@ void main() {
     ) async {
       await pumpApp(tester, const Size(320, 568), textScale: 2);
       await openMenu(tester);
+      // One word, so one line: it must not break in the middle.
+      final label = inPanel(find.text('Curriculum'));
+      final word = TextPainter(
+        text: TextSpan(
+          text: 'Curriculum',
+          style: tester
+              .renderObject<RenderParagraph>(
+                find.descendant(of: label, matching: find.byType(RichText)),
+              )
+              .text
+              .style,
+        ),
+        textScaler: const TextScaler.linear(2),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      expect(tester.getSize(label).height, lessThan(word.height * 1.5));
       await tapInPanel(tester, find.byTooltip('Show levels'));
       await tapInPanel(tester, find.text('Support the app'));
       await tapInPanel(tester, find.text('Share with friends'));
@@ -225,6 +242,14 @@ void main() {
         await tester.tap(find.byTooltip('Expand menu'));
         await tester.pumpAndSettle();
         expect(inPanel(find.text('Dashboard')), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.byType(BackButton),
+          ),
+          findsNothing,
+          reason: 'the menu has its own close button',
+        );
       }
 
       await expand();
@@ -256,6 +281,14 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester, _phoneOnItsSide);
+      // Little height: the icons get the room the streak would take.
+      expect(
+        find.descendant(
+          of: find.byType(GlassSidebarRail),
+          matching: find.byIcon(Icons.local_fire_department),
+        ),
+        findsNothing,
+      );
       for (final label in [
         'Search lessons',
         'Dashboard',

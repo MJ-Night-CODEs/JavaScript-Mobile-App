@@ -172,31 +172,27 @@ class _GlassSidebarRailState extends State<GlassSidebarRail>
 class GlassRailBackdrop extends StatelessWidget {
   const GlassRailBackdrop({super.key});
 
+  /// The glow has fully faded by here.
+  static const double width = 140;
+
   @override
   Widget build(BuildContext context) {
     final strength = Theme.of(context).brightness == Brightness.dark
         ? 0.55
         : 0.3;
-    Widget glow(Alignment center, double radius) => Positioned.fill(
+    return IgnorePointer(
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: center,
-            radius: radius,
+          gradient: LinearGradient(
             colors: [
               AppTheme.brand.withValues(alpha: strength),
+              AppTheme.brand.withValues(alpha: strength * 0.35),
               AppTheme.brand.withValues(alpha: 0),
             ],
+            stops: const [0, 0.5, 1],
           ),
         ),
-      ),
-    );
-    return IgnorePointer(
-      child: Stack(
-        children: [
-          glow(const Alignment(-1, -0.7), 1.6),
-          glow(const Alignment(-1, 0.75), 2.2),
-        ],
+        child: const SizedBox.expand(),
       ),
     );
   }
@@ -257,6 +253,9 @@ class _IconBar extends ConsumerWidget {
       color: style.mutedText.withValues(alpha: 0.4),
     );
 
+    // On a phone held sideways the icons need the height more.
+    final showStreak = MediaQuery.sizeOf(context).height >= 480;
+
     return Column(
       children: [
         const Padding(
@@ -294,31 +293,32 @@ class _IconBar extends ConsumerWidget {
             ),
           ),
         ),
-        Semantics(
-          label: '$streak day streak',
-          excludeSemantics: true,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.local_fire_department,
-                  size: 18,
-                  color: Color(0xFFE65100),
-                ),
-                Text(
-                  '$streak',
-                  textScaler: TextScaler.noScaling,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: style.text,
-                    fontWeight: FontWeight.w800,
+        if (showStreak)
+          Semantics(
+            label: '$streak day streak',
+            excludeSemantics: true,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.local_fire_department,
+                    size: 18,
+                    color: Color(0xFFE65100),
                   ),
-                ),
-              ],
+                  Text(
+                    '$streak',
+                    textScaler: TextScaler.noScaling,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: style.text,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
       ],
     );
   }

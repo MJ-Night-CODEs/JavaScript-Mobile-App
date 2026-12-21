@@ -88,7 +88,10 @@ class GlassSidebarDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     const margin = 8.0;
     final insets = MediaQuery.paddingOf(context);
-    final glassWidth = (MediaQuery.sizeOf(context).width - 64).clamp(
+    // Very large text gets nearly the whole width of a small phone.
+    final largeText = MediaQuery.textScalerOf(context).scale(10) > 15;
+    final outside = largeText ? margin + sidebarHandleOverhang : 64.0;
+    final glassWidth = (MediaQuery.sizeOf(context).width - outside).clamp(
       240.0,
       304.0,
     );
@@ -254,6 +257,7 @@ class _GlassSidebarPanelState extends State<GlassSidebarPanel>
   void _addSupportEntry() {
     if (_supportEntry != null) return;
     final entry = LocalHistoryEntry(
+      impliesAppBarDismissal: false,
       onRemove: () {
         _supportEntry = null;
         if (!_disposing) _slideTo(0);
@@ -352,6 +356,7 @@ class _MenuPage extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final isPro = ref.watch(premiumProvider.select((s) => s.isPremium));
     final night = Theme.of(context).brightness == Brightness.dark;
+    final textScale = MediaQuery.textScalerOf(context).scale(10) / 10;
 
     Widget row(AppDestination destination, {Widget? trailing}) => GlidingTarget(
       id: destination,
@@ -377,10 +382,12 @@ class _MenuPage extends ConsumerWidget {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _CountBadge(
-                done: data.completedCount,
-                total: availableLessons.length,
-              ),
+              // Very large text needs the room for the word "Curriculum".
+              if (textScale <= 1.5)
+                _CountBadge(
+                  done: data.completedCount,
+                  total: availableLessons.length,
+                ),
               IconButton(
                 tooltip: data.levelsOpen ? 'Hide levels' : 'Show levels',
                 onPressed: actions.onToggleLevels,
@@ -437,8 +444,7 @@ class _MenuPage extends ConsumerWidget {
       builder: (context, constraints) {
         // On short screens the footer scrolls with the menu instead of
         // taking space from it.
-        final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
-        final pinFooter = constraints.maxHeight > 600 * scale;
+        final pinFooter = constraints.maxHeight > 600 * textScale;
         final footer = _ProgressFooter(data: data);
         return Column(
           children: [

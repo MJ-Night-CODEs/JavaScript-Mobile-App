@@ -728,3 +728,23 @@ Security review (same day), on the Pixel 3a release build:
   revokes only on a clear "not owned"; offline keeps Pro. 115 tests pass.
 - Known and accepted: purchases are checked on the phone only (no server);
   eval is blocked by the sandbox's strict CSP by design.
+
+## Glass sidebar (2026-12-21)
+
+The navigation drawer is now a frosted glass panel modelled on the developer's
+reference video; design and plan are in `docs/superpowers/`. Phones open it
+from the menu button; screens 600dp and wider show a glass icon bar that
+stretches into the same panel. The video's Projects became foldable Curriculum
+levels and its Messages became a sliding "Support the app" page. Night mode is
+a switch (following the system stays in Settings).
+
+Checked with the release build on emulators: normal phone (Android 17, upright
+and sideways, light and dark), small phone 360x640dp (also at 2x text), tablet
+800x1280dp (both ways) and Android 9. Fixed from those checks: a hard edge in
+the glow behind the icon bar, a stray back arrow while the bar was expanded,
+too few icons on a sideways phone, and "Curriculum" breaking mid-word at 2x
+text (this last fix is covered by a test, not rechecked on an emulator).
+
+Not verified: smoothness of the blur on a real phone. Emulator frame rates say
+little about it; check on the Pixel 3a. On the Android 9 emulator the test ad
+loaded but its picture stayed blank.
