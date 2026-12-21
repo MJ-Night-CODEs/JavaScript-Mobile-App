@@ -41,6 +41,11 @@ class _ThemedAppHost extends ConsumerWidget {
         themeMode: settings.themeMode,
         theme: AppTheme.light(highContrast: highContrast),
         darkTheme: AppTheme.dark(highContrast: highContrast),
+        // Night mode glides instead of snapping.
+        themeAnimationDuration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 450),
+        themeAnimationCurve: Curves.easeInOutCubic,
         builder: (context, child) {
           final media = MediaQuery.of(context);
           final combinedScale =

@@ -19,122 +19,19 @@ import 'package:js_first_principles_dom_lab/features/settings/presentation/setti
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _FakeLearningRepository implements LearningRepository {
-  final List<LessonProgressRecord> lessons = [];
-  final List<AssessmentAttemptRecord> attempts = [];
-  final List<ActivityLogRecord> activities = [];
-  final Map<String, DailyChallengeProgressRecord> dailyChallenges = {};
-
-  @override
-  Future<void> clearTemporaryActivity() async => activities.clear();
-
-  @override
-  Future<List<AssessmentAttemptRecord>> fetchAssessmentAttempts({
-    String? lessonId,
-  }) async => lessonId == null
-      ? List.unmodifiable(attempts)
-      : attempts.where((a) => a.lessonId == lessonId).toList();
-
-  @override
-  Future<void> saveAssessmentAttempt(AssessmentAttemptRecord record) async {
-    attempts.insert(0, record);
-  }
-
-  @override
-  Future<List<LessonProgressRecord>> fetchAllLessonProgress() async =>
-      List.unmodifiable(lessons);
-
-  @override
-  Future<DailyChallengeProgressRecord?> fetchDailyChallengeState(
-    String challengeDate,
-  ) async => dailyChallenges[challengeDate];
-
-  @override
-  Future<List<ActivityLogRecord>> fetchRecentActivities({
-    int limit = 15,
-  }) async => activities.take(limit).toList();
-
-  @override
-  Future<DatabaseStorageStats> getStorageStats() async => DatabaseStorageStats(
-    lessonProgressCount: lessons.length,
-    assessmentAttemptCount: 0,
-    projectCount: 0,
-    snippetCount: 0,
-    bookmarkCount: 0,
-    activityCount: activities.length,
-    dailyChallengeCount: dailyChallenges.length,
-  );
-
-  @override
-  Future<void> logActivity(ActivityLogRecord record) async {
-    activities.insert(0, record);
-  }
-
-  @override
-  Future<void> resetAllData() async {
-    lessons.clear();
-    activities.clear();
-    dailyChallenges.clear();
-  }
-
-  @override
-  Future<void> saveDailyChallengeState(
-    DailyChallengeProgressRecord record,
-  ) async {
-    dailyChallenges[record.challengeDate] = record;
-  }
-
-  @override
-  Future<void> upsertLessonProgress(LessonProgressRecord record) async {
-    lessons.removeWhere((e) => e.lessonId == record.lessonId);
-    lessons.insert(0, record);
-  }
-}
-
-class _FakeSandboxGateway implements SandboxWebViewGateway {
-  @override
-  Stream<SandboxNativeEvent> attachView(int viewId) => const Stream.empty();
-  @override
-  Future<void> clearSandboxData(int viewId) async {}
-  @override
-  void detachView(int viewId) {}
-  @override
-  Future<String?> evaluateScript({
-    required int viewId,
-    required String script,
-  }) async => null;
-  @override
-  Future<SandboxCapabilities> getCapabilities() async =>
-      const SandboxCapabilities.simulated();
-  @override
-  Future<void> loadSandboxUrl({
-    required int viewId,
-    required String url,
-    required String allowedOriginPrefix,
-    required bool allowExternalNetwork,
-  }) async {}
-  @override
-  Future<void> resetToBlank(int viewId) async {}
-  @override
-  Future<void> stopLoading(int viewId) async {}
-  @override
-  Future<bool> terminateRenderer(int viewId) async => true;
-}
+import '../support/shell_test_app.dart';
 
 void main() {
-  Widget buildTestApp({
-    required InMemorySettingsRepository settingsRepo,
-    required _FakeLearningRepository learningRepo,
-  }) {
-    return ProviderScope(
-      overrides: [
-        settingsRepositoryProvider.overrideWithValue(settingsRepo),
-        learningRepositoryProvider.overrideWithValue(learningRepo),
-        sandboxGatewayProvider.overrideWithValue(_FakeSandboxGateway()),
-      ],
-      child: const MaterialApp(home: AppShellScreen()),
-    );
-  }
+  setUpAll(loadRoboto);
+
+  setUp(() {
+    final view = TestWidgetsFlutterBinding.ensureInitialized()
+        .platformDispatcher
+        .implicitView!;
+    view.devicePixelRatio = 1;
+    view.physicalSize = phoneSize;
+    addTearDown(view.reset);
+  });
 
   testWidgets('Onboarding completes via Skip and opens Home Dashboard', (
     tester,
@@ -142,7 +39,7 @@ void main() {
     final settingsRepo = InMemorySettingsRepository(
       const AppSettings(onboardingCompleted: false),
     );
-    final learningRepo = _FakeLearningRepository();
+    final learningRepo = FakeLearningRepository();
 
     await tester.pumpWidget(
       buildTestApp(settingsRepo: settingsRepo, learningRepo: learningRepo),
@@ -167,7 +64,7 @@ void main() {
       final settingsRepo = InMemorySettingsRepository(
         const AppSettings(onboardingCompleted: true),
       );
-      final learningRepo = _FakeLearningRepository();
+      final learningRepo = FakeLearningRepository();
 
       await tester.pumpWidget(
         buildTestApp(settingsRepo: settingsRepo, learningRepo: learningRepo),
@@ -217,7 +114,7 @@ void main() {
     final settingsRepo = InMemorySettingsRepository(
       const AppSettings(onboardingCompleted: true),
     );
-    final learningRepo = _FakeLearningRepository();
+    final learningRepo = FakeLearningRepository();
 
     await tester.pumpWidget(
       buildTestApp(settingsRepo: settingsRepo, learningRepo: learningRepo),
@@ -294,7 +191,7 @@ void main() {
         settingsRepo: InMemorySettingsRepository(
           const AppSettings(onboardingCompleted: true),
         ),
-        learningRepo: _FakeLearningRepository(),
+        learningRepo: FakeLearningRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -302,27 +199,22 @@ void main() {
       tester.element(find.byType(AppShellScreen)),
     ).read(appActionsProvider) as RecordingAppActions;
 
-    Future<void> openDrawerAndTap(String label) async {
+    Future<void> openDrawerAndTap(
+      String label, {
+      bool onSupportPage = false,
+    }) async {
       await tester.tap(find.byTooltip('Open navigation menu'));
       await tester.pumpAndSettle();
-      final item = find.descendant(
-        of: find.byType(Drawer),
-        matching: find.text(label),
-      );
-      await tester.scrollUntilVisible(
-        item,
-        120,
-        scrollable: find
-            .descendant(
-              of: find.byType(Drawer),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      await tester.ensureVisible(item);
-      await tester.pumpAndSettle();
-      await tester.tap(item);
-      await tester.pumpAndSettle();
+      for (final text in [if (onSupportPage) 'Support the app', label]) {
+        final item = find.descendant(
+          of: find.byType(Drawer),
+          matching: find.text(text),
+        );
+        await tester.ensureVisible(item);
+        await tester.pumpAndSettle();
+        await tester.tap(item);
+        await tester.pumpAndSettle();
+      }
     }
 
     await tester.tap(find.byTooltip('Open navigation menu'));
@@ -354,15 +246,15 @@ void main() {
     await openDrawerAndTap('Q&A');
     expect(find.textContaining('Search 36 questions'), findsOneWidget);
 
-    await openDrawerAndTap('Send feedback');
+    await openDrawerAndTap('Send feedback', onSupportPage: true);
     expect(find.text('Help make the app better'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    await openDrawerAndTap('Rate the app');
-    await openDrawerAndTap('Share with friends');
-    await openDrawerAndTap('More apps');
-    await openDrawerAndTap('Check for updates');
+    await openDrawerAndTap('Rate the app', onSupportPage: true);
+    await openDrawerAndTap('Share with friends', onSupportPage: true);
+    await openDrawerAndTap('More apps', onSupportPage: true);
+    await openDrawerAndTap('Check for updates', onSupportPage: true);
     expect(actions.calls, [
       'storeListing',
       'share',
@@ -371,7 +263,7 @@ void main() {
     ]);
     expect(find.textContaining('You have the latest version'), findsOneWidget);
 
-    await openDrawerAndTap('Remove ads');
+    await openDrawerAndTap('Remove ads', onSupportPage: true);
     expect(find.text('JS Lab Pro'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -385,7 +277,7 @@ void main() {
       final settingsRepo = InMemorySettingsRepository(
         const AppSettings(onboardingCompleted: true),
       );
-      final learningRepo = _FakeLearningRepository();
+      final learningRepo = FakeLearningRepository();
 
       await tester.pumpWidget(
         buildTestApp(settingsRepo: settingsRepo, learningRepo: learningRepo),
@@ -484,7 +376,7 @@ void main() {
       await tester.pumpWidget(
         buildTestApp(
           settingsRepo: settingsRepo,
-          learningRepo: _FakeLearningRepository(),
+          learningRepo: FakeLearningRepository(),
         ),
       );
       await tester.pumpAndSettle();
@@ -512,7 +404,7 @@ void main() {
     await tester.pumpWidget(
       buildTestApp(
         settingsRepo: settingsRepo,
-        learningRepo: _FakeLearningRepository(),
+        learningRepo: FakeLearningRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -554,7 +446,7 @@ void main() {
     tester,
   ) async {
     final lesson = lessonById('l6_storage_cookies')!;
-    final learningRepo = _FakeLearningRepository()
+    final learningRepo = FakeLearningRepository()
       // A saved prediction unlocks the stages after Predict, as on a device.
       ..attempts.add(
         AssessmentAttemptRecord(
@@ -574,7 +466,7 @@ void main() {
       ProviderScope(
         overrides: [
           learningRepositoryProvider.overrideWithValue(learningRepo),
-          sandboxGatewayProvider.overrideWithValue(_FakeSandboxGateway()),
+          sandboxGatewayProvider.overrideWithValue(FakeSandboxGateway()),
         ],
         child: MaterialApp(home: LessonScreen(lesson: lesson)),
       ),

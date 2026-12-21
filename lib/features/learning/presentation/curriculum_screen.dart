@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/learning_repository.dart';
 import '../../../core/theme/app_theme.dart';
+import '../application/curriculum_request.dart';
 import '../data/curriculum_catalog.dart';
 import '../domain/curriculum_models.dart';
 import '../domain/lesson_search.dart';
@@ -57,6 +58,10 @@ class _MessageRow extends _Row {
 
 class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
   final _searchController = TextEditingController();
+  final _searchFocus = FocusNode();
+  final _scrollController = ScrollController();
+  final _requestedLevelKey = GlobalKey();
+  CurriculumLevel? _requestedLevel;
   Map<String, LessonProgressRecord> _progress = {};
   final Set<CurriculumLevel> _expanded = {};
   bool _expandedInitialized = false;
@@ -76,11 +81,70 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
   void initState() {
     super.initState();
     _loadProgress();
+    final pending = ref.read(curriculumRequestProvider);
+    if (pending != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _handleRequest(pending);
+      });
+    }
+  }
+
+  /// Shows what the sidebar asked for: one open level, or the search field.
+  void _handleRequest(CurriculumRequest request) {
+    ref.read(curriculumRequestProvider.notifier).consumed(request.serial);
+    final level = request.level;
+    if (level != null) {
+      _searchController.clear();
+      setState(() {
+        _query = '';
+        _requestedLevel = level;
+        _expandedInitialized = true;
+        _expanded
+          ..clear()
+          ..add(level);
+      });
+    }
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      level == null ? _searchFocus.requestFocus() : _revealRequestedLevel();
+    });
+  }
+
+  /// The list is built lazily, so step down until the level's row exists.
+  void _revealRequestedLevel([int attemptsLeft = 12]) {
+    if (!mounted || !_scrollController.hasClients) return;
+    final row = _requestedLevelKey.currentContext;
+    if (row != null) {
+      Scrollable.ensureVisible(
+        row,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+      );
+      return;
+    }
+    final position = _scrollController.position;
+    if (attemptsLeft == 0 || position.pixels >= position.maxScrollExtent) {
+      return;
+    }
+    _scrollController.jumpTo(
+      (position.pixels + position.viewportDimension).clamp(
+        0,
+        position.maxScrollExtent,
+      ),
+    );
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _revealRequestedLevel(attemptsLeft - 1),
+    );
   }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _searchFocus.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -169,10 +233,14 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(curriculumRequestProvider, (_, request) {
+      if (request != null) _handleRequest(request);
+    });
     final rows = _rows();
     return RefreshIndicator(
       onRefresh: _loadProgress,
       child: ListView.builder(
+        controller: _scrollController,
         padding: const EdgeInsets.all(16),
         itemCount: rows.length,
         itemBuilder: (context, index) => _buildRow(context, rows[index]),
@@ -234,6 +302,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
           padding: const EdgeInsets.only(top: 12, bottom: 4),
           child: TextField(
             controller: _searchController,
+            focusNode: _searchFocus,
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.search),
@@ -271,6 +340,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
         final done = lessons.where(_isCompleted).length;
         final banner = theme.appBarTheme.backgroundColor ?? colors.primary;
         return Padding(
+          key: level == _requestedLevel ? _requestedLevelKey : null,
           padding: const EdgeInsets.only(top: 14),
           child: Material(
             color: banner,

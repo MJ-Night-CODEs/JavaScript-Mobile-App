@@ -9,6 +9,7 @@ import '../../engagement/application/engagement_controller.dart';
 import '../../feedback/presentation/feedback_screen.dart';
 import '../../home/application/home_dashboard_controller.dart';
 import '../../home/presentation/home_dashboard_screen.dart';
+import '../../learning/application/curriculum_request.dart';
 import '../../learning/data/curriculum_catalog.dart';
 import '../../learning/domain/curriculum_models.dart';
 import '../../learning/presentation/curriculum_screen.dart';
@@ -26,52 +27,13 @@ import '../../sandbox_prototype/presentation/prototype_lab_screen.dart';
 import '../../settings/application/settings_controller.dart';
 import '../../settings/presentation/about_privacy_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
+import '../domain/app_destination.dart';
+import 'glass/glass_style.dart';
+import 'glass_sidebar_panel.dart';
+import 'glass_sidebar_rail.dart';
 
-/// Top-level screens, in IndexedStack order.
-enum AppDestination {
-  home(
-    'Dashboard',
-    Icons.dashboard_outlined,
-    Icons.dashboard,
-    showsBanner: true,
-  ),
-  learning(
-    'Curriculum',
-    Icons.school_outlined,
-    Icons.school,
-    showsBanner: true,
-  ),
-  sandboxPrototype('JS Compiler', Icons.code, Icons.code),
-  quiz('Quiz', Icons.quiz_outlined, Icons.quiz, showsBanner: true),
-  qa('Q&A', Icons.forum_outlined, Icons.forum, showsBanner: true),
-  programs(
-    'Programs',
-    Icons.integration_instructions_outlined,
-    Icons.integration_instructions,
-    showsBanner: true,
-  ),
-  settings('Settings', Icons.settings_outlined, Icons.settings),
-  aboutPrivacy('About & Privacy', Icons.info_outline, Icons.info);
-
-  const AppDestination(
-    this.label,
-    this.icon,
-    this.selectedIcon, {
-    this.showsBanner = false,
-  });
-
-  final String label;
-  final IconData icon;
-  final IconData selectedIcon;
-
-  /// Browsing screens may show a small banner ad (never lessons, the
-  /// compiler or settings).
-  final bool showsBanner;
-
-  int get tabIndex => index;
-}
-
-/// Top-level Material 3 shell providing the expandable Navigation Drawer,
+/// Top-level Material 3 shell providing the glass sidebar (a drawer on phones,
+/// an expanding icon bar on wide screens),
 /// toolbar theme toggle, state preservation, onboarding gate, and back routing.
 class AppShellScreen extends ConsumerStatefulWidget {
   const AppShellScreen({super.key});
@@ -85,6 +47,15 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
   late final AppLifecycleListener _lifecycleListener;
   AppDestination _destination = AppDestination.home;
   bool _replayingOnboarding = false;
+
+  /// Screens at least this wide get the icon bar instead of the drawer.
+  static const double _wideBreakpoint = 600;
+
+  bool _drawerOpen = false;
+  bool _levelsOpen = false;
+
+  /// Present while the icon bar is expanded, so Back collapses it.
+  LocalHistoryEntry? _expandedEntry;
 
   /// Destinations built so far. Tabs are created the first time they are
   /// shown and then kept alive by the IndexedStack, so cold start only pays for
@@ -139,28 +110,53 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
     _selectDestination(AppDestination.sandboxPrototype);
   }
 
-  void _closeDrawer() {
-    if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {
-      Navigator.of(context).pop();
+  void _closeSidebar() {
+    _scaffoldKey.currentState?.closeDrawer();
+    _expandedEntry?.remove();
+  }
+
+  void _setExpanded(bool expanded) {
+    if (!expanded) {
+      _expandedEntry?.remove();
+      return;
     }
+    if (_expandedEntry != null) return;
+    final entry = LocalHistoryEntry(
+      onRemove: () {
+        _expandedEntry = null;
+        if (mounted) setState(() {});
+      },
+    );
+    setState(() => _expandedEntry = entry);
+    ModalRoute.of(context)?.addLocalHistoryEntry(entry);
+  }
+
+  void _openLevel(CurriculumLevel level) {
+    ref.read(curriculumRequestProvider.notifier).openLevel(level);
+    _selectDestination(AppDestination.learning);
+  }
+
+  void _openLessonSearch() {
+    ref.read(curriculumRequestProvider.notifier).openSearch();
+    _selectDestination(AppDestination.learning);
   }
 
   void _openGoPro() {
-    _closeDrawer();
+    _closeSidebar();
     Navigator.of(
       context,
     ).push<void>(MaterialPageRoute<void>(builder: (_) => const GoProScreen()));
   }
 
   void _openFeedback() {
-    _closeDrawer();
+    _closeSidebar();
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(builder: (_) => const FeedbackScreen()),
     );
   }
 
-  void _drawerAction(Future<void> Function(BuildContext) action) {
-    _closeDrawer();
+  void _sidebarAction(Future<void> Function(BuildContext) action) {
+    _closeSidebar();
     unawaited(action(context));
   }
 
@@ -211,9 +207,7 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
       _destination = next;
       _builtDestinations.add(next);
     });
-    if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {
-      Navigator.of(context).pop();
-    }
+    _closeSidebar();
   }
 
   Widget _buildDestination(AppDestination destination) {
@@ -279,13 +273,51 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
       ThemeMode.dark => 'Theme: Dark',
     };
 
+    final wide = MediaQuery.sizeOf(context).width >= _wideBreakpoint;
+    // A menu left open while the phone turns stays usable until it is closed.
+    final showRail = wide && !_drawerOpen;
+    if (!wide && _expandedEntry != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _expandedEntry?.remove();
+      });
+    }
+    final expanded = showRail && _expandedEntry != null;
+    final glass = GlassStyle.of(context);
+    final settings = ref.read(settingsControllerProvider.notifier);
+    final data = SidebarData(
+      current: _destination,
+      levelsOpen: _levelsOpen,
+      completedCount: dashState.completedLessonsCount,
+      averageMastery: dashState.averageMastery,
+    );
+    final actions = SidebarActions(
+      onSelect: _selectDestination,
+      onOpenLevel: _openLevel,
+      onSearch: _openLessonSearch,
+      onToggleLevels: () => setState(() => _levelsOpen = !_levelsOpen),
+      onNightMode: (night) =>
+          settings.setThemeMode(night ? ThemeMode.dark : ThemeMode.light),
+      onReplayOnboarding: () {
+        _closeSidebar();
+        setState(() => _replayingOnboarding = true);
+      },
+      onGoPro: _openGoPro,
+      onRate: () => _sidebarAction((c) => AppActionHandlers.rate(c, ref)),
+      onFeedback: _openFeedback,
+      onShare: () => _sidebarAction((_) => AppActionHandlers.share(ref)),
+      onMoreApps: () =>
+          _sidebarAction((c) => AppActionHandlers.moreApps(c, ref)),
+      onCheckUpdates: () =>
+          _sidebarAction((c) => AppActionHandlers.checkForUpdates(c, ref)),
+    );
+
     return PopScope(
-      canPop:
-          _destination == AppDestination.home &&
-          !(_scaffoldKey.currentState?.isDrawerOpen ?? false),
+      canPop: _destination == AppDestination.home && !_drawerOpen && !expanded,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {
+        // The open menu and its second page are local history entries, so
+        // popping closes the topmost one.
+        if (ModalRoute.of(context)?.willHandlePopInternally ?? false) {
           Navigator.of(context).pop();
           return;
         }
@@ -301,409 +333,101 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
             IconButton(
               tooltip: themeLabel,
               icon: Icon(themeIcon),
-              onPressed: () => ref
-                  .read(settingsControllerProvider.notifier)
-                  .cycleThemeMode(),
+              onPressed: settings.cycleThemeMode,
             ),
           ],
         ),
-        drawer: _AppNavigationDrawer(
-          current: _destination,
-          completedCount: dashState.completedLessonsCount,
-          averageMastery: dashState.averageMastery,
-          themeMode: themeMode,
-          onSelect: _selectDestination,
-          onCycleTheme: () =>
-              ref.read(settingsControllerProvider.notifier).cycleThemeMode(),
-          onReplayOnboarding: () {
-            _closeDrawer();
-            setState(() => _replayingOnboarding = true);
-          },
-          onGoPro: _openGoPro,
-          onRate: () => _drawerAction((c) => AppActionHandlers.rate(c, ref)),
-          onFeedback: _openFeedback,
-          onShare: () => _drawerAction((_) => AppActionHandlers.share(ref)),
-          onMoreApps: () =>
-              _drawerAction((c) => AppActionHandlers.moreApps(c, ref)),
-          onCheckUpdates: () =>
-              _drawerAction((c) => AppActionHandlers.checkForUpdates(c, ref)),
-        ),
-        body: Column(
+        drawerScrimColor: glass.scrim,
+        onDrawerChanged: (open) => setState(() => _drawerOpen = open),
+        drawer: showRail
+            ? null
+            : GlassSidebarDrawer(
+                data: data,
+                actions: actions,
+                onClose: _closeSidebar,
+              ),
+        body: Stack(
           children: [
-            Expanded(
-              child: IndexedStack(
-                index: _destination.tabIndex,
-                children: [
-                  for (final destination in AppDestination.values)
-                    _builtDestinations.contains(destination)
-                        ? _buildDestination(destination)
-                        : const SizedBox.shrink(),
-                ],
+            if (showRail)
+              const Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                width: 160,
+                child: GlassRailBackdrop(),
+              ),
+            // Keyed so the pages and the bar keep their state when their
+            // neighbours come and go.
+            Positioned.fill(
+              key: const ValueKey('pages'),
+              child: SafeArea(
+                left: showRail,
+                top: false,
+                right: false,
+                bottom: false,
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    left: showRail ? GlassSidebarRail.reservedWidth : 0,
+                  ),
+                  child: _buildPages(adsReady),
+                ),
               ),
             ),
-            // Kept alive while hidden so switching tabs does not request a
-            // new ad every time.
-            if (adsReady)
-              Offstage(
-                offstage: !_destination.showsBanner,
-                child: const AdBannerSlot(),
+            if (expanded)
+              Positioned.fill(
+                key: const ValueKey('scrim'),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  onTap: () => _setExpanded(false),
+                  child: ColoredBox(color: glass.scrim),
+                ),
+              ),
+            if (showRail)
+              Positioned(
+                key: const ValueKey('rail'),
+                left: 0,
+                top: 0,
+                bottom: 0,
+                child: SafeArea(
+                  top: false,
+                  right: false,
+                  child: GlassSidebarRail(
+                    data: data,
+                    actions: actions,
+                    expanded: expanded,
+                    onExpandedChanged: _setExpanded,
+                  ),
+                ),
               ),
           ],
         ),
       ),
     );
   }
-}
 
-class _AppNavigationDrawer extends ConsumerWidget {
-  const _AppNavigationDrawer({
-    required this.current,
-    required this.completedCount,
-    required this.averageMastery,
-    required this.themeMode,
-    required this.onSelect,
-    required this.onCycleTheme,
-    required this.onReplayOnboarding,
-    required this.onGoPro,
-    required this.onRate,
-    required this.onFeedback,
-    required this.onShare,
-    required this.onMoreApps,
-    required this.onCheckUpdates,
-  });
-
-  final AppDestination current;
-  final int completedCount;
-  final double averageMastery;
-  final ThemeMode themeMode;
-  final ValueChanged<AppDestination> onSelect;
-  final VoidCallback onCycleTheme;
-  final VoidCallback onReplayOnboarding;
-  final VoidCallback onGoPro;
-  final VoidCallback onRate;
-  final VoidCallback onFeedback;
-  final VoidCallback onShare;
-  final VoidCallback onMoreApps;
-  final VoidCallback onCheckUpdates;
-
-  static const _learn = [
-    AppDestination.home,
-    AppDestination.learning,
-    AppDestination.sandboxPrototype,
-  ];
-  static const _practice = [
-    AppDestination.quiz,
-    AppDestination.qa,
-    AppDestination.programs,
-  ];
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-    final headerColor =
-        theme.appBarTheme.backgroundColor ?? theme.colorScheme.primary;
-    final isPro = ref.watch(premiumProvider.select((s) => s.isPremium));
-    final today = ref.watch(clockProvider)();
-    final streak = ref.watch(
-      engagementProvider.select((s) => s.currentStreak(today)),
-    );
-
-    final actionStyle = textTheme.titleMedium?.copyWith(
-      fontWeight: FontWeight.w600,
-    );
-    Widget tile(AppDestination destination) => _DrawerDestinationTile(
-      destination: destination,
-      current: current,
-      onTap: () => onSelect(destination),
-    );
-
-    return Drawer(
-      child: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                Container(
-                  color: headerColor,
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    MediaQuery.paddingOf(context).top + 20,
-                    16,
-                    16,
-                  ),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 60,
-                        height: 60,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.25),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          'JS',
-                          style: textTheme.titleLarge?.copyWith(
-                            color: headerColor,
-                            fontWeight: FontWeight.w900,
-                            fontFamily: 'monospace',
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              'JS First Principles',
-                              textAlign: TextAlign.center,
-                              style: textTheme.headlineSmall?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                          if (isPro) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.amber,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Text(
-                                'PRO',
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Offline JS & DOM Lab',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: Colors.white70,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: averageMastery,
-                          minHeight: 6,
-                          color: Colors.white,
-                          backgroundColor: Colors.white24,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              '$completedCount lessons • ${(averageMastery * 100).round()}% mastery',
-                              style: textTheme.labelSmall?.copyWith(
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.local_fire_department,
-                                  color: Colors.amber,
-                                  size: 16,
-                                ),
-                                const SizedBox(width: 3),
-                                Text(
-                                  streak == 1 ? '1 day' : '$streak days',
-                                  style: textTheme.labelSmall?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const _DrawerSection('Learn'),
-                for (final destination in _learn) tile(destination),
-                const _DrawerSection('Practice'),
-                for (final destination in _practice) tile(destination),
-                const _DrawerSection('Support the app'),
-                ListTile(
-                  leading: Icon(
-                    isPro ? Icons.workspace_premium : Icons.block,
-                    color: Colors.amber.shade800,
-                  ),
-                  titleTextStyle: actionStyle,
-                  title: Text(isPro ? 'JS Lab Pro' : 'Remove ads'),
-                  subtitle: Text(
-                    isPro ? 'Thank you for your support!' : 'One-time purchase',
-                  ),
-                  onTap: onGoPro,
-                ),
-                ListTile(
-                  leading: const Icon(Icons.star_rate_outlined),
-                  titleTextStyle: actionStyle,
-                  title: const Text('Rate the app'),
-                  onTap: onRate,
-                ),
-                ListTile(
-                  leading: const Icon(Icons.feedback_outlined),
-                  titleTextStyle: actionStyle,
-                  title: const Text('Send feedback'),
-                  onTap: onFeedback,
-                ),
-                ListTile(
-                  leading: const Icon(Icons.share_outlined),
-                  titleTextStyle: actionStyle,
-                  title: const Text('Share with friends'),
-                  onTap: onShare,
-                ),
-                ListTile(
-                  leading: const Icon(Icons.apps),
-                  titleTextStyle: actionStyle,
-                  title: const Text('More apps'),
-                  onTap: onMoreApps,
-                ),
-                const _DrawerSection('App'),
-                ListTile(
-                  leading: const Icon(Icons.system_update_outlined),
-                  titleTextStyle: actionStyle,
-                  title: const Text('Check for updates'),
-                  onTap: onCheckUpdates,
-                ),
-                tile(AppDestination.settings),
-                tile(AppDestination.aboutPrivacy),
-                ListTile(
-                  leading: const Icon(Icons.replay_outlined),
-                  titleTextStyle: actionStyle,
-                  title: const Text('Replay Onboarding'),
-                  onTap: onReplayOnboarding,
-                ),
-                ListTile(
-                  leading: Icon(switch (themeMode) {
-                    ThemeMode.system => Icons.brightness_auto,
-                    ThemeMode.light => Icons.light_mode,
-                    ThemeMode.dark => Icons.dark_mode,
-                  }),
-                  title: Text(
-                    'Theme: ${switch (themeMode) {
-                      ThemeMode.system => 'System',
-                      ThemeMode.light => 'Light',
-                      ThemeMode.dark => 'Dark',
-                    }}',
-                  ),
-                  subtitle: const Text('Tap to cycle Light / Dark / System'),
-                  onTap: onCycleTheme,
-                ),
-                const SizedBox(height: 8),
-              ],
-            ),
+  Widget _buildPages(bool adsReady) {
+    return Column(
+      children: [
+        Expanded(
+          child: IndexedStack(
+            index: _destination.tabIndex,
+            children: [
+              for (final destination in AppDestination.values)
+                _builtDestinations.contains(destination)
+                    ? _buildDestination(destination)
+                    : const SizedBox.shrink(),
+            ],
           ),
-          const Divider(height: 1),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Lessons work offline • Progress stays on this device',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DrawerSection extends StatelessWidget {
-  const _DrawerSection(this.title);
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      child: Text(
-        title.toUpperCase(),
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: theme.colorScheme.primary,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 1.1,
         ),
-      ),
-    );
-  }
-}
-
-class _DrawerDestinationTile extends StatelessWidget {
-  const _DrawerDestinationTile({
-    required this.destination,
-    required this.current,
-    required this.onTap,
-  });
-
-  final AppDestination destination;
-  final AppDestination current;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final isSelected = destination == current;
-    final colors = Theme.of(context).colorScheme;
-    return ListTile(
-      selected: isSelected,
-      selectedTileColor: colors.secondaryContainer,
-      selectedColor: colors.onSecondaryContainer,
-      minVerticalPadding: 10,
-      titleTextStyle: Theme.of(context).textTheme.titleMedium
-          ?.copyWith(fontWeight: FontWeight.w600),
-      leading: Icon(isSelected ? destination.selectedIcon : destination.icon),
-      title: Text(destination.label),
-      onTap: onTap,
+        // Kept alive while hidden so switching tabs does not request a new ad
+        // every time.
+        if (adsReady)
+          Offstage(
+            offstage: !_destination.showsBanner,
+            child: const AdBannerSlot(),
+          ),
+      ],
     );
   }
 }
