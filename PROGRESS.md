@@ -745,6 +745,13 @@ the glow behind the icon bar, a stray back arrow while the bar was expanded,
 too few icons on a sideways phone, and "Curriculum" breaking mid-word at 2x
 text (this last fix is covered by a test, not rechecked on an emulator).
 
-Not verified: smoothness of the blur on a real phone. Emulator frame rates say
-little about it; check on the Pixel 3a. On the Android 9 emulator the test ad
-loaded but its picture stayed blank.
+Pixel 3a (release build): the live blur took about 21 ms to draw per frame,
+over the 16 ms budget, and 33% of frames were late (130 of 392 over 18 sidebar
+movements). The glass now blurs one small snapshot of the page when the menu
+opens and refreshes it when the theme or screen size changes: 5% late (27 of
+499), none at 50 ms. The page is a scaffold of its own so the snapshot leaves
+the menu out. Checked after that change: Dashboard, compiler and night mode on
+the Pixel, and the tablet emulator both ways.
+
+Known: on the Android 9 emulator the test ad loaded but its picture stayed
+blank.
