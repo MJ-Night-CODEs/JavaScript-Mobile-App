@@ -123,12 +123,13 @@ class PlaygroundWorkspace {
     String? templateId,
     Map<String, String>? files,
     String? activeFile,
+    String? title,
   }) {
     return PlaygroundWorkspace(
       templateId: templateId ?? this.templateId,
       files: files ?? this.files,
       activeFile: activeFile ?? this.activeFile,
-      title: title,
+      title: title ?? this.title,
     );
   }
 

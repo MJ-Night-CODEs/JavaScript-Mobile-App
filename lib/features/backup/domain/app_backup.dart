@@ -39,7 +39,12 @@ class AppBackup {
 
   /// Preference groups that belong to the learner. Purchases are left out:
   /// Google Play restores those, and a file must not unlock them.
-  static const preferencePrefixes = ['settings.', 'engagement.', 'compiler.'];
+  static const preferencePrefixes = [
+    'settings.',
+    'engagement.',
+    'compiler.',
+    'guided.',
+  ];
 
   static bool isBackedUpPreference(String key) =>
       preferencePrefixes.any(key.startsWith);

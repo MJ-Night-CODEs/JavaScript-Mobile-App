@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../guided_projects/presentation/guided_projects_screen.dart';
 import '../../inside_js/presentation/inside_js_screen.dart';
 import '../../../core/lifecycle/autosave_coordinator.dart';
 import '../../app_actions/presentation/app_action_handlers.dart';
@@ -233,6 +234,7 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
       AppDestination.quiz => const QuizHomeScreen(),
       AppDestination.qa => const QaScreen(),
       AppDestination.programs => const ProgramsScreen(),
+      AppDestination.projects => const GuidedProjectsScreen(),
       AppDestination.sandboxPrototype => const PrototypeLabScreen(
         embedded: true,
       ),

@@ -1,6 +1,7 @@
 import '../../backup/data/backup_files.dart';
 import '../../backup/data/backup_service.dart';
 import '../../engagement/application/engagement_controller.dart';
+import '../../guided_projects/application/guided_progress.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -500,10 +501,11 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _backUp(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final text = await ref.read(backupServiceProvider).export();
+      final service = ref.read(backupServiceProvider);
+      final text = await service.export();
       final saved = await ref
           .read(backupFilesProvider)
-          .save(backupFileName(DateTime.now()), text);
+          .save(service.fileName(), text);
       if (!saved) return;
       messenger.showSnackBar(
         const SnackBar(
@@ -548,6 +550,7 @@ class SettingsScreen extends ConsumerWidget {
       final summary = await ref.read(backupServiceProvider).restore(text);
       await ref.read(settingsControllerProvider.notifier).reload();
       await ref.read(engagementProvider.notifier).reload();
+      await ref.read(guidedProgressProvider.notifier).reload();
       ref.invalidate(storageStatsProvider);
       onDataChanged();
       messenger.showSnackBar(

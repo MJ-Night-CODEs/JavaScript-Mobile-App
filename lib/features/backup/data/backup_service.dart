@@ -91,6 +91,10 @@ class BackupService {
   final BackupTables tables;
   final DateTime Function() _clock;
 
+  /// The name to save a backup made now under, from the same clock as the
+  /// backup's own date.
+  String fileName() => backupFileName(_clock());
+
   Future<String> export() async {
     final prefs = await SharedPreferences.getInstance();
     return AppBackup(

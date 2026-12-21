@@ -24,6 +24,12 @@ enum AppDestination {
     Icons.integration_instructions,
     showsBanner: true,
   ),
+  projects(
+    'Projects',
+    Icons.construction_outlined,
+    Icons.construction,
+    showsBanner: true,
+  ),
   settings('Settings', Icons.settings_outlined, Icons.settings),
   aboutPrivacy('About & Privacy', Icons.info_outline, Icons.info);
 

@@ -98,8 +98,83 @@ class SandboxBehavioralCodeRunner implements BehavioralCodeRunner {
       ],
     );
 
+    return _runHarness(project, tests, clearConsole: false);
+  }
+
+  /// Runs [tests] in a page made from the learner's own files, for guided
+  /// project checks. Local storage starts empty and [setup] runs before the
+  /// learner's code, so every check starts from the same state.
+  Future<List<BehavioralTestCaseResult>> runPageTests({
+    required String html,
+    required String css,
+    required String learnerJs,
+    required List<BehavioralTestCase> tests,
+    String setup = '',
+  }) async {
+    final attached = await _ref
+        .read(sandboxWatchdogProvider.notifier)
+        .waitUntilAttached();
+    if (!attached) {
+      return [
+        const BehavioralTestCaseResult(
+          description: 'Sandbox Runtime Check',
+          passed: false,
+          detail: 'The JS Compiler is still starting. Try again in a moment.',
+        ),
+      ];
+    }
+    final project = VirtualProject(
+      // A compiler_ id, so the preview does not label it as a lesson run.
+      id: 'compiler_project_check',
+      name: 'Project check',
+      useEsModules: false,
+      files: [
+        VirtualFile(
+          path: 'index.html',
+          type: VirtualFileType.html,
+          content: html,
+        ),
+        VirtualFile(
+          path: 'styles.css',
+          type: VirtualFileType.css,
+          content: css,
+        ),
+        VirtualFile(
+          path: 'main.js',
+          type: VirtualFileType.javascript,
+          content: buildPageCheckScript(
+            learnerJs: learnerJs,
+            tests: tests,
+            setup: setup,
+          ),
+        ),
+      ],
+    );
+    // A clear console means no result from an earlier check can be read.
+    return _runHarness(project, tests, clearConsole: true);
+  }
+
+  /// The script for [runPageTests]: empty storage, [setup], the learner's
+  /// code, then the checks.
+  static String buildPageCheckScript({
+    required String learnerJs,
+    required List<BehavioralTestCase> tests,
+    String setup = '',
+  }) {
+    return buildBehavioralHarnessScript(
+      learnerCode:
+          'try { localStorage.clear(); } catch (_) {}\n$setup\n$learnerJs',
+      tests: tests,
+    );
+  }
+
+  Future<List<BehavioralTestCaseResult>> _runHarness(
+    VirtualProject project,
+    List<BehavioralTestCase> tests, {
+    required bool clearConsole,
+  }) async {
     final controller = _ref.read(sandboxWatchdogProvider.notifier);
-    await controller.runProject(project, clearConsoleBeforeRun: false);
+    await controller.runProject(project, clearConsoleBeforeRun: clearConsole);
 
     // Poll briefly for the `__JSLAB_ASSESSMENT__:` marker emitted via console/bridge.
     final deadline = DateTime.now().add(const Duration(seconds: 4));

@@ -293,6 +293,7 @@ class _IconBar extends ConsumerWidget {
                   destination(AppDestination.quiz),
                   destination(AppDestination.qa),
                   destination(AppDestination.programs),
+                  destination(AppDestination.projects),
                   divider,
                   button(Icons.favorite_outline, 'Support the app', onSupport),
                   destination(AppDestination.settings),

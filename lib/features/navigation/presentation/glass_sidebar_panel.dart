@@ -432,6 +432,7 @@ class _MenuPage extends ConsumerWidget {
         row(AppDestination.quiz),
         row(AppDestination.qa),
         row(AppDestination.programs),
+        row(AppDestination.projects),
         Divider(height: 17, color: style.divider),
         SidebarRow(
           icon: Icons.favorite_outline,

@@ -5,6 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../guided_projects/data/guided_project_library.dart';
+import '../../guided_projects/domain/guided_project.dart';
+import '../../guided_projects/domain/guided_workspace.dart';
+import '../../guided_projects/presentation/guided_step_bar.dart';
 import '../../sandbox/application/sandbox_watchdog_controller.dart';
 import '../../sandbox/domain/virtual_file.dart';
 import '../../sandbox/presentation/sandbox_webview_widget.dart';
@@ -135,6 +139,19 @@ class _PrototypeLabScreenState extends ConsumerState<PrototypeLabScreen> {
         if (mounted) _run();
       });
     }
+  }
+
+  /// What Reset goes back to: a guided step's starting code, or the
+  /// workspace's template.
+  PlaygroundWorkspace _resetOf(PlaygroundWorkspace workspace) {
+    final step = GuidedStepRef.parse(workspace.templateId);
+    final project = step == null ? null : guidedProjectById(step.projectId);
+    if (step != null && project != null && step.step < project.steps.length) {
+      return workspaceForStep(project, step.step);
+    }
+    return PlaygroundWorkspace.fromTemplate(
+      playgroundTemplateById(workspace.templateId),
+    );
   }
 
   void _replaceWorkspace(PlaygroundWorkspace workspace) {
@@ -512,6 +529,9 @@ class _PrototypeLabScreenState extends ConsumerState<PrototypeLabScreen> {
     final errorCount = sandbox.logs
         .where((l) => l.severity == SandboxLogSeverity.error)
         .length;
+    final guidedStep = workspace == null
+        ? null
+        : GuidedStepRef.parse(workspace.templateId);
 
     final body = Column(
       children: [
@@ -535,16 +555,19 @@ class _PrototypeLabScreenState extends ConsumerState<PrototypeLabScreen> {
             _MenuAction.newFile => _addFile(),
             _MenuAction.copy => _copyActiveFile(),
             _MenuAction.reset =>
-              workspace == null
-                  ? null
-                  : _replaceWorkspace(
-                      PlaygroundWorkspace.fromTemplate(
-                        playgroundTemplateById(workspace.templateId),
-                      ),
-                    ),
+              workspace == null ? null : _replaceWorkspace(_resetOf(workspace)),
             _MenuAction.engine => _showEngineInfo(sandbox),
           },
         ),
+        if (guidedStep != null)
+          GuidedStepBar(
+            key: ValueKey(guidedStep),
+            stepRef: guidedStep,
+            snapshot: () => _synced(_workspace!),
+            onChecked: () {
+              if (mounted) _run();
+            },
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
           child: SegmentedButton<_Tab>(
