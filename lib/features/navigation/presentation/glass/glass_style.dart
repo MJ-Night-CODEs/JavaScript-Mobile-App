@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 /// Colors and blur for the frosted glass sidebar.
@@ -79,4 +80,32 @@ class GlassStyle {
   /// Dims the page while the panel is open.
   final Color scrim;
   final double blurSigma;
+
+  @override
+  bool operator ==(Object other) =>
+      other is GlassStyle &&
+      listEquals(other.tint, tint) &&
+      other.border == border &&
+      other.text == text &&
+      other.mutedText == mutedText &&
+      other.pill == pill &&
+      other.pillBorder == pillBorder &&
+      other.selectedText == selectedText &&
+      other.divider == divider &&
+      other.scrim == scrim &&
+      other.blurSigma == blurSigma;
+
+  @override
+  int get hashCode => Object.hash(
+    Object.hashAll(tint),
+    border,
+    text,
+    mutedText,
+    pill,
+    pillBorder,
+    selectedText,
+    divider,
+    scrim,
+    blurSigma,
+  );
 }

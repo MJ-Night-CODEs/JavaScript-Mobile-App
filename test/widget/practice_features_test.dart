@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:js_first_principles_dom_lab/core/theme/app_theme.dart';
 import 'package:js_first_principles_dom_lab/features/engagement/application/engagement_controller.dart';
 import 'package:js_first_principles_dom_lab/features/engagement/data/engagement_store.dart';
 import 'package:js_first_principles_dom_lab/features/programs/data/program_library.dart';
@@ -167,5 +168,38 @@ void main() {
       findsNWidgets(cards.evaluate().length),
     );
     expect(find.text('What is a closure?'), findsNothing);
+  });
+
+  testWidgets('the Q&A run button is quieter than the main button', (
+    tester,
+  ) async {
+    final container = _container();
+    final theme = AppTheme.light();
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: theme,
+          home: const Scaffold(body: QaScreen()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'closure');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('What is a closure?'));
+    await tester.pumpAndSettle();
+    final fill = tester
+        .widget<Material>(
+          find
+              .ancestor(
+                of: find.text('Run in JS Compiler'),
+                matching: find.byType(Material),
+              )
+              .first,
+        )
+        .color;
+    // The tangerine accent marks only the main next step on a page.
+    expect(fill, theme.colorScheme.secondaryContainer);
   });
 }

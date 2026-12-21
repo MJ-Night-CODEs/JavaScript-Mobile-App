@@ -42,15 +42,18 @@ class StatGroup extends StatelessWidget {
   static const _padding = 12.0;
 
   double _widestWord(BuildContext context, String text, TextStyle? style) {
+    final painter = TextPainter(
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+    );
     var widest = 0.0;
     for (final word in text.split(' ')) {
-      final painter = TextPainter(
-        text: TextSpan(text: word, style: style),
-        textScaler: MediaQuery.textScalerOf(context),
-        textDirection: Directionality.of(context),
-      )..layout();
+      painter
+        ..text = TextSpan(text: word, style: style)
+        ..layout();
       if (painter.width > widest) widest = painter.width;
     }
+    painter.dispose();
     return widest;
   }
 

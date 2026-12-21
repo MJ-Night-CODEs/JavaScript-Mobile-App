@@ -5,6 +5,7 @@ import 'package:js_first_principles_dom_lab/features/app_actions/data/app_action
 import 'package:js_first_principles_dom_lab/features/learning/data/curriculum_catalog.dart';
 import 'package:js_first_principles_dom_lab/features/learning/domain/curriculum_models.dart';
 import 'package:js_first_principles_dom_lab/features/navigation/presentation/app_shell_screen.dart';
+import 'package:js_first_principles_dom_lab/features/navigation/presentation/glass/glass_backdrop.dart';
 import 'package:js_first_principles_dom_lab/features/navigation/presentation/glass_sidebar_panel.dart';
 import 'package:js_first_principles_dom_lab/features/navigation/presentation/glass_sidebar_rail.dart';
 import 'package:js_first_principles_dom_lab/features/settings/data/settings_repository.dart';
@@ -34,6 +35,7 @@ void main() {
     Size size, {
     double textScale = 1,
     bool disableAnimations = false,
+    bool themeFromSettings = false,
   }) async {
     useScreen(tester, size);
     await tester.pumpWidget(
@@ -41,6 +43,7 @@ void main() {
         settingsRepo: settings,
         textScale: textScale,
         disableAnimations: disableAnimations,
+        themeFromSettings: themeFromSettings,
       ),
     );
     await tester.pumpAndSettle();
@@ -148,6 +151,36 @@ void main() {
       expect(inPanel(find.byType(Switch)), findsOneWidget);
       await tapInPanel(tester, find.text('Night mode'));
       expect((await settings.load()).themeMode, ThemeMode.dark);
+    });
+
+    testWidgets('Night mode blurs the page again once, not every frame', (
+      tester,
+    ) async {
+      await pumpApp(tester, phoneSize, themeFromSettings: true);
+      await openMenu(tester);
+      final row = inPanel(find.text('Night mode'));
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      GlassBackdrop.debugCaptures = 0;
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(GlassBackdrop.debugCaptures, inInclusiveRange(1, 2));
+    });
+
+    testWidgets('a quick second tap on Night mode is not lost', (tester) async {
+      await pumpApp(tester, phoneSize, themeFromSettings: true);
+      await openMenu(tester);
+      final row = inPanel(find.text('Night mode'));
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      // Mid-way through the fade the colours are still light, but the
+      // switch shows what was chosen.
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.widget<Switch>(inPanel(find.byType(Switch))).value, isTrue);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect((await settings.load()).themeMode, ThemeMode.light);
     });
 
     testWidgets('largest text on a small phone still fits and works', (
@@ -312,6 +345,34 @@ void main() {
       expect(find.text('Hello, World!'), findsOneWidget);
       expect(await back(tester), isTrue);
       expect(await back(tester), isFalse);
+    });
+
+    testWidgets('the icon bar keeps its place when the menu opens and shuts', (
+      tester,
+    ) async {
+      await pumpApp(tester, _phoneOnItsSide);
+      Finder bar() => find
+          .descendant(
+            of: find.byType(GlassSidebarRail),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.drag(bar(), const Offset(0, -200));
+      await tester.pumpAndSettle();
+      final state = tester.state<ScrollableState>(bar());
+      final place = state.position.pixels;
+      expect(place, greaterThan(0));
+
+      await tester.tap(find.byTooltip('Expand menu'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 30));
+      // Opening starts the blur; the bar under it is the same, not rebuilt.
+      expect(tester.state<ScrollableState>(bar()), same(state));
+
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Collapse menu'));
+      await tester.pumpAndSettle();
+      expect(tester.state<ScrollableState>(bar()).position.pixels, place);
     });
 
     testWidgets('every item is reachable on a phone held sideways', (

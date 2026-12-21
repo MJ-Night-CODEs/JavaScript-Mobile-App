@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../settings/application/settings_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../engagement/application/engagement_controller.dart';
 import '../../learning/data/curriculum_catalog.dart';
@@ -62,6 +63,21 @@ class SidebarData {
   final bool levelsOpen;
   final int completedCount;
   final double averageMastery;
+}
+
+/// Whether night mode is chosen, from the saved setting rather than the
+/// theme: the theme fades over 450ms, and a switch reading it would show the
+/// old state, so a quick second tap would repeat the first.
+bool sidebarNightMode(BuildContext context, WidgetRef ref) {
+  final mode = ref.watch(
+    settingsControllerProvider.select((s) => s.settings.themeMode),
+  );
+  return switch (mode) {
+    ThemeMode.dark => true,
+    ThemeMode.light => false,
+    ThemeMode.system =>
+      MediaQuery.platformBrightnessOf(context) == Brightness.dark,
+  };
 }
 
 /// How far the round open/close button reaches past the edge of the glass.
@@ -361,7 +377,7 @@ class _MenuPage extends ConsumerWidget {
     final style = GlassStyle.of(context);
     final textTheme = Theme.of(context).textTheme;
     final isPro = ref.watch(premiumProvider.select((s) => s.isPremium));
-    final night = Theme.of(context).brightness == Brightness.dark;
+    final night = sidebarNightMode(context, ref);
     final textScale = MediaQuery.textScalerOf(context).scale(10) / 10;
 
     Widget row(AppDestination destination, {Widget? trailing}) => GlidingTarget(

@@ -10,6 +10,7 @@ import 'package:js_first_principles_dom_lab/features/navigation/presentation/app
 import 'package:js_first_principles_dom_lab/features/sandbox/application/sandbox_watchdog_controller.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox/data/android_sandbox_bridge.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox/domain/sandbox_capabilities.dart';
+import 'package:js_first_principles_dom_lab/features/settings/application/settings_controller.dart';
 import 'package:js_first_principles_dom_lab/features/settings/data/settings_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -44,6 +45,7 @@ Widget buildTestApp({
   ThemeMode themeMode = ThemeMode.light,
   double textScale = 1,
   bool disableAnimations = false,
+  bool themeFromSettings = false,
 }) {
   return ProviderScope(
     overrides: [
@@ -53,18 +55,27 @@ Widget buildTestApp({
       ),
       sandboxGatewayProvider.overrideWithValue(FakeSandboxGateway()),
     ],
-    child: MaterialApp(
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: themeMode,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: TextScaler.linear(textScale),
-          disableAnimations: disableAnimations,
+    // With themeFromSettings, the theme follows the saved setting and fades
+    // over 450ms, as in the real app.
+    child: Consumer(
+      builder: (context, ref, _) => MaterialApp(
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: themeFromSettings
+            ? ref.watch(
+                settingsControllerProvider.select((s) => s.settings.themeMode),
+              )
+            : themeMode,
+        themeAnimationDuration: const Duration(milliseconds: 450),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(textScale),
+            disableAnimations: disableAnimations,
+          ),
+          child: child!,
         ),
-        child: child!,
+        home: const AppShellScreen(),
       ),
-      home: const AppShellScreen(),
     ),
   );
 }

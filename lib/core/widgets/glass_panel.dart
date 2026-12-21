@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 /// Colours for a frosted glass panel in the current theme.
@@ -143,7 +144,7 @@ class _RimPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RimPainter old) =>
-      old.radius != radius || old.colors != colors;
+      old.radius != radius || !listEquals(old.colors, colors);
 }
 
 /// A still backdrop of deep emerald (pale mint in light mode) with soft pools

@@ -224,7 +224,7 @@ class _IconBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final style = GlassStyle.of(context);
-    final night = Theme.of(context).brightness == Brightness.dark;
+    final night = sidebarNightMode(context, ref);
     final today = ref.watch(clockProvider)();
     final streak = ref.watch(
       engagementProvider.select((s) => s.currentStreak(today)),
@@ -276,6 +276,9 @@ class _IconBar extends ConsumerWidget {
         ),
         Expanded(
           child: SingleChildScrollView(
+            // The bar leaves the tree while the menu is fully open; this
+            // brings it back where it was.
+            key: const PageStorageKey('glass-icon-bar'),
             child: GlidingHighlight(
               selected: data.current,
               child: Column(

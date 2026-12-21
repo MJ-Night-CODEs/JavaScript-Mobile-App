@@ -24,7 +24,20 @@ class PlaygroundTemplate {
   /// `index.html` and `styles.css`.
   final Map<String, String> files;
   final PlaygroundOutput output;
+
+  /// Whether [saved] is this template as it came, now or in an earlier
+  /// version, so switching away from it needs no "replace your edits?".
+  bool isUntouched(Map<String, String> saved) =>
+      saved.length == files.length &&
+      saved.entries.every((e) {
+        final current = files[e.key];
+        return current != null &&
+            (e.value == current || e.value == _beforeEmerald(current));
+      });
 }
+
+/// Template text from before the emerald palette, which used raspberry.
+String _beforeEmerald(String text) => text.replaceAll('#0f5c45', '#ad1457');
 
 const _plainHtml = '''<main>
   <h1>Output</h1>

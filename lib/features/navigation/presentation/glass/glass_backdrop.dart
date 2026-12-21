@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -77,7 +78,12 @@ class GlassBackdrop extends StatefulWidget {
     required this.scrim,
     required this.offset,
     required this.child,
+    this.enabled = true,
   });
+
+  /// Off paints [child] alone. The widget stays in place either way, so
+  /// turning the blur on or off does not rebuild what is inside the glass.
+  final bool enabled;
 
   final double sigma;
   final Color scrim;
@@ -86,6 +92,10 @@ class GlassBackdrop extends StatefulWidget {
   final Offset offset;
   final Widget child;
 
+  /// How many blurred snapshots have been taken, for tests.
+  @visibleForTesting
+  static int debugCaptures = 0;
+
   @override
   State<GlassBackdrop> createState() => _GlassBackdropState();
 }
@@ -93,7 +103,11 @@ class GlassBackdrop extends StatefulWidget {
 class _GlassBackdropState extends State<GlassBackdrop> {
   ui.Image? _image;
   Size _pageSize = Size.zero;
-  bool _refreshScheduled = false;
+  Timer? _settle;
+
+  /// Night mode fades the theme over 450ms and changes it every frame. A new
+  /// snapshot each frame would stutter, so it waits until the page is still.
+  static const _settleTime = Duration(milliseconds: 120);
 
   @override
   void didChangeDependencies() {
@@ -101,21 +115,38 @@ class _GlassBackdropState extends State<GlassBackdrop> {
     // A new theme or screen size changes the page behind the glass.
     Theme.of(context);
     MediaQuery.sizeOf(context);
-    if (_image == null) {
-      _capture();
-    } else if (!_refreshScheduled) {
-      _refreshScheduled = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _refreshScheduled = false;
-        if (mounted) setState(_capture);
-      });
+    _refresh();
+  }
+
+  @override
+  void didUpdateWidget(GlassBackdrop oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.enabled != oldWidget.enabled) {
+      if (widget.enabled) {
+        _capture();
+      } else {
+        _settle?.cancel();
+        _image?.dispose();
+        _image = null;
+      }
     }
   }
 
+  void _refresh() {
+    if (!widget.enabled) return;
+    if (_image == null) return _capture();
+    _settle?.cancel();
+    _settle = Timer(_settleTime, () {
+      if (mounted) setState(_capture);
+    });
+  }
+
   void _capture() {
+    if (!widget.enabled) return;
     final source = GlassBackdropScope.sourceOf(context);
     final image = source?.captureBlurred(widget.sigma);
     if (source == null || image == null) return;
+    GlassBackdrop.debugCaptures++;
     _image?.dispose();
     _image = image;
     _pageSize = source.size;
@@ -123,6 +154,7 @@ class _GlassBackdropState extends State<GlassBackdrop> {
 
   @override
   void dispose() {
+    _settle?.cancel();
     _image?.dispose();
     super.dispose();
   }
@@ -130,14 +162,16 @@ class _GlassBackdropState extends State<GlassBackdrop> {
   @override
   Widget build(BuildContext context) {
     final image = _image;
-    if (image == null) return widget.child;
+    // Always a CustomPaint, so the child keeps its place in the tree.
     return CustomPaint(
-      painter: _BackdropPainter(
-        image: image,
-        pageSize: _pageSize,
-        offset: widget.offset,
-        scrim: widget.scrim,
-      ),
+      painter: image == null
+          ? null
+          : _BackdropPainter(
+              image: image,
+              pageSize: _pageSize,
+              offset: widget.offset,
+              scrim: widget.scrim,
+            ),
       child: widget.child,
     );
   }

@@ -61,14 +61,13 @@ class GlassSurface extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: shape,
-          child: style.blurSigma == 0 || !blurred
-              ? pane
-              : GlassBackdrop(
-                  sigma: style.blurSigma,
-                  scrim: style.scrim.withValues(alpha: style.scrim.a * dim),
-                  offset: offset,
-                  child: pane,
-                ),
+          child: GlassBackdrop(
+            enabled: style.blurSigma != 0 && blurred,
+            sigma: style.blurSigma,
+            scrim: style.scrim.withValues(alpha: style.scrim.a * dim),
+            offset: offset,
+            child: pane,
+          ),
         ),
       ),
     );

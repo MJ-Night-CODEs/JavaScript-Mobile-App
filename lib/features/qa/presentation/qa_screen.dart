@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/code_block.dart';
 import '../../sandbox_prototype/application/compiler_launch.dart';
 import '../../sandbox_prototype/domain/playground_workspace.dart';
@@ -175,6 +176,7 @@ class _QaCard extends StatelessWidget {
                 ),
                 if (entry.runnable)
                   FilledButton.tonalIcon(
+                    style: AppTheme.quietButton(Theme.of(context).colorScheme),
                     onPressed: () => onRun(entry),
                     icon: const Icon(Icons.play_arrow),
                     label: const Text('Run in JS Compiler'),

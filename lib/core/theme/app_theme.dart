@@ -148,6 +148,15 @@ class AppTheme {
 
   /// Emerald: app bars, banners, headings and selected items.
   static const Color brand = Color(0xFF0F5C45);
+
+  /// For tonal buttons. The button theme gives every FilledButton the
+  /// tangerine accent, tonal ones too, but the accent marks only the main
+  /// next step on a page: tonal buttons keep the quieter container colour.
+  static ButtonStyle quietButton(ColorScheme colors) => FilledButton.styleFrom(
+    backgroundColor: colors.secondaryContainer,
+    foregroundColor: colors.onSecondaryContainer,
+  );
+
   static const Color brandDark = Color(0xFF0A4534);
 
   /// Tangerine: kept for the main button, the logo and progress, so the next

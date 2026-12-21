@@ -412,9 +412,7 @@ class _PrototypeLabScreenState extends ConsumerState<PrototypeLabScreen> {
     final template = playgroundTemplates
         .where((t) => t.id == synced.templateId)
         .firstOrNull;
-    if (template == null) return true;
-    return synced.files.length != template.files.length ||
-        synced.files.entries.any((e) => template.files[e.key] != e.value);
+    return template == null || !template.isUntouched(synced.files);
   }
 
   Future<void> _copyActiveFile() async {

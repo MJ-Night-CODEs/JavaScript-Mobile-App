@@ -90,6 +90,10 @@ void main() {
         if (file is File && file.path.endsWith('.dart'))
           for (final match in hex.allMatches(file.readAsStringSync()))
             if (!allowed.contains(match.group(1)!.toLowerCase()) &&
+                // The old raspberry, kept only to recognise templates saved
+                // before the change; it is never shown.
+                !(file.path.endsWith('playground_templates.dart') &&
+                    match.group(1)!.toLowerCase() == 'ad1457') &&
                 _isPink(
                   Color(0xFF000000 | int.parse(match.group(1)!, radix: 16)),
                 ))

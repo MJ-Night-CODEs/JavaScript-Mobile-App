@@ -139,9 +139,7 @@ void main() {
 
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    final workedExample = find.text(
-      'Core JavaScript works in either host',
-    );
+    final workedExample = find.text('Core JavaScript works in either host');
     await tester.ensureVisible(workedExample);
     await tester.pumpAndSettle();
     await tester.tap(workedExample);

@@ -244,4 +244,35 @@ void main() {
       expect(added.files['tools.js'], contains(r'`Hello, ${name}!`'));
     });
   });
+
+  group('untouched templates', () {
+    test('the current template text is untouched', () {
+      for (final t in playgroundTemplates) {
+        expect(t.isUntouched(t.files), isTrue, reason: t.id);
+      }
+    });
+
+    test('text saved before the emerald colours is still untouched', () {
+      // Before the palette change these templates used #ad1457.
+      for (final t in playgroundTemplates) {
+        final earlier = {
+          for (final e in t.files.entries)
+            e.key: e.value.replaceAll('#0f5c45', '#ad1457'),
+        };
+        expect(t.isUntouched(earlier), isTrue, reason: t.id);
+      }
+    });
+
+    test('a real edit is not untouched', () {
+      final t = playgroundTemplates.first;
+      expect(
+        t.isUntouched({
+          ...t.files,
+          'main.js': '${t.files['main.js']}\n// mine',
+        }),
+        isFalse,
+      );
+      expect(t.isUntouched({...t.files, 'extra.js': ''}), isFalse);
+    });
+  });
 }

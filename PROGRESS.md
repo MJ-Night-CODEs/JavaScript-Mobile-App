@@ -804,3 +804,19 @@ not fit (`StatGroup`), side items move below the text from 1.3x text
 tests cannot load that font). Checked on emulators: small phone at 2x and 1x
 text, tablet upright and sideways in light and dark (Dashboard, Curriculum, a
 lesson), and Android 9 (Dashboard, sidebar, Curriculum, a lesson, the icon).
+
+## Frosted glass Dashboard cards and review fixes (2026-12-21)
+
+The Daily Challenge, Recommended Next Step and Recent Activity cards are
+frosted glass (`GlassPanel`) over a still emerald backdrop with pools of light
+(`AmbientBackground`). No live blur, so older phones stay smooth; a test checks
+text contrast over every part of the backdrop, and high contrast gets solid
+panels. Fixes from the cloud review, each with a test seen failing first:
+the Night mode switch reads the saved setting (a quick second tap was lost
+during the 450ms fade); the menu's glass waits for the fade to finish before
+blurring the page again (it re-blurred every frame); the wide-screen icon bar
+keeps its scroll place when the menu opens and shuts; the Q&A run button is
+quiet, not tangerine (`AppTheme.quietButton`); templates saved before the
+emerald colours no longer count as edited; `GlassStyle` compares by value.
+The stat group now frees the text it measures (no test: the leak tracker does
+not report that object).

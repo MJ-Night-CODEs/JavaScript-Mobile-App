@@ -60,4 +60,16 @@ void main() {
     expect(style.blurSigma, 0);
     expect(style.tint.every((c) => c.a == 1), isTrue);
   });
+
+  test('two styles from the same theme are equal', () {
+    // Otherwise the gliding highlight repaints on every rebuild.
+    for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+      expect(GlassStyle.from(theme), GlassStyle.from(theme));
+      expect(GlassStyle.from(theme).hashCode, GlassStyle.from(theme).hashCode);
+    }
+    expect(
+      GlassStyle.from(AppTheme.light()),
+      isNot(GlassStyle.from(AppTheme.dark())),
+    );
+  });
 }

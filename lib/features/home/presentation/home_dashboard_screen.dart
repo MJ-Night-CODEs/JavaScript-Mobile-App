@@ -449,11 +449,7 @@ class _StreakCard extends ConsumerWidget {
             if (onOpenQuiz != null) ...[
               const SizedBox(width: 8),
               FilledButton.tonal(
-                // Quieter than the page's main button.
-                style: FilledButton.styleFrom(
-                  backgroundColor: theme.colorScheme.secondaryContainer,
-                  foregroundColor: theme.colorScheme.onSecondaryContainer,
-                ),
+                style: AppTheme.quietButton(theme.colorScheme),
                 onPressed: onOpenQuiz,
                 child: const Text('Quiz'),
               ),
