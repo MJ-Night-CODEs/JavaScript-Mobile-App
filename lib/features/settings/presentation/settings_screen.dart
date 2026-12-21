@@ -1,3 +1,7 @@
+import '../../backup/data/backup_files.dart';
+import '../../backup/data/backup_service.dart';
+import '../../engagement/application/engagement_controller.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -408,6 +412,23 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
               ListTile(
+                leading: const Icon(Icons.backup_outlined),
+                title: const Text('Back up progress'),
+                subtitle: const Text(
+                  'Save lessons, answers, streak, settings and code to a '
+                  'file you choose',
+                ),
+                onTap: () => _backUp(context, ref),
+              ),
+              ListTile(
+                leading: const Icon(Icons.settings_backup_restore),
+                title: const Text('Restore from backup'),
+                subtitle: const Text(
+                  'Replace the progress on this phone with a backup file',
+                ),
+                onTap: () => _restore(context, ref),
+              ),
+              ListTile(
                 leading: const Icon(Icons.history_toggle_off),
                 title: const Text('Clear Temporary Activity Log'),
                 onTap: () => _confirmAction(
@@ -474,6 +495,94 @@ class SettingsScreen extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _backUp(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final text = await ref.read(backupServiceProvider).export();
+      final saved = await ref
+          .read(backupFilesProvider)
+          .save(backupFileName(DateTime.now()), text);
+      if (!saved) return;
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Backup saved. Keep a copy somewhere safe, such as Google Drive.',
+          ),
+        ),
+      );
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('The backup could not be saved: $e')),
+      );
+    }
+  }
+
+  Future<void> _restore(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Restore from a backup?'),
+        content: const Text(
+          'The progress, settings and code on this phone are replaced with '
+          'the ones in the backup. Purchases are not affected.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Choose file'),
+          ),
+        ],
+      ),
+    );
+    if (go != true) return;
+    try {
+      final text = await ref.read(backupFilesProvider).open();
+      if (text == null) return;
+      final summary = await ref.read(backupServiceProvider).restore(text);
+      await ref.read(settingsControllerProvider.notifier).reload();
+      await ref.read(engagementProvider.notifier).reload();
+      ref.invalidate(storageStatsProvider);
+      onDataChanged();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            'Progress restored from your backup of '
+            '${_longDate(summary.createdAt)}.',
+          ),
+        ),
+      );
+    } on BackupFormatException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('The backup could not be restored: $e')),
+      );
+    }
+  }
+
+  static String _longDate(DateTime d) {
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    return '${d.day} ${months[d.month - 1]} ${d.year}';
   }
 
   Future<void> _confirmAction(

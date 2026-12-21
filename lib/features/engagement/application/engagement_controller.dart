@@ -34,6 +34,12 @@ class EngagementController extends Notifier<EngagementSnapshot> {
         : state;
   }
 
+  /// Reads the saved streak and quiz scores again, after a restore.
+  Future<void> reload() async {
+    _loaded = true;
+    state = await ref.read(engagementStoreProvider).load();
+  }
+
   void _update(EngagementSnapshot next) {
     state = next;
     unawaited(ref.read(engagementStoreProvider).save(next));

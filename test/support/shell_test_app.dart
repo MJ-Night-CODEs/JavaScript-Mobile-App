@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:js_first_principles_dom_lab/core/database/app_database.dart';
 import 'package:js_first_principles_dom_lab/core/database/learning_repository.dart';
@@ -46,6 +47,7 @@ Widget buildTestApp({
   double textScale = 1,
   bool disableAnimations = false,
   bool themeFromSettings = false,
+  List<Override> extraOverrides = const [],
 }) {
   return ProviderScope(
     overrides: [
@@ -54,6 +56,7 @@ Widget buildTestApp({
         learningRepo ?? FakeLearningRepository(),
       ),
       sandboxGatewayProvider.overrideWithValue(FakeSandboxGateway()),
+      ...extraOverrides,
     ],
     // With themeFromSettings, the theme follows the saved setting and fades
     // over 450ms, as in the real app.

@@ -53,6 +53,13 @@ class SettingsController extends Notifier<SettingsState> {
     _applySandboxSettings(loaded);
   }
 
+  /// Reads the saved settings again, after a restore replaced them.
+  Future<void> reload() async {
+    final loaded = await _repo.load();
+    state = SettingsState(settings: loaded, loaded: true);
+    _applySandboxSettings(loaded);
+  }
+
   Future<void> update(
     AppSettings Function(AppSettings current) transform,
   ) async {
