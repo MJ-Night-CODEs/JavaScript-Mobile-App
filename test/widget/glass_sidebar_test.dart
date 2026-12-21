@@ -212,6 +212,42 @@ void main() {
     });
   });
 
+  testWidgets('the glass shows a blurred copy of the page, not a live blur', (
+    tester,
+  ) async {
+    await pumpApp(tester, phoneSize);
+    await openMenu(tester);
+    // A live blur redraws on every frame: 21 ms on a Pixel 3a, against 16.
+    expect(find.byType(BackdropFilter), findsNothing);
+
+    // The logo row sits over the brand app bar, the middle over the light page.
+    final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find
+          .ancestor(
+            of: find.byType(GlassSidebarPanel),
+            matching: find.byType(RepaintBoundary),
+          )
+          .last,
+    );
+    final pixels = await tester.runAsync(() async {
+      final image = await boundary.toImage();
+      final data = (await image.toByteData())!;
+      Color at(int x, int y) {
+        final i = (y * image.width + x) * 4;
+        return Color.fromARGB(
+          255,
+          data.getUint8(i),
+          data.getUint8(i + 1),
+          data.getUint8(i + 2),
+        );
+      }
+
+      return (at(200, 14), at(200, 470));
+    });
+    final (overBar, overPage) = pixels!;
+    expect(overBar.r - overBar.g, greaterThan(overPage.r - overPage.g + 0.02));
+  });
+
   group('wide icon bar', () {
     Finder rail(String tooltip) => find.descendant(
       of: find.byType(GlassSidebarRail),

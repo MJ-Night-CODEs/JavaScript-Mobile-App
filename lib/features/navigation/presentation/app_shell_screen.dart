@@ -28,6 +28,7 @@ import '../../settings/application/settings_controller.dart';
 import '../../settings/presentation/about_privacy_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../domain/app_destination.dart';
+import 'glass/glass_backdrop.dart';
 import 'glass/glass_style.dart';
 import 'glass_sidebar_panel.dart';
 import 'glass_sidebar_rail.dart';
@@ -44,6 +45,7 @@ class AppShellScreen extends ConsumerStatefulWidget {
 
 class _AppShellScreenState extends ConsumerState<AppShellScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  final GlobalKey _pageKey = GlobalKey();
   late final AppLifecycleListener _lifecycleListener;
   AppDestination _destination = AppDestination.home;
   bool _replayingOnboarding = false;
@@ -285,6 +287,8 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
     }
     final expanded = showRail && _expandedEntry != null;
     final glass = GlassStyle.of(context);
+    final insets = MediaQuery.paddingOf(context);
+    final barTop = insets.top + kToolbarHeight;
     final settings = ref.read(settingsControllerProvider.notifier);
     final data = SidebarData(
       current: _destination,
@@ -327,57 +331,43 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
           _selectDestination(AppDestination.home);
         }
       },
+      // The page is a scaffold of its own, so the glass can take a snapshot of
+      // it without the menu in the picture.
       child: Scaffold(
         key: _scaffoldKey,
-        appBar: AppBar(
-          title: Text(_destination.label),
-          actions: [
-            IconButton(
-              tooltip: themeLabel,
-              icon: Icon(themeIcon),
-              onPressed: settings.cycleThemeMode,
-            ),
-          ],
-        ),
         drawerScrimColor: glass.scrim,
         onDrawerChanged: (open) => setState(() => _drawerOpen = open),
         drawer: showRail
             ? null
-            : GlassSidebarDrawer(
-                data: data,
-                actions: actions,
-                onClose: _closeSidebar,
+            : GlassBackdropScope(
+                sourceKey: _pageKey,
+                child: GlassSidebarDrawer(
+                  data: data,
+                  actions: actions,
+                  onClose: _closeSidebar,
+                ),
               ),
         body: Stack(
           children: [
-            if (showRail)
-              const Positioned(
-                left: 0,
-                top: 0,
-                bottom: 0,
-                width: GlassRailBackdrop.width,
-                child: GlassRailBackdrop(),
-              ),
-            // Keyed so the pages and the bar keep their state when their
-            // neighbours come and go.
             Positioned.fill(
-              key: const ValueKey('pages'),
-              child: SafeArea(
-                left: showRail,
-                top: false,
-                right: false,
-                bottom: false,
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    left: showRail ? GlassSidebarRail.reservedWidth : 0,
+              key: const ValueKey('page'),
+              child: GlassBackdropSource(
+                key: _pageKey,
+                child: _buildPage(
+                  showRail: showRail,
+                  adsReady: adsReady,
+                  themeAction: IconButton(
+                    tooltip: themeLabel,
+                    icon: Icon(themeIcon),
+                    onPressed: settings.cycleThemeMode,
                   ),
-                  child: _buildPages(adsReady),
                 ),
               ),
             ),
             if (expanded)
               Positioned.fill(
                 key: const ValueKey('scrim'),
+                top: barTop,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   excludeFromSemantics: true,
@@ -388,22 +378,71 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
             if (showRail)
               Positioned(
                 key: const ValueKey('rail'),
-                left: 0,
-                top: 0,
-                bottom: 0,
-                child: SafeArea(
-                  top: false,
-                  right: false,
+                left: insets.left,
+                top: barTop,
+                bottom: insets.bottom,
+                child: GlassBackdropScope(
+                  sourceKey: _pageKey,
                   child: GlassSidebarRail(
                     data: data,
                     actions: actions,
                     expanded: expanded,
                     onExpandedChanged: _setExpanded,
+                    pageOffset: Offset(insets.left, barTop),
                   ),
                 ),
               ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildPage({
+    required bool showRail,
+    required bool adsReady,
+    required Widget themeAction,
+  }) {
+    return Scaffold(
+      appBar: AppBar(
+        leading: showRail
+            ? null
+            : IconButton(
+                tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+                icon: const Icon(Icons.menu),
+                onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+              ),
+        automaticallyImplyLeading: false,
+        title: Text(_destination.label),
+        actions: [themeAction],
+      ),
+      body: Stack(
+        children: [
+          if (showRail)
+            const Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: GlassRailBackdrop.width,
+              child: GlassRailBackdrop(),
+            ),
+          // Keyed so the pages keep their state when the bar comes and goes.
+          Positioned.fill(
+            key: const ValueKey('pages'),
+            child: SafeArea(
+              left: showRail,
+              top: false,
+              right: false,
+              bottom: false,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: showRail ? GlassSidebarRail.reservedWidth : 0,
+                ),
+                child: _buildPages(adsReady),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

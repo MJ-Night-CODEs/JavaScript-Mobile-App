@@ -18,12 +18,16 @@ class GlassSidebarRail extends StatefulWidget {
     required this.actions,
     required this.expanded,
     required this.onExpandedChanged,
+    required this.pageOffset,
   });
 
   final SidebarData data;
   final SidebarActions actions;
   final bool expanded;
   final ValueChanged<bool> onExpandedChanged;
+
+  /// Where the bar's area starts on the page behind it.
+  final Offset pageOffset;
 
   static const double _margin = 8;
   static const double _barWidth = 64;
@@ -102,6 +106,14 @@ class _GlassSidebarRailState extends State<GlassSidebarRail>
                 Positioned.fill(
                   right: sidebarHandleOverhang,
                   child: GlassSurface(
+                    blurred: t > 0,
+                    dim: t,
+                    offset:
+                        widget.pageOffset +
+                        const Offset(
+                          GlassSidebarRail._margin,
+                          GlassSidebarRail._margin,
+                        ),
                     child: Stack(
                       children: [
                         if (t < 1)

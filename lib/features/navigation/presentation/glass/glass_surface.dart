@@ -1,14 +1,29 @@
-import 'dart:ui';
-
 import 'package:material_ui/material_ui.dart';
 
+import 'glass_backdrop.dart';
 import 'glass_style.dart';
 
-/// A rounded pane of frosted glass that blurs whatever is painted behind it.
+/// A rounded pane of frosted glass over the page in [GlassBackdropScope].
 class GlassSurface extends StatelessWidget {
-  const GlassSurface({super.key, required this.child, this.radius = 28});
+  const GlassSurface({
+    super.key,
+    required this.child,
+    required this.offset,
+    this.blurred = true,
+    this.dim = 1,
+    this.radius = 28,
+  });
 
   final Widget child;
+
+  /// Where the glass rests on the page.
+  final Offset offset;
+
+  /// Off while the glass lies on a plain background with nothing to blur.
+  final bool blurred;
+
+  /// How much of the page dimming shows through, from 0 to 1.
+  final double dim;
   final double radius;
 
   @override
@@ -46,13 +61,12 @@ class GlassSurface extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: shape,
-          child: style.blurSigma == 0
+          child: style.blurSigma == 0 || !blurred
               ? pane
-              : BackdropFilter(
-                  filter: ImageFilter.blur(
-                    sigmaX: style.blurSigma,
-                    sigmaY: style.blurSigma,
-                  ),
+              : GlassBackdrop(
+                  sigma: style.blurSigma,
+                  scrim: style.scrim.withValues(alpha: style.scrim.a * dim),
+                  offset: offset,
                   child: pane,
                 ),
         ),

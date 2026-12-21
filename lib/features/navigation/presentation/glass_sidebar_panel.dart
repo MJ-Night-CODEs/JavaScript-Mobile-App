@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -111,6 +113,10 @@ class GlassSidebarDrawer extends StatelessWidget {
               Positioned.fill(
                 right: sidebarHandleOverhang,
                 child: GlassSurface(
+                  offset: Offset(
+                    insets.left + margin,
+                    math.max(insets.top, margin),
+                  ),
                   child: GlassSidebarPanel(data: data, actions: actions),
                 ),
               ),
