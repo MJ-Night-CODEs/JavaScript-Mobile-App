@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/adaptive_layout.dart';
 import '../../engagement/application/engagement_controller.dart';
 import '../data/quiz_bank.dart';
 import '../domain/quiz_models.dart';
@@ -49,6 +50,11 @@ class QuizHomeScreen extends ConsumerWidget {
     final accuracy = stats.questionsAnswered == 0
         ? null
         : (stats.questionsCorrect * 100 / stats.questionsAnswered).round();
+    final largeText = usesLargeText(context);
+    final start = FilledButton(
+      onPressed: () => _startMixed(context),
+      child: const Text('Start'),
+    );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
@@ -59,19 +65,28 @@ class QuizHomeScreen extends ConsumerWidget {
           color: theme.appBarTheme.backgroundColor ?? brand,
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                _Stat(
+            child: StatGroup(
+              spacing: 0,
+              iconColor: Colors.white,
+              valueStyle: theme.textTheme.headlineSmall?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+              ),
+              labelStyle: theme.textTheme.labelMedium?.copyWith(
+                color: Colors.white70,
+              ),
+              items: [
+                StatItem(
                   value: '${stats.quizzesCompleted}',
                   label: 'Quizzes',
                   icon: Icons.task_alt,
                 ),
-                _Stat(
+                StatItem(
                   value: accuracy == null ? '–' : '$accuracy%',
                   label: 'Accuracy',
                   icon: Icons.track_changes,
                 ),
-                _Stat(
+                StatItem(
                   value: '${stats.currentStreak(today)}',
                   label: 'Day streak',
                   icon: Icons.local_fire_department,
@@ -92,15 +107,19 @@ class QuizHomeScreen extends ConsumerWidget {
               'Mixed challenge',
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
-            subtitle: Text(
-              '$mixedLength random questions from all '
-              '${allQuizQuestions.length}'
-              '${stats.quizBest[mixedTopicId] == null ? '' : ' • Best ${stats.quizBest[mixedTopicId]}%'}',
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$mixedLength random questions from all '
+                  '${allQuizQuestions.length}'
+                  '${stats.quizBest[mixedTopicId] == null ? '' : ' • Best ${stats.quizBest[mixedTopicId]}%'}',
+                ),
+                // Below the text when large text leaves no room beside it.
+                if (largeText) ...[const SizedBox(height: 8), start],
+              ],
             ),
-            trailing: FilledButton(
-              onPressed: () => _startMixed(context),
-              child: const Text('Start'),
-            ),
+            trailing: largeText ? null : start,
           ),
         ),
         const SizedBox(height: 16),
@@ -113,38 +132,6 @@ class QuizHomeScreen extends ConsumerWidget {
             onTap: () => _start(context, topic),
           ),
       ],
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label, required this.icon});
-
-  final String value;
-  final String label;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Expanded(
-      child: Column(
-        children: [
-          Icon(icon, color: Colors.white),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: textTheme.headlineSmall?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          Text(
-            label,
-            style: textTheme.labelMedium?.copyWith(color: Colors.white70),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -189,15 +176,19 @@ class _TopicCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(topic.description),
                     const SizedBox(height: 8),
-                    Row(
+                    // Wraps onto two lines when large text needs the room.
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           '${topic.questions.length} questions',
                           style: Theme.of(context).textTheme.labelMedium,
                         ),
-                        const SizedBox(width: 12),
                         if (best != null) ...[
-                          Expanded(
+                          SizedBox(
+                            width: 96,
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(4),
                               child: LinearProgressIndicator(
@@ -206,7 +197,6 @@ class _TopicCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
                           Text(
                             'Best $best%',
                             style: Theme.of(context).textTheme.labelMedium

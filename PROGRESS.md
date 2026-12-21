@@ -790,3 +790,17 @@ Black): fixed icons for Android 7, an adaptive icon with a themable monochrome
 layer for Android 8 and later, and a 512px Play Store icon at
 `android/app/src/main/ic_launcher-playstore.png`. Seen in the Android 17
 emulator's app list and recent apps.
+
+## Large text on small phones (2026-12-21)
+
+Testing on the small-phone emulator at 2x text found rows that squeezed text
+to one letter per line or broke words mid-word: the daily challenge title,
+Dashboard and Quiz stats, the Mixed challenge card, every Programs item, the
+Settings theme switch and its dropdowns. Stats now stack when their words do
+not fit (`StatGroup`), side items move below the text from 1.3x text
+(`usesLargeText`), the theme switch becomes a list, and dropdowns wrap.
+`large_text_layout_test.dart` opens seven screens at 360dp wide with 1.5x and
+2x text and fails on overflow or a word broken mid-word (serif text is skipped:
+tests cannot load that font). Checked on emulators: small phone at 2x and 1x
+text, tablet upright and sideways in light and dark (Dashboard, Curriculum, a
+lesson), and Android 9 (Dashboard, sidebar, Curriculum, a lesson, the icon).

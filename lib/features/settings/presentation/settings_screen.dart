@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/learning_repository.dart';
+import '../../../core/widgets/adaptive_layout.dart';
 import '../../sandbox/application/sandbox_watchdog_controller.dart';
 import '../application/settings_controller.dart';
 import '../domain/app_settings.dart';
@@ -49,29 +50,59 @@ class SettingsScreen extends ConsumerWidget {
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 8),
-                SegmentedButton<ThemeMode>(
-                  segments: const [
-                    ButtonSegment(
-                      value: ThemeMode.system,
-                      icon: Icon(Icons.brightness_auto),
-                      label: Text('System'),
+                // Three buttons in a row do not fit large text: a list then.
+                if (usesLargeText(context))
+                  RadioGroup<ThemeMode>(
+                    groupValue: settings.themeMode,
+                    onChanged: (mode) {
+                      if (mode != null) ctrl.setThemeMode(mode);
+                    },
+                    child: const Column(
+                      children: [
+                        RadioListTile(
+                          value: ThemeMode.system,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text('System'),
+                        ),
+                        RadioListTile(
+                          value: ThemeMode.light,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text('Light'),
+                        ),
+                        RadioListTile(
+                          value: ThemeMode.dark,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text('Dark'),
+                        ),
+                      ],
                     ),
-                    ButtonSegment(
-                      value: ThemeMode.light,
-                      icon: Icon(Icons.light_mode),
-                      label: Text('Light'),
-                    ),
-                    ButtonSegment(
-                      value: ThemeMode.dark,
-                      icon: Icon(Icons.dark_mode),
-                      label: Text('Dark'),
-                    ),
-                  ],
-                  selected: {settings.themeMode},
-                  onSelectionChanged: (sel) => ctrl.setThemeMode(sel.first),
-                ),
+                  )
+                else
+                  SegmentedButton<ThemeMode>(
+                    segments: const [
+                      ButtonSegment(
+                        value: ThemeMode.system,
+                        icon: Icon(Icons.brightness_auto),
+                        label: Text('System'),
+                      ),
+                      ButtonSegment(
+                        value: ThemeMode.light,
+                        icon: Icon(Icons.light_mode),
+                        label: Text('Light'),
+                      ),
+                      ButtonSegment(
+                        value: ThemeMode.dark,
+                        icon: Icon(Icons.dark_mode),
+                        label: Text('Dark'),
+                      ),
+                    ],
+                    selected: {settings.themeMode},
+                    onSelectionChanged: (sel) => ctrl.setThemeMode(sel.first),
+                  ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<EditorThemePreference>(
+                  // Long choices wrap instead of running off the edge.
+                  isExpanded: true,
                   initialValue: settings.editorTheme,
                   decoration: const InputDecoration(
                     labelText: 'Code Editor Theme',
@@ -125,6 +156,8 @@ class SettingsScreen extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: DropdownButtonFormField<LearningDifficultyFilter>(
+                  // Long choices wrap instead of running off the edge.
+                  isExpanded: true,
                   initialValue: settings.difficulty,
                   decoration: const InputDecoration(
                     labelText: 'Preferred Path Difficulty',
@@ -218,6 +251,8 @@ class SettingsScreen extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                 child: DropdownButtonFormField<DefaultEditorTab>(
+                  // Long choices wrap instead of running off the edge.
+                  isExpanded: true,
                   initialValue: settings.defaultEditorTab,
                   decoration: const InputDecoration(
                     labelText: 'Default Code Lab Tab',
@@ -286,6 +321,8 @@ class SettingsScreen extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                   child: DropdownButtonFormField<LoopGuardMode>(
+                    // Long choices wrap instead of running off the edge.
+                    isExpanded: true,
                     initialValue: settings.loopGuardMode,
                     decoration: const InputDecoration(
                       labelText: 'Infinite Loop Protection Mode',

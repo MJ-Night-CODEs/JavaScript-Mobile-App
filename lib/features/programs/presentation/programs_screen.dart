@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/adaptive_layout.dart';
 import '../data/program_library.dart';
 import '../domain/program_models.dart';
 import 'program_detail_screen.dart';
@@ -139,6 +140,18 @@ class _ProgramCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final level = Text(
+      program.level.label,
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+        color: program.level == ProgramLevel.beginner
+            ? Colors.green.shade700
+            : Colors.orange.shade800,
+        fontWeight: FontWeight.w700,
+      ),
+    );
+    // With large text the level moves under the summary, leaving the title
+    // the full width.
+    final largeText = usesLargeText(context);
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
       child: ListTile(
@@ -155,20 +168,14 @@ class _ProgramCard extends StatelessWidget {
           program.title,
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
-        subtitle: Text(
-          program.summary,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(program.summary, maxLines: 2, overflow: TextOverflow.ellipsis),
+            if (largeText) ...[const SizedBox(height: 4), level],
+          ],
         ),
-        trailing: Text(
-          program.level.label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: program.level == ProgramLevel.beginner
-                ? Colors.green.shade700
-                : Colors.orange.shade800,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        trailing: largeText ? null : level,
       ),
     );
   }

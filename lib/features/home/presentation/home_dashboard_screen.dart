@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/adaptive_layout.dart';
 import '../../../core/widgets/prose_text.dart';
 import '../../engagement/application/engagement_controller.dart';
 import '../../learning/data/curriculum_catalog.dart';
@@ -170,9 +171,11 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
                           children: [
                             Icon(Icons.explore_outlined, color: colors.primary),
                             const SizedBox(width: 8),
-                            Text(
-                              'Your Starting Path',
-                              style: textTheme.titleMedium,
+                            Expanded(
+                              child: Text(
+                                'Your Starting Path',
+                                style: textTheme.titleMedium,
+                              ),
                             ),
                           ],
                         ),
@@ -235,30 +238,30 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
                 children: [
                   Text('Progress & Mastery', style: textTheme.titleMedium),
                   const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _MetricTile(
-                          icon: Icons.check_circle_outline,
-                          label: 'Completed',
-                          value: '${dash.completedLessonsCount}',
-                        ),
+                  StatGroup(
+                    tileColor: colors.surfaceContainerHighest.withValues(
+                      alpha: 0.45,
+                    ),
+                    iconColor: colors.primary,
+                    valueStyle: textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    labelStyle: textTheme.bodySmall,
+                    items: [
+                      StatItem(
+                        icon: Icons.check_circle_outline,
+                        label: 'Completed',
+                        value: '${dash.completedLessonsCount}',
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _MetricTile(
-                          icon: Icons.timelapse_outlined,
-                          label: 'In Progress',
-                          value: '${dash.inProgressLessonsCount}',
-                        ),
+                      StatItem(
+                        icon: Icons.timelapse_outlined,
+                        label: 'In Progress',
+                        value: '${dash.inProgressLessonsCount}',
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _MetricTile(
-                          icon: Icons.workspace_premium_outlined,
-                          label: 'Avg Mastery',
-                          value: '${(dash.averageMastery * 100).round()}%',
-                        ),
+                      StatItem(
+                        icon: Icons.workspace_premium_outlined,
+                        label: 'Avg Mastery',
+                        value: '${(dash.averageMastery * 100).round()}%',
                       ),
                     ],
                   ),
@@ -489,9 +492,11 @@ class _DailyChallengeCard extends StatelessWidget {
                     style: textTheme.titleMedium,
                   ),
                 ),
-                Chip(label: Text(challenge.levelLabel)),
               ],
             ),
+            // Below the title, so neither squeezes the other at large text.
+            const SizedBox(height: 4),
+            Chip(label: Text(challenge.levelLabel)),
             const SizedBox(height: 8),
             ProseText(challenge.prompt, style: textTheme.bodyLarge),
             const SizedBox(height: 8),
@@ -577,46 +582,6 @@ class _DailyChallengeCard extends StatelessWidget {
             ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _MetricTile extends StatelessWidget {
-  const _MetricTile({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, size: 20, color: colors.primary),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall,
-            textAlign: TextAlign.center,
-          ),
-        ],
       ),
     );
   }
