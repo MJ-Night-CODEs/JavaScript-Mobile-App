@@ -8,6 +8,8 @@ import '../../../core/widgets/glass_panel.dart';
 import '../../../core/widgets/prose_text.dart';
 import '../../engagement/application/engagement_controller.dart';
 import '../../learning/data/curriculum_catalog.dart';
+import '../../review/domain/review_schedule.dart';
+import '../../review/presentation/review_screen.dart';
 import '../../settings/application/settings_controller.dart';
 import '../application/home_dashboard_controller.dart';
 
@@ -76,6 +78,10 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
         ),
       );
     }
+
+    final now = ref.watch(clockProvider)();
+    final review = reviewSchedule(dash.attempts);
+    final dueCount = dueReviews(review, now).length;
 
     return AmbientBackground(
       child: RefreshIndicator(
@@ -283,6 +289,22 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
             const SizedBox(height: 16),
 
             // 4. Streak and practice
+            // Missed questions, brought back on a spaced schedule.
+            if (review.isNotEmpty) ...[
+              _ReviewCard(
+                schedule: review,
+                now: now,
+                onStart: (questions) async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ReviewScreen(questions: questions),
+                    ),
+                  );
+                  await ref.read(homeDashboardProvider.notifier).refresh();
+                },
+              ),
+              const SizedBox(height: 16),
+            ],
             _StreakCard(onOpenQuiz: widget.onOpenQuiz),
             const SizedBox(height: 16),
 
@@ -360,7 +382,12 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
                 leading: Icon(Icons.lightbulb_outline, color: colors.primary),
                 title: const Text('Recommended Next Step'),
                 subtitle: Text(
-                  dash.todayChallengeState == null
+                  dueCount > 0
+                      ? 'Answer the $dueCount missed '
+                            '${dueCount == 1 ? 'question' : 'questions'} in '
+                            'Review—meeting them again after a gap is what '
+                            'makes them stick.'
+                      : dash.todayChallengeState == null
                       ? 'Predict today’s "${dash.todayChallenge.topic}" challenge before running code—predicting first builds durable mental models.'
                       : 'Write JavaScript, HTML and CSS and run it offline in the JS Compiler.',
                 ),
@@ -391,6 +418,78 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ReviewCard extends StatelessWidget {
+  const _ReviewCard({
+    required this.schedule,
+    required this.now,
+    required this.onStart,
+  });
+
+  final List<ReviewItem> schedule;
+  final DateTime now;
+  final ValueChanged<List<ReviewQuestion>> onStart;
+
+  String _when(DateTime day) {
+    final days = day.difference(DateTime(now.year, now.month, now.day)).inDays;
+    return days <= 1 ? 'tomorrow' : 'in $days days';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final due = dueReviews(schedule, now);
+    final weak = weakLessonTitles(schedule);
+    final next = nextReviewDay(schedule);
+    return Card(
+      key: const ValueKey('review-card'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.replay, color: theme.colorScheme.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text('Review', style: theme.textTheme.titleMedium),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (due.isNotEmpty)
+              Text(
+                '${due.length} ${due.length == 1 ? 'question' : 'questions'} '
+                'to review',
+                style: theme.textTheme.titleSmall,
+              )
+            else if (next != null)
+              Text('Nothing to review today. Next review ${_when(next)}.'),
+            if (weak.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Weak spots: ${weak.join(', ')}',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+            if (due.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              FilledButton.tonalIcon(
+                style: AppTheme.quietButton(theme.colorScheme),
+                onPressed: () => onStart([for (final i in due) i.question]),
+                icon: const Icon(Icons.play_arrow),
+                label: const Text('Start review'),
+              ),
+            ],
           ],
         ),
       ),

@@ -18,6 +18,7 @@ class HomeDashboardState {
     required this.todayChallenge,
     required this.todayDateKey,
     this.todayChallengeState,
+    this.attempts = const [],
   });
 
   final bool isLoading;
@@ -30,6 +31,9 @@ class HomeDashboardState {
   final DailyChallenge todayChallenge;
   final String todayDateKey;
   final DailyChallengeProgressRecord? todayChallengeState;
+
+  /// Every saved answer, newest first: the review schedule comes from these.
+  final List<AssessmentAttemptRecord> attempts;
 
   int get completedLessonsCount => lessonProgress
       .where((l) => l.status == LessonCompletionStatus.completed)
@@ -81,6 +85,7 @@ class HomeDashboardState {
     DailyChallenge? todayChallenge,
     String? todayDateKey,
     DailyChallengeProgressRecord? todayChallengeState,
+    List<AssessmentAttemptRecord>? attempts,
   }) {
     return HomeDashboardState(
       isLoading: isLoading ?? this.isLoading,
@@ -93,6 +98,7 @@ class HomeDashboardState {
       todayChallenge: todayChallenge ?? this.todayChallenge,
       todayDateKey: todayDateKey ?? this.todayDateKey,
       todayChallengeState: todayChallengeState ?? this.todayChallengeState,
+      attempts: attempts ?? this.attempts,
     );
   }
 }
@@ -133,10 +139,12 @@ class HomeDashboardController extends Notifier<HomeDashboardState> {
       final activitiesFuture = repo.fetchRecentActivities(limit: 10);
       final statsFuture = repo.getStorageStats();
       final challengeFuture = repo.fetchDailyChallengeState(dateKey);
+      final attemptsFuture = repo.fetchAssessmentAttempts();
       final progress = await progressFuture;
       final activities = await activitiesFuture;
       final stats = await statsFuture;
       final challengeState = await challengeFuture;
+      final attempts = await attemptsFuture;
 
       state = HomeDashboardState(
         isLoading: false,
@@ -148,6 +156,7 @@ class HomeDashboardController extends Notifier<HomeDashboardState> {
         todayChallenge: challenge,
         todayDateKey: dateKey,
         todayChallengeState: challengeState,
+        attempts: attempts,
       );
     } on StorageFullException catch (e) {
       state = state.copyWith(
