@@ -139,18 +139,26 @@ class CodePalette {
   static const operator = Color(0xFFF92672);
 }
 
-/// Centralized Material 3 theme: a raspberry brand color, solid app bars,
-/// outlined tinted list cards, serif reading text and dark code panels.
+/// Centralized Material 3 theme: emerald app bars and headings, a
+/// tangerine accent, outlined tinted list cards, serif reading text and dark
+/// code panels.
 /// Touch targets stay at least 48dp.
 class AppTheme {
   const AppTheme._();
 
-  /// Raspberry brand color used for app bars, banners and accents.
-  static const Color brand = Color(0xFFAD1457);
-  static const Color brandDark = Color(0xFF880E4F);
+  /// Emerald: app bars, banners, headings and selected items.
+  static const Color brand = Color(0xFF0F5C45);
+  static const Color brandDark = Color(0xFF0A4534);
 
-  /// Dark mauve used for numbered circles.
-  static const Color badge = Color(0xFF5D4452);
+  /// Tangerine: kept for the main button, the logo and progress, so the next
+  /// step always stands out against the emerald.
+  static const Color accent = Color(0xFFF28C28);
+
+  /// Text on [accent]. White would only reach 2.4:1 there.
+  static const Color onAccent = Color(0xFF06281D);
+
+  /// Grey-green used for numbered circles.
+  static const Color badge = Color(0xFF3A5A4E);
 
   /// Font family for long-form lesson text (Noto Serif on Android).
   static const String readingFont = 'serif';
@@ -164,11 +172,11 @@ class AppTheme {
     final scheme = base.copyWith(
       primary: highContrast ? brandDark : brand,
       onPrimary: Colors.white,
-      surface: const Color(0xFFFAFAFA),
-      // Pale rose fill used by list cards.
-      surfaceContainerLow: const Color(0xFFF6E6EA),
-      secondaryContainer: const Color(0xFFF3D4DE),
-      onSecondaryContainer: const Color(0xFF3E0B22),
+      surface: Colors.white,
+      // Pale green fill used by list cards.
+      surfaceContainerLow: const Color(0xFFEDF5F1),
+      secondaryContainer: const Color(0xFFCDE5DA),
+      onSecondaryContainer: const Color(0xFF06281D),
     );
     return _buildTheme(scheme, LabSemanticColors.light, appBar: brand);
   }
@@ -180,15 +188,15 @@ class AppTheme {
       contrastLevel: highContrast ? 0.5 : 0.0,
     );
     final scheme = base.copyWith(
-      primary: highContrast ? const Color(0xFFFFB1C8) : const Color(0xFFF48FB1),
-      onPrimary: const Color(0xFF3E0B22),
-      surface: const Color(0xFF16121A),
-      surfaceContainerLow: const Color(0xFF2A1C24),
+      primary: highContrast ? const Color(0xFFA9EBCB) : const Color(0xFF7FD1AE),
+      onPrimary: const Color(0xFF06281D),
+      surface: const Color(0xFF0F1613),
+      surfaceContainerLow: const Color(0xFF172620),
     );
     return _buildTheme(
       scheme,
       LabSemanticColors.dark,
-      appBar: const Color(0xFF8E1049),
+      appBar: const Color(0xFF0C4A38),
     );
   }
 
@@ -249,8 +257,8 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: minButtonSize,
-          backgroundColor: scheme.primary,
-          foregroundColor: scheme.onPrimary,
+          backgroundColor: accent,
+          foregroundColor: onAccent,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -266,7 +274,7 @@ class AppTheme {
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(minimumSize: minButtonSize),
       ),
-      progressIndicatorTheme: ProgressIndicatorThemeData(color: scheme.primary),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: accent),
       inputDecorationTheme: InputDecorationTheme(
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         focusedBorder: OutlineInputBorder(

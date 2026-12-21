@@ -113,7 +113,7 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.bolt_outlined, color: Colors.white),
+                      const Icon(Icons.bolt_outlined, color: AppTheme.accent),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -435,6 +435,11 @@ class _StreakCard extends ConsumerWidget {
             if (onOpenQuiz != null) ...[
               const SizedBox(width: 8),
               FilledButton.tonal(
+                // Quieter than the page's main button.
+                style: FilledButton.styleFrom(
+                  backgroundColor: theme.colorScheme.secondaryContainer,
+                  foregroundColor: theme.colorScheme.onSecondaryContainer,
+                ),
                 onPressed: onOpenQuiz,
                 child: const Text('Quiz'),
               ),

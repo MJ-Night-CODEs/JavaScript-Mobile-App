@@ -127,7 +127,7 @@ export function reset() {
   color: #1f1f1f;
 }
 .card {
-  border: 2px solid #ad1457;
+  border: 2px solid #0f5c45;
   border-radius: 12px;
   padding: 16px;
   background: #fff;
@@ -139,11 +139,11 @@ button {
   padding: 8px 16px;
   border: 0;
   border-radius: 22px;
-  background: #ad1457;
+  background: #0f5c45;
   color: #fff;
   font-weight: 600;
 }
-button.ghost { background: #fff; color: #ad1457; border: 2px solid #ad1457; }''',
+button.ghost { background: #fff; color: #0f5c45; border: 2px solid #0f5c45; }''',
     },
   ),
   PlaygroundTemplate(
@@ -224,7 +224,7 @@ button {
   padding: 8px 18px;
   border: 0;
   border-radius: 22px;
-  background: #ad1457;
+  background: #0f5c45;
   color: #fff;
   font-weight: 600;
 }''',
@@ -248,7 +248,7 @@ function draw() {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.beginPath();
   ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-  ctx.fillStyle = '#ad1457';
+  ctx.fillStyle = '#0f5c45';
   ctx.fill();
 }
 
@@ -273,7 +273,7 @@ if (reduceMotion) {
 <canvas id="stage" width="300" height="180"></canvas>''',
       'styles.css':
           '''body { font-family: system-ui, sans-serif; padding: 16px; }
-canvas { border: 2px solid #ad1457; border-radius: 8px; max-width: 100%; }''',
+canvas { border: 2px solid #0f5c45; border-radius: 8px; max-width: 100%; }''',
     },
   ),
   PlaygroundTemplate(

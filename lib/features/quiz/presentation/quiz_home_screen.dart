@@ -54,8 +54,8 @@ class QuizHomeScreen extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
         Card(
-          // The toolbar's deep raspberry keeps white text readable in dark
-          // mode, where the primary colour is a light pink.
+          // The toolbar's deep emerald keeps white text readable in dark
+          // mode, where the primary colour is a light green.
           color: theme.appBarTheme.backgroundColor ?? brand,
           child: Padding(
             padding: const EdgeInsets.all(16),

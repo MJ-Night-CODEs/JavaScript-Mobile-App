@@ -1,24 +1,24 @@
 import '../domain/program_models.dart';
 
-/// Shared look for the interactive programs: the app's raspberry palette.
+/// Shared look for the interactive programs: the app's emerald palette.
 const programPageCss = '''body {
   font-family: system-ui, sans-serif;
   margin: 0;
   padding: 16px;
-  background: #fdf2f6;
+  background: #eef6f2;
   color: #1f1f1f;
 }
 .card {
   background: #ffffff;
-  border: 2px solid #ad1457;
+  border: 2px solid #0f5c45;
   border-radius: 16px;
   padding: 16px 18px;
   max-width: 480px;
   margin: 0 auto;
 }
-h1 { font-size: 1.4rem; margin: 0 0 12px; color: #880e4f; }
+h1 { font-size: 1.4rem; margin: 0 0 12px; color: #0a4534; }
 button {
-  background: #ad1457;
+  background: #0f5c45;
   color: #ffffff;
   border: 0;
   border-radius: 999px;
@@ -26,16 +26,16 @@ button {
   font-size: 1rem;
 }
 button:disabled { opacity: 0.45; }
-button.secondary { background: transparent; color: #ad1457; border: 2px solid #ad1457; }
+button.secondary { background: transparent; color: #0f5c45; border: 2px solid #0f5c45; }
 input, textarea {
   font: inherit;
   padding: 8px 10px;
-  border: 1px solid #c9a3b5;
+  border: 1px solid #a3c4b6;
   border-radius: 10px;
   box-sizing: border-box;
 }
 label { display: block; margin: 10px 0; }
-.muted { color: #6b5a62; }
+.muted { color: #54655e; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 ''';
 
@@ -1079,7 +1079,7 @@ user + posts in about 300 ms''',
   <button id="format" type="button">Switch to 12-hour</button>
 </main>''',
     css: '''.clock { text-align: center; }
-.time { font: 700 3rem/1.1 monospace; margin: 8px 0; color: #880e4f; }''',
+.time { font: 700 3rem/1.1 monospace; margin: 8px 0; color: #0a4534; }''',
     js: r'''// A live clock: update the text every second with setInterval.
 const timeEl = document.querySelector('#time');
 const dateEl = document.querySelector('#date');
@@ -1156,10 +1156,10 @@ console.log('Clock started. Tap the button to change the format.');
   align-items: center;
   padding: 10px 12px;
   margin: 6px 0;
-  border: 1px solid #e3c4d2;
+  border: 1px solid #c4dcd1;
   border-radius: 10px;
 }
-#list li.done span { text-decoration: line-through; color: #8a7a82; }
+#list li.done span { text-decoration: line-through; color: #74857d; }
 .remove { padding: 6px 12px; font-size: 0.85rem; }''',
     js: r'''// Add, complete and delete tasks. One listener on the list handles every
 // item (event delegation), even items added later.
@@ -1257,7 +1257,7 @@ render();
 </main>''',
     css: '''input[type="number"], input[type="range"] { display: block; width: 100%; margin-top: 4px; }
 dl { display: grid; grid-template-columns: 1fr auto; gap: 6px; font-size: 1.1rem; }
-dd { margin: 0; font-weight: 700; color: #880e4f; }''',
+dd { margin: 0; font-weight: 700; color: #0a4534; }''',
     js: r'''// Recalculate on every 'input' event, so results update while typing.
 const bill = document.querySelector('#bill');
 const tip = document.querySelector('#tip');
@@ -1311,7 +1311,7 @@ console.log('Change the bill, the tip or the number of people.');
   <button id="restart" type="button" hidden>Play again</button>
 </main>''',
     css: '''#guess { width: 110px; }
-.hint { font-size: 1.2rem; font-weight: 700; color: #880e4f; }''',
+.hint { font-size: 1.2rem; font-weight: 700; color: #0a4534; }''',
     js: r'''// Math.random() gives 0 <= x < 1; scale and floor it for a whole number.
 const randomNumber = () => Math.floor(Math.random() * 100) + 1;
 
@@ -1379,10 +1379,10 @@ restart.addEventListener('click', () => {
   <button id="generate" type="button">New color</button>
   <ul id="history" class="history"></ul>
 </main>''',
-    css: '''.swatch { height: 120px; border-radius: 12px; border: 1px solid #e3c4d2; }
+    css: '''.swatch { height: 120px; border-radius: 12px; border: 1px solid #c4dcd1; }
 .code { font: 700 1.4rem monospace; padding: 8px; border-radius: 8px; text-align: center; }
 .history { display: flex; gap: 6px; list-style: none; padding: 0; flex-wrap: wrap; }
-.history li { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #e3c4d2; }''',
+.history li { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #c4dcd1; }''',
     js: r'''// Build a random hex color from three random bytes.
 const swatch = document.querySelector('#swatch');
 const code = document.querySelector('#code');
@@ -1452,7 +1452,7 @@ show(randomColor());
 </main>''',
     css: '''.stopwatch { text-align: center; }
 .stopwatch .row { justify-content: center; }
-.time { font: 700 3rem/1.1 monospace; margin: 8px 0 16px; color: #880e4f; }
+.time { font: 700 3rem/1.1 monospace; margin: 8px 0 16px; color: #0a4534; }
 #laps { text-align: left; font-family: monospace; font-size: 1.1rem; }''',
     js: r'''// Measure elapsed time with Date.now() instead of counting ticks:
 // timers can run late, but the clock cannot.
@@ -1578,10 +1578,10 @@ update();
   <p id="status" class="muted"></p>
 </main>''',
     css: '''body, .card { transition: background-color 0.3s, color 0.3s; }
-body.dark { background: #121212; color: #f1e6ea; }
-body.dark .card { background: #1f1a1c; border-color: #f48fb1; }
-body.dark h1 { color: #f48fb1; }
-body.dark .muted { color: #c9b6be; }''',
+body.dark { background: #121212; color: #e6f1ec; }
+body.dark .card { background: #17231e; border-color: #7fd1ae; }
+body.dark h1 { color: #7fd1ae; }
+body.dark .muted { color: #b4c8bf; }''',
     js: r'''// Save a preference with localStorage and apply it with a CSS class.
 const KEY = 'theme';
 const button = document.querySelector('#toggle');

@@ -876,6 +876,7 @@ class _Toolbar extends StatelessWidget {
                     onPressed: onStop,
                     style: FilledButton.styleFrom(
                       backgroundColor: Colors.red.shade700,
+                      foregroundColor: Colors.white,
                     ),
                     icon: const Icon(Icons.stop),
                     label: const Text('Stop'),

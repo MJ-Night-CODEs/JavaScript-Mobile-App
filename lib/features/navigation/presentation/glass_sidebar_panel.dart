@@ -203,14 +203,14 @@ class SidebarLogo extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFC2185B), AppTheme.brandDark],
+            colors: [Color(0xFFF8A651), AppTheme.accent],
           ),
         ),
         child: Text(
           'JS',
           textScaler: TextScaler.noScaling,
           style: TextStyle(
-            color: Colors.white,
+            color: AppTheme.onAccent,
             fontWeight: FontWeight.w900,
             fontFamily: 'monospace',
             fontSize: size * 0.42,

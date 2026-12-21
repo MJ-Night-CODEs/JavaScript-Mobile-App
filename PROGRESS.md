@@ -771,3 +771,15 @@ The progress line moved off the app bar (its filled part had the bar's colour
 in light mode, so it looked empty), the row of steps now glides to keep the
 current step in view, and step names and footer buttons no longer clip at 2x
 text.
+
+## Emerald palette (2026-12-21)
+
+The raspberry palette became the first one in the user's reference video:
+Emerald `#0F5C45` for app bars, banners, headings and selections, White for
+the page, and Tangerine `#F28C28` kept for the main button, the logo and
+progress lines (with dark `#06281D` text, as white reaches only 2.4:1 on it).
+The example programs' pages and the compiler templates use the same emerald.
+`app_theme_test.dart` checks the colours, text contrast in light, dark and high
+contrast, and that no pink is left in the source. Checked on the Android 17
+emulator in light and dark: Dashboard, sidebar, lesson, Curriculum, compiler,
+Quiz, Programs, a program and Support.

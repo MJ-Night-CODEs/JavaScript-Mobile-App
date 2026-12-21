@@ -16,7 +16,7 @@ void main() {
     Colors.black,
     Colors.white,
     AppTheme.brand,
-    Color(0xFF8E1049),
+    Color(0xFF0C4A38),
     CodePalette.background,
     Colors.amber,
   ];

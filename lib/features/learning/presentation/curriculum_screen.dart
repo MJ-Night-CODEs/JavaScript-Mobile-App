@@ -283,7 +283,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
                 borderRadius: BorderRadius.circular(4),
                 child: LinearProgressIndicator(
                   minHeight: 6,
-                  color: Colors.white,
+                  color: AppTheme.accent,
                   backgroundColor: Colors.white24,
                   value: _lessons.isEmpty ? 0 : completed / _lessons.length,
                 ),

@@ -245,7 +245,8 @@ void main() {
       return (at(200, 14), at(200, 470));
     });
     final (overBar, overPage) = pixels!;
-    expect(overBar.r - overBar.g, greaterThan(overPage.r - overPage.g + 0.02));
+    // The emerald bar tints the glass green.
+    expect(overBar.g - overBar.r, greaterThan(overPage.g - overPage.r + 0.02));
   });
 
   group('wide icon bar', () {
