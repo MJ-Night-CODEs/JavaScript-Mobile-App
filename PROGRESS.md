@@ -783,3 +783,10 @@ The example programs' pages and the compiler templates use the same emerald.
 contrast, and that no pink is left in the source. Checked on the Android 17
 emulator in light and dark: Dashboard, sidebar, lesson, Curriculum, compiler,
 Quiz, Programs, a program and Support.
+
+Launcher icon: Flutter's default logo was replaced by an emerald icon with a
+tangerine "JS" and cursor bar, drawn by `tool/make_launcher_icons.py` (Roboto
+Black): fixed icons for Android 7, an adaptive icon with a themable monochrome
+layer for Android 8 and later, and a 512px Play Store icon at
+`android/app/src/main/ic_launcher-playstore.png`. Seen in the Android 17
+emulator's app list and recent apps.
