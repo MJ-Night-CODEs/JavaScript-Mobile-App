@@ -92,6 +92,10 @@ void main() {
       'l6_time_urls_navigation',
       'l6_observers_scheduling',
       'l6_capabilities_permissions',
+      'l9_debugging_errors',
+      'l9_tests_assertions',
+      'l9_performance_memory',
+      'l9_web_security',
     ]);
   });
 

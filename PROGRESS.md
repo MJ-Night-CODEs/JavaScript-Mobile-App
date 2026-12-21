@@ -820,3 +820,11 @@ quiet, not tangerine (`AppTheme.quietButton`); templates saved before the
 emerald colours no longer count as edited; `GlassStyle` compares by value.
 The stat group now frees the text it measures (no test: the leak tracker does
 not report that object).
+
+## Review, backup, Inside JS and Level 9 (2026-12-21)
+
+- **Spaced review.** Missed prediction and multiple-choice questions come back after 1, 3, 7 and 21 days. The Dashboard shows how many are due and the weak spots.
+- **Backup and restore.** Settings → Storage & Data saves all progress to a file the learner chooses (Android's own save dialog), and restores it after checking the whole file.
+- **Inside JS.** Ten step-by-step walkthroughs showing the call stack, memory, the waiting queues, the page tree and the console. Each matching lesson links to its walkthrough from the Mental model stage. Eight are run in Node by the tests; the two page walkthroughs were checked in Firefox.
+- **Level 9: Advanced JavaScript.** Four lessons, numbered 31–34: Debugging & Errors, Tests & Assertions, Performance & Memory, and Web Security (XSS, escaping, safe links, no eval, allowlists, CSP). Every demo, worked example and prediction is run in Node by `test/learning/level9_test.dart`. Each model answer passes the same harness the app uses, and each starter fails it. The four experiments were loaded in Firefox, and the security one in the app's WebView, where the sandbox's Content Security Policy blocks the injected handler as the lesson says.
+- Levels 7 (Modules) and 8 (Libraries & Frameworks) are still not written.

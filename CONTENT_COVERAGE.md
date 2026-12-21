@@ -30,12 +30,12 @@ Source: Chuck Easttom, *Learn JavaScript: Web Programming/Development*, Wordware
 | 16 — Tips and Tricks | Level 5 Module 1; Level 6 Modules 2–4; Level 9 Modules 1 and 4 | **Modernized.** Browser detection is replaced by feature detection; password-handling snippets are excluded; directory inspection is excluded; iframe, mouse, print, and browser-info topics are taught only with current capability, privacy, and security context. |
 | 17 — JavaScript Games | Level 1 Module 3; Level 5 Modules 1–3; later practical projects | **Planned.** Recast button, dice, and small-game ideas as offline projects using state, randomness, DOM updates, event listeners, and accessible controls. |
 | 18 — ActiveX and JavaScript | Historical only | **Historical.** ActiveX is retired, Windows-specific, and unsafe as a current web capability. Explain only why it is absent from modern browser JavaScript. |
-| 19 — Programming and JavaScript | Level 1 Modules 3–5; Level 9 Modules 1–3 | **Partial.** General problem-solving connects to existing Level 1 lessons. Debugging, assertions, testing, profiling, and refactoring need dedicated Level 9 lessons. |
+| 19 — Programming and JavaScript | Level 1 Modules 3–5; Level 9 Modules 1–3 | **Covered (modernized).** General problem-solving connects to Level 1. Level 9 Module 1 teaches reading errors and a reproduce, narrow, fix, confirm routine in place of alert() debugging; Module 2 teaches tests, assertions, deep equality and test first; Module 3 teaches measuring, debouncing, throttling, bounded caches and removing listeners. |
 | 20 — Antique Bookstore Project | Level 9 Module 5 and staged projects after Levels 4–6 | **Planned.** Reimagine the integrated site as an offline, accessible project built in small steps. Do not copy the book's site, text, imagery, or code. |
 | Appendix A — Online Resources | Not carried forward | **Excluded.** The addresses are historical and may be unsafe or stale. |
 | Appendix B — HTML Reference | Level 4 Modules 1 and 4 | **Planned.** Create a concise modern reference for semantic elements, forms, and attributes rather than reproduce the appendix. |
 | Appendix C — JavaScript Reference | Levels 1, 2, 3, and 6 | **Planned.** Create a current, scoped reference only after the corresponding lessons exist; verify all syntax and APIs. |
-| Appendix D — Common Errors | Level 1 Module 1; Level 9 Modules 1–2 | **Partial.** Module 1 explains parse-time syntax failures versus runtime failures. Broader error families, stack traces, debugging, and tests are planned. |
+| Appendix D — Common Errors | Level 1 Module 1; Level 9 Modules 1–2 | **Covered.** Level 1 Module 1 explains parse-time versus runtime failures. Level 9 Module 1 covers error types, messages, stack traces, `cause` and debugging; Module 2 covers tests. |
 
 ## Curriculum coverage plan
 

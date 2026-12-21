@@ -23,6 +23,10 @@ import 'level6/module1_storage_cookies.dart';
 import 'level6/module2_time_urls_navigation.dart';
 import 'level6/module3_observers_scheduling.dart';
 import 'level6/module4_capabilities_permissions.dart';
+import 'level9/module1_debugging_errors.dart';
+import 'level9/module2_tests_assertions.dart';
+import 'level9/module3_performance_memory.dart';
+import 'level9/module4_web_security.dart';
 
 /// Locally bundled curriculum currently available in the learning flow.
 final level1Modules = <CurriculumModule>[
@@ -69,6 +73,13 @@ final level6Modules = <CurriculumModule>[
   level6Module4,
 ];
 
+final level9Modules = <CurriculumModule>[
+  level9Module1,
+  level9Module2,
+  level9Module3,
+  level9Module4,
+];
+
 final allCurriculumModules = <CurriculumModule>[
   ...level1Modules,
   ...level2Modules,
@@ -76,6 +87,7 @@ final allCurriculumModules = <CurriculumModule>[
   ...level4Modules,
   ...level5Modules,
   ...level6Modules,
+  ...level9Modules,
 ];
 
 List<CurriculumModule> modulesForLevel(CurriculumLevel level) =>
