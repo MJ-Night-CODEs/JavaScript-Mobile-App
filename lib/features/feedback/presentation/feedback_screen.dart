@@ -128,7 +128,9 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     switch (channel) {
       case FeedbackChannel.email:
         // Only opened: the email leaves when the learner presses Send there.
-        _message.clear();
+        // The message stays in the form, because Android does not tell the
+        // app whether the learner picked an email app or closed the "Open
+        // with" menu. Leaving this screen discards it.
         messenger.showSnackBar(
           const SnackBar(
             content: Text(

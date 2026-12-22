@@ -72,10 +72,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Thank you!'), findsOneWidget);
-    // The form is cleared so the same message is not sent twice.
+    // Kept: the app cannot tell whether the learner picked an email app or
+    // closed Android's "Open with" menu, so nothing they wrote is lost.
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
-      isEmpty,
+      '  Add a regex lesson  ',
     );
   });
 
