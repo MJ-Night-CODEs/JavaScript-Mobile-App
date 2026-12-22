@@ -5,16 +5,20 @@ import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/adaptive_layout.dart';
 import '../../../core/widgets/glass_panel.dart';
+import '../../../core/widgets/lab_art.dart';
+import '../../../core/widgets/lab_ui.dart';
 import '../../../core/widgets/prose_text.dart';
 import '../../engagement/application/engagement_controller.dart';
 import '../../learning/data/curriculum_catalog.dart';
+import '../../learning/domain/curriculum_models.dart';
 import '../../review/domain/review_schedule.dart';
 import '../../review/presentation/review_screen.dart';
 import '../../settings/application/settings_controller.dart';
 import '../application/home_dashboard_controller.dart';
 
-/// Home Dashboard with Welcome, Starting Path / Continue Learning, Progress,
-/// Quick Access, Recommendations, Recent Activity, and Offline Daily Challenge.
+/// The Dashboard: a hero with the learner's level, Continue Learning, their
+/// progress, the streak, missed questions to review, the Daily Challenge,
+/// and shortcuts to the rest of the app. Every figure is the learner's own.
 class HomeDashboardScreen extends ConsumerStatefulWidget {
   const HomeDashboardScreen({
     super.key,
@@ -26,6 +30,10 @@ class HomeDashboardScreen extends ConsumerStatefulWidget {
     this.onOpenQuiz,
     this.onOpenQa,
     this.onOpenPrograms,
+    this.onOpenStats,
+    this.onOpenInsideJs,
+    this.onOpenProjects,
+    this.onOpenLevel,
   });
 
   final VoidCallback onOpenSandboxPrototype;
@@ -36,6 +44,10 @@ class HomeDashboardScreen extends ConsumerStatefulWidget {
   final VoidCallback? onOpenQuiz;
   final VoidCallback? onOpenQa;
   final VoidCallback? onOpenPrograms;
+  final VoidCallback? onOpenStats;
+  final VoidCallback? onOpenInsideJs;
+  final VoidCallback? onOpenProjects;
+  final ValueChanged<CurriculumLevel>? onOpenLevel;
 
   @override
   ConsumerState<HomeDashboardScreen> createState() =>
@@ -51,6 +63,18 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
     Future.microtask(() => ref.read(homeDashboardProvider.notifier).refresh());
   }
 
+  /// The highest level the learner has opened a lesson in.
+  CurriculumLevel _currentLevel(HomeDashboardState dash) {
+    final top = dash.lessonProgress.fold<int>(
+      1,
+      (a, r) => r.level > a ? r.level : a,
+    );
+    return CurriculumLevel.values[(top - 1).clamp(
+      0,
+      CurriculumLevel.values.length - 1,
+    )];
+  }
+
   @override
   Widget build(BuildContext context) {
     final dash = ref.watch(homeDashboardProvider);
@@ -58,7 +82,6 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
       settingsControllerProvider.select((s) => s.settings),
     );
     final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     final semantics = AppTheme.semanticsOf(context);
 
     if (dash.isLoading &&
@@ -81,346 +104,751 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
 
     final now = ref.watch(clockProvider)();
     final review = reviewSchedule(dash.attempts);
-    final dueCount = dueReviews(review, now).length;
+    final level = _currentLevel(dash);
+    var order = 0;
+    Widget enter(Widget child) => Entrance(index: order++, child: child);
 
+    final banners = [
+      if (dash.dbHealth == DatabaseHealthState.recoveredFromCorruption &&
+          dash.dbHealthDetail != null)
+        _StatusBanner(
+          icon: Icons.warning_amber_rounded,
+          background: semantics.warningContainer,
+          foreground: colors.onSurface,
+          message: dash.dbHealthDetail!,
+        ),
+      if (dash.errorMessage != null)
+        _StatusBanner(
+          icon: Icons.error_outline,
+          background: colors.errorContainer,
+          foreground: colors.onErrorContainer,
+          message: dash.errorMessage!,
+        ),
+    ];
+
+    final hero = enter(
+      _HeroCard(
+        levelLabel: level.title.replaceFirst('JavaScript', 'JS'),
+        onOpenLevel: widget.onOpenLevel == null
+            ? widget.onOpenLearning
+            : () => widget.onOpenLevel!(level),
+      ),
+    );
+    final continueCard = enter(
+      _ContinueCard(
+        dash: dash,
+        onContinue: widget.onContinueLearning,
+        onStart: widget.onOpenLearning,
+        onGuide: widget.onReplayOnboarding,
+      ),
+    );
+    final progress = enter(
+      _ProgressSection(dash: dash, onOpenStats: widget.onOpenStats),
+    );
+    final streak = enter(_StreakCard(onOpenQuiz: widget.onOpenQuiz));
+    final reviewCard = review.isEmpty
+        ? null
+        : enter(
+            _ReviewCard(
+              schedule: review,
+              now: now,
+              onStart: (questions) async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ReviewScreen(questions: questions),
+                  ),
+                );
+                await ref.read(homeDashboardProvider.notifier).refresh();
+              },
+            ),
+          );
+    final challenge = settings.dailyChallengeEnabled
+        ? enter(
+            _DailyChallengeCard(
+              dash: dash,
+              pendingSelection: _pendingSelection,
+              onSelectOption: (idx) => setState(() => _pendingSelection = idx),
+              onSubmit: () async {
+                final sel = _pendingSelection;
+                if (sel == null) return;
+                ref.read(engagementProvider.notifier).recordActivity();
+                await ref
+                    .read(homeDashboardProvider.notifier)
+                    .submitDailyChallenge(sel);
+              },
+            ),
+          )
+        : null;
+    final explore = enter(
+      _ExploreSection(
+        tiles: [
+          if (widget.onOpenInsideJs != null)
+            _tile(
+              Icons.memory_rounded,
+              'Inside JS',
+              'Watch the engine step by step',
+              const Color(0xFF0F766E),
+              widget.onOpenInsideJs!,
+            ),
+          _tile(
+            Icons.code_rounded,
+            'JS Compiler',
+            'Write and run code offline',
+            LabColors.emeraldDeep,
+            widget.onOpenSandboxPrototype,
+          ),
+          if (widget.onOpenProjects != null)
+            _tile(
+              Icons.construction_rounded,
+              'Projects',
+              'Build an app step by step',
+              LabColors.violet,
+              widget.onOpenProjects!,
+            ),
+          if (widget.onOpenPrograms != null)
+            _tile(
+              Icons.integration_instructions_rounded,
+              'Programs',
+              'Read and remix examples',
+              LabColors.blue,
+              widget.onOpenPrograms!,
+            ),
+          if (widget.onOpenQa != null)
+            _tile(
+              Icons.forum_rounded,
+              'Q&A',
+              'Common questions answered',
+              const Color(0xFF0369A1),
+              widget.onOpenQa!,
+            ),
+          _tile(
+            Icons.auto_stories_rounded,
+            'Method guide',
+            'How lessons teach',
+            const Color(0xFF475569),
+            widget.onReplayOnboarding,
+          ),
+        ],
+      ),
+    );
+
+    const gap = SizedBox(height: 18);
     return AmbientBackground(
+      headerFade: true,
       child: RefreshIndicator(
         onRefresh: () => ref.read(homeDashboardProvider.notifier).refresh(),
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (dash.dbHealth == DatabaseHealthState.recoveredFromCorruption &&
-                dash.dbHealthDetail != null) ...[
-              _StatusBanner(
-                icon: Icons.warning_amber_rounded,
-                background: semantics.warningContainer,
-                foreground: colors.onSurface,
-                message: dash.dbHealthDetail!,
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (dash.errorMessage != null) ...[
-              _StatusBanner(
-                icon: Icons.error_outline,
-                background: colors.errorContainer,
-                foreground: colors.onErrorContainer,
-                message: dash.errorMessage!,
-              ),
-              const SizedBox(height: 12),
-            ],
-            // 1. Welcome Card
-            Card(
-              color:
-                  Theme.of(context).appBarTheme.backgroundColor ??
-                  colors.primary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.bolt_outlined, color: AppTheme.accent),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'JS First Principles & DOM Lab',
-                            style: textTheme.titleLarge?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Understand WHY JavaScript behaves as it does—from memory models and closures to live DOM trees. Everything runs offline.',
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final (icon, label) in [
-                          (Icons.flag_outlined, dash.currentLevelLabel),
-                          (Icons.offline_pin_outlined, 'Offline Ready'),
-                        ])
-                          Chip(
-                            avatar: Icon(icon, size: 18, color: AppTheme.brand),
-                            label: Text(label),
-                            backgroundColor: Colors.white,
-                            labelStyle: const TextStyle(
-                              color: AppTheme.brand,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            side: BorderSide.none,
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // 2. Continue Learning / Welcoming Starting Path
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: dash.lastOpenedLesson == null
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.explore_outlined,
-                                color: colors.primary,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'Your Starting Path',
-                                  style: textTheme.titleMedium,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Begin with Level 1 Foundations. Each lesson asks you to predict what JavaScript will do, then explains the rule behind the result. You can also write and run your own code in the JS Compiler or answer today’s Daily Challenge.',
-                          ),
-                          const SizedBox(height: 12),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              FilledButton.icon(
-                                onPressed: widget.onOpenLearning,
-                                icon: const Icon(Icons.school_outlined),
-                                label: const Text('Start Level 1'),
-                              ),
-                              OutlinedButton.icon(
-                                onPressed: widget.onReplayOnboarding,
-                                icon: const Icon(Icons.school_outlined),
-                                label: const Text('View Method Guide'),
-                              ),
-                            ],
-                          ),
-                        ],
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Continue Learning',
-                            style: textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            '${lessonById(dash.lastOpenedLesson!.lessonId)?.title ?? dash.lastOpenedLesson!.lessonId} • '
-                            'Mastery ${(dash.lastOpenedLesson!.masteryScore * 100).round()}%',
-                          ),
-                          const SizedBox(height: 8),
-                          LinearProgressIndicator(
-                            value: dash.lastOpenedLesson!.masteryScore,
-                          ),
-                          const SizedBox(height: 10),
-                          FilledButton.icon(
-                            onPressed: () => widget.onContinueLearning(
-                              dash.lastOpenedLesson!.lessonId,
-                            ),
-                            icon: const Icon(Icons.play_arrow),
-                            label: const Text('Continue lesson'),
-                          ),
-                        ],
-                      ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // 3. Progress Overview
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Progress & Mastery', style: textTheme.titleMedium),
-                    const SizedBox(height: 12),
-                    StatGroup(
-                      tileColor: colors.surfaceContainerHighest.withValues(
-                        alpha: 0.45,
-                      ),
-                      iconColor: colors.primary,
-                      valueStyle: textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                      labelStyle: textTheme.bodySmall,
-                      items: [
-                        StatItem(
-                          icon: Icons.check_circle_outline,
-                          label: 'Completed',
-                          value: '${dash.completedLessonsCount}',
-                        ),
-                        StatItem(
-                          icon: Icons.timelapse_outlined,
-                          label: 'In Progress',
-                          value: '${dash.inProgressLessonsCount}',
-                        ),
-                        StatItem(
-                          icon: Icons.workspace_premium_outlined,
-                          label: 'Avg Mastery',
-                          value: '${(dash.averageMastery * 100).round()}%',
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // 4. Streak and practice
-            // Missed questions, brought back on a spaced schedule.
-            if (review.isNotEmpty) ...[
-              _ReviewCard(
-                schedule: review,
-                now: now,
-                onStart: (questions) async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ReviewScreen(questions: questions),
-                    ),
-                  );
-                  await ref.read(homeDashboardProvider.notifier).refresh();
-                },
-              ),
-              const SizedBox(height: 16),
-            ],
-            _StreakCard(onOpenQuiz: widget.onOpenQuiz),
-            const SizedBox(height: 16),
-
-            // 5. Quick Access
-            Text('Quick Access', style: textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final twoColumns = constraints.maxWidth >= 900;
+            final side = (constraints.maxWidth - 1120) / 2;
+            final padding = EdgeInsets.fromLTRB(
+              16 + (side > 0 ? side : 0),
+              12,
+              16 + (side > 0 ? side : 0),
+              24,
+            );
+            final first = [continueCard, gap, progress];
+            final second = [
+              streak,
+              if (reviewCard != null) ...[gap, reviewCard],
+            ];
+            return ListView(
+              padding: padding,
               children: [
-                if (widget.onOpenQuiz != null)
-                  ActionChip(
-                    avatar: const Icon(Icons.quiz_outlined),
-                    label: const Text('Quiz'),
-                    onPressed: widget.onOpenQuiz,
-                  ),
-                if (widget.onOpenQa != null)
-                  ActionChip(
-                    avatar: const Icon(Icons.forum_outlined),
-                    label: const Text('Q&A'),
-                    onPressed: widget.onOpenQa,
-                  ),
-                if (widget.onOpenPrograms != null)
-                  ActionChip(
-                    avatar: const Icon(Icons.integration_instructions_outlined),
-                    label: const Text('Programs'),
-                    onPressed: widget.onOpenPrograms,
-                  ),
-                ActionChip(
-                  avatar: const Icon(Icons.science_outlined),
-                  label: const Text('JS Compiler'),
-                  onPressed: widget.onOpenSandboxPrototype,
-                ),
-                ActionChip(
-                  avatar: const Icon(Icons.tune_outlined),
-                  label: const Text('Settings'),
-                  onPressed: widget.onOpenSettings,
-                ),
-                ActionChip(
-                  avatar: const Icon(Icons.replay_outlined),
-                  label: const Text('Onboarding'),
-                  onPressed: widget.onReplayOnboarding,
-                ),
-                ActionChip(
-                  avatar: const Icon(Icons.school_outlined),
-                  label: const Text('Level 1 Curriculum'),
-                  onPressed: widget.onOpenLearning,
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // 6. Daily Offline Challenge
-            if (settings.dailyChallengeEnabled) ...[
-              _DailyChallengeCard(
-                dash: dash,
-                pendingSelection: _pendingSelection,
-                onSelectOption: (idx) =>
-                    setState(() => _pendingSelection = idx),
-                onSubmit: () async {
-                  final sel = _pendingSelection;
-                  if (sel == null) return;
-                  ref.read(engagementProvider.notifier).recordActivity();
-                  await ref
-                      .read(homeDashboardProvider.notifier)
-                      .submitDailyChallenge(sel);
-                },
-              ),
-              const SizedBox(height: 16),
-            ],
-
-            // 7. Recommendations
-            GlassPanel(
-              child: ListTile(
-                leading: Icon(Icons.lightbulb_outline, color: colors.primary),
-                title: const Text('Recommended Next Step'),
-                subtitle: Text(
-                  dueCount > 0
-                      ? 'Answer the $dueCount missed '
-                            '${dueCount == 1 ? 'question' : 'questions'} in '
-                            'Review—meeting them again after a gap is what '
-                            'makes them stick.'
-                      : dash.todayChallengeState == null
-                      ? 'Predict today’s "${dash.todayChallenge.topic}" challenge before running code—predicting first builds durable mental models.'
-                      : 'Write JavaScript, HTML and CSS and run it offline in the JS Compiler.',
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // 8. Recent Activity
-            GlassPanel(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Recent Activity', style: textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  if (dash.recentActivities.isEmpty)
-                    const Text(
-                      'No recorded activity yet. Answer today’s Daily Challenge or write some code in the JS Compiler to begin your learning log.',
-                    )
-                  else
-                    for (final act in dash.recentActivities)
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.history),
-                        title: Text(act.title),
-                        subtitle: act.detail.isEmpty ? null : Text(act.detail),
-                      ),
+                for (final banner in banners) ...[
+                  banner,
+                  const SizedBox(height: 12),
                 ],
-              ),
-            ),
-          ],
+                hero,
+                gap,
+                if (twoColumns)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: Column(children: first)),
+                      const SizedBox(width: 18),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            ...second,
+                            if (challenge != null) ...[gap, challenge],
+                          ],
+                        ),
+                      ),
+                    ],
+                  )
+                else ...[
+                  ...first,
+                  gap,
+                  ...second,
+                  if (challenge != null) ...[gap, challenge],
+                ],
+                gap,
+                explore,
+              ],
+            );
+          },
         ),
       ),
+    );
+  }
+}
+
+class _HeroCard extends StatelessWidget {
+  const _HeroCard({required this.levelLabel, required this.onOpenLevel});
+
+  final String levelLabel;
+  final VoidCallback onOpenLevel;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final body = text.bodyLarge?.copyWith(
+      color: const Color(0xFFE3ECF2),
+      height: 1.45,
+    );
+    return LabCard(
+      gradient: LabColors.heroGradient,
+      borderColor: LabColors.mint.withValues(alpha: 0.45),
+      padding: const EdgeInsets.fromLTRB(20, 20, 16, 20),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final artSize = constraints.maxWidth >= 520
+              ? 170.0
+              : constraints.maxWidth >= 330
+              ? 118.0
+              : 0.0;
+          // Wide, the picture stands beside all the text; narrow, beside
+          // the title only.
+          final wide = artSize >= 170;
+          final content = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.16),
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.bolt_rounded,
+                            color: LabColors.lime,
+                            size: 30,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            'JS First Principles & DOM Lab',
+                            style: text.headlineSmall?.copyWith(
+                              color: Colors.white,
+                              height: 1.15,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (artSize > 0 && !wide) CodeWindowArt(size: artSize),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text.rich(
+                TextSpan(
+                  style: body,
+                  children: const [
+                    TextSpan(text: 'Understand '),
+                    TextSpan(
+                      text: 'WHY',
+                      style: TextStyle(
+                        color: LabColors.lime,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    TextSpan(
+                      text:
+                          ' JavaScript behaves as it does — from memory '
+                          'models and closures to live DOM trees. Everything '
+                          'runs ',
+                    ),
+                    TextSpan(
+                      text: 'offline',
+                      style: TextStyle(
+                        color: LabColors.mint,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    TextSpan(text: '.'),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  GradientButton(
+                    label: levelLabel,
+                    onPressed: onOpenLevel,
+                    compact: true,
+                  ),
+                  Semantics(
+                    label:
+                        'Offline ready: every lesson works without '
+                        'the internet',
+                    excludeSemantics: true,
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.06),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.22),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.check_circle_outline_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Offline Ready',
+                            style: text.labelLarge?.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+          if (!wide) return content;
+          return Row(
+            children: [
+              Expanded(child: content),
+              const SizedBox(width: 20),
+              CodeWindowArt(size: artSize),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ContinueCard extends StatelessWidget {
+  const _ContinueCard({
+    required this.dash,
+    required this.onContinue,
+    required this.onStart,
+    required this.onGuide,
+  });
+
+  final HomeDashboardState dash;
+  final ValueChanged<String> onContinue;
+  final VoidCallback onStart;
+  final VoidCallback onGuide;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final text = theme.textTheme;
+    final last = dash.lastOpenedLesson;
+    final mastery = last == null ? 0 : (last.masteryScore * 100).round();
+    final heading = Row(
+      children: [
+        Icon(
+          Icons.track_changes_rounded,
+          color: theme.colorScheme.primary,
+          size: 30,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              last == null ? 'Your Starting Path' : 'Continue Learning',
+              style: text.titleLarge,
+            ),
+          ),
+        ),
+        if (last != null) LabPill(label: 'Mastery • $mastery%'),
+      ],
+    );
+    final Widget body;
+    if (last == null) {
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Begin with Level 1 Foundations. Each lesson asks you to predict '
+            'what JavaScript will do, then explains the rule behind the '
+            'result.',
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              GradientButton(label: 'Start Level 1', onPressed: onStart),
+              OutlinedButton.icon(
+                onPressed: onGuide,
+                icon: const Icon(Icons.auto_stories_outlined),
+                label: const Text('View Method Guide'),
+              ),
+            ],
+          ),
+        ],
+      );
+    } else {
+      final title = lessonById(last.lessonId)?.title ?? last.lessonId;
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: text.titleMedium?.copyWith(fontSize: 17)),
+          const SizedBox(height: 12),
+          AnimatedBar(
+            value: last.masteryScore,
+            height: 12,
+            semanticsLabel: 'Mastery of $title',
+          ),
+          const SizedBox(height: 18),
+          GradientButton(
+            label: 'Continue Lesson',
+            onPressed: () => onContinue(last.lessonId),
+          ),
+        ],
+      );
+    }
+    return LabCard(
+      padding: const EdgeInsets.all(20),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final art = constraints.maxWidth >= 380 && last != null;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              heading,
+              const SizedBox(height: 14),
+              if (art)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(child: body),
+                    const SizedBox(width: 8),
+                    const LaptopArt(width: 118),
+                  ],
+                )
+              else
+                body,
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ProgressSection extends StatelessWidget {
+  const _ProgressSection({required this.dash, required this.onOpenStats});
+
+  final HomeDashboardState dash;
+  final VoidCallback? onOpenStats;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final mastery = (dash.averageMastery * 100).round();
+    final stats = [
+      (
+        Icons.check_circle_outline_rounded,
+        dash.completedLessonsCount,
+        '',
+        'Completed',
+        LabColors.emerald,
+        const Color(0xFFE3F7EE),
+      ),
+      (
+        Icons.schedule_rounded,
+        dash.inProgressLessonsCount,
+        '',
+        'In Progress',
+        LabColors.blue,
+        const Color(0xFFE4EDFC),
+      ),
+      (
+        Icons.star_outline_rounded,
+        mastery,
+        '%',
+        'Avg Mastery',
+        LabColors.violet,
+        const Color(0xFFECE8FC),
+      ),
+    ];
+    Widget tile((IconData, int, String, String, Color, Color) s) {
+      final (icon, value, suffix, label, accent, tint) = s;
+      final ink = dark ? Color.lerp(accent, Colors.white, 0.35)! : accent;
+      return LabCard(
+        onTap: onOpenStats,
+        semanticLabel: '$label: $value$suffix',
+        padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: dark
+              ? [accent.withValues(alpha: 0.10), accent.withValues(alpha: 0.22)]
+              : [Colors.white, tint],
+        ),
+        child: ExcludeSemantics(
+          child: Column(
+            children: [
+              Icon(icon, color: ink, size: 32),
+              const SizedBox(height: 8),
+              CountUpText(
+                value: value,
+                suffix: suffix,
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: theme.colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final stack = usesLargeText(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(
+          title: 'Your Progress',
+          icon: Icons.bar_chart_rounded,
+          trailing: onOpenStats == null
+              ? null
+              : TextButton(
+                  onPressed: onOpenStats,
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('Keep going!'),
+                      SizedBox(width: 4),
+                      Icon(Icons.rocket_launch_rounded, size: 18),
+                    ],
+                  ),
+                ),
+        ),
+        if (stack)
+          for (final s in stats) ...[tile(s), const SizedBox(height: 10)]
+        else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (i, s) in stats.indexed) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(child: tile(s)),
+              ],
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _StreakCard extends ConsumerWidget {
+  const _StreakCard({required this.onOpenQuiz});
+
+  final VoidCallback? onOpenQuiz;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stats = ref.watch(engagementProvider);
+    final today = ref.watch(clockProvider)();
+    final streak = stats.currentStreak(today);
+    final activeToday = stats.activeOn(today);
+    final text = Theme.of(context).textTheme;
+    final message = streak == 0
+        ? 'Learn something today to start a streak.'
+        : activeToday
+        ? 'You practised today. See you tomorrow!'
+        : 'Practise today to keep your streak alive.';
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          streak == 1 ? '1-day streak' : '$streak-day streak',
+          style: text.titleLarge?.copyWith(color: Colors.white),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          message,
+          style: text.bodyMedium?.copyWith(color: const Color(0xFFD9D5F5)),
+        ),
+        if (stats.bestStreak > 1)
+          Text(
+            'Best: ${stats.bestStreak} days',
+            style: text.labelMedium?.copyWith(color: const Color(0xFFBDB6EE)),
+          ),
+      ],
+    );
+    final quiz = onOpenQuiz == null
+        ? null
+        : OutlinedButton(
+            onPressed: onOpenQuiz,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white,
+              side: BorderSide(color: Colors.white.withValues(alpha: 0.5)),
+              backgroundColor: Colors.white.withValues(alpha: 0.06),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Quiz'),
+                SizedBox(width: 6),
+                Icon(Icons.arrow_forward_rounded, size: 18),
+              ],
+            ),
+          );
+    return LabCard(
+      gradient: LabColors.streakGradient,
+      borderColor: const Color(0xFF6D5BD0).withValues(alpha: 0.6),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              FlameArt(size: 54, lit: streak > 0),
+              const SizedBox(width: 12),
+              Expanded(child: words),
+              if (quiz != null && !usesLargeText(context)) ...[
+                const SizedBox(width: 8),
+                quiz,
+              ],
+            ],
+          ),
+          if (quiz != null && usesLargeText(context)) ...[
+            const SizedBox(height: 12),
+            quiz,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+typedef _ExploreTile = (IconData, String, String, Color, VoidCallback);
+
+_ExploreTile _tile(
+  IconData icon,
+  String title,
+  String hint,
+  Color color,
+  VoidCallback onTap,
+) => (icon, title, hint, color, onTap);
+
+class _ExploreSection extends StatelessWidget {
+  const _ExploreSection({required this.tiles});
+
+  final List<_ExploreTile> tiles;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SectionHeader(title: 'Explore', icon: Icons.explore_rounded),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth >= 720
+                ? 3
+                : constraints.maxWidth >= 340 && !usesLargeText(context)
+                ? 2
+                : 1;
+            final width = (constraints.maxWidth - 10 * (columns - 1)) / columns;
+            return Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final (icon, title, hint, color, onTap) in tiles)
+                  SizedBox(
+                    width: width,
+                    child: LabCard(
+                      onTap: onTap,
+                      semanticLabel: '$title. $hint',
+                      padding: const EdgeInsets.all(14),
+                      child: ExcludeSemantics(
+                        child: Row(
+                          children: [
+                            IconTile(
+                              icon: icon,
+                              color: dark
+                                  ? Color.lerp(color, Colors.white, 0.4)!
+                                  : color,
+                              size: 42,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    title,
+                                    style: theme.textTheme.titleSmall,
+                                  ),
+                                  Text(
+                                    hint,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }
@@ -447,19 +875,24 @@ class _ReviewCard extends StatelessWidget {
     final due = dueReviews(schedule, now);
     final weak = weakLessonTitles(schedule);
     final next = nextReviewDay(schedule);
-    return Card(
+    return LabCard(
       key: const ValueKey('review-card'),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(Icons.replay, color: theme.colorScheme.primary),
+                IconTile(
+                  icon: Icons.replay_rounded,
+                  color: theme.colorScheme.primary,
+                  size: 40,
+                ),
+                const SizedBox(width: 4),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text('Review', style: theme.textTheme.titleMedium),
+                  child: Text('Review', style: theme.textTheme.titleLarge),
                 ),
               ],
             ),
@@ -497,69 +930,6 @@ class _ReviewCard extends StatelessWidget {
   }
 }
 
-class _StreakCard extends ConsumerWidget {
-  const _StreakCard({required this.onOpenQuiz});
-
-  final VoidCallback? onOpenQuiz;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final stats = ref.watch(engagementProvider);
-    final today = ref.watch(clockProvider)();
-    final streak = stats.currentStreak(today);
-    final activeToday = stats.activeOn(today);
-    final theme = Theme.of(context);
-    final message = streak == 0
-        ? 'Learn something today to start a streak.'
-        : activeToday
-        ? 'You practised today. See you tomorrow!'
-        : 'Practise today to keep your streak alive.';
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Icon(
-              Icons.local_fire_department,
-              size: 40,
-              color: streak > 0 ? Colors.deepOrange : theme.disabledColor,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    streak == 1 ? '1-day streak' : '$streak-day streak',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  Text(message),
-                  if (stats.bestStreak > 1)
-                    Text(
-                      'Best: ${stats.bestStreak} days',
-                      style: theme.textTheme.labelMedium,
-                    ),
-                ],
-              ),
-            ),
-            if (onOpenQuiz != null) ...[
-              const SizedBox(width: 8),
-              FilledButton.tonal(
-                style: AppTheme.quietButton(theme.colorScheme),
-                onPressed: onOpenQuiz,
-                child: const Text('Quiz'),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _DailyChallengeCard extends StatelessWidget {
   const _DailyChallengeCard({
     required this.dash,
@@ -582,15 +952,19 @@ class _DailyChallengeCard extends StatelessWidget {
     final semantics = AppTheme.semanticsOf(context);
     final textTheme = Theme.of(context).textTheme;
 
-    return GlassPanel(
-      padding: const EdgeInsets.all(16),
+    return LabCard(
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.today_outlined),
-              const SizedBox(width: 8),
+              IconTile(
+                icon: Icons.today_rounded,
+                color: Theme.of(context).colorScheme.primary,
+                size: 40,
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   'Daily Challenge • ${challenge.topic}',
@@ -710,7 +1084,7 @@ class _StatusBanner extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         children: [

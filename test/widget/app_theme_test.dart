@@ -17,11 +17,29 @@ bool _isPink(Color color) {
 }
 
 void main() {
-  test('the brand is emerald with a tangerine accent', () {
-    expect(AppTheme.brand, const Color(0xFF0F5C45));
-    expect(AppTheme.accent, const Color(0xFFF28C28));
+  test('a navy header, emerald and mint actions, a lavender page', () {
+    expect(AppTheme.light().appBarTheme.backgroundColor, LabColors.navy);
+    expect(AppTheme.dark().appBarTheme.backgroundColor, LabColors.navy);
+    expect(AppTheme.accent, LabColors.emerald);
     expect(AppTheme.light().colorScheme.primary, AppTheme.brand);
-    expect(AppTheme.light().appBarTheme.backgroundColor, AppTheme.brand);
+    expect(AppTheme.light().colorScheme.surface, LabColors.lavender);
+    expect(AppTheme.dark().colorScheme.surface, LabColors.nightPage);
+  });
+
+  test('dark ink reads on every stop of the main-action gradient', () {
+    for (final stop in LabColors.actionGradient.colors) {
+      expect(_contrast(LabColors.ink, stop), greaterThan(4.5), reason: '$stop');
+    }
+  });
+
+  test('white text reads on the hero, header and streak gradients', () {
+    for (final stop in [
+      ...LabColors.heroGradient.colors,
+      ...LabColors.streakGradient.colors,
+      LabColors.navy,
+    ]) {
+      expect(_contrast(Colors.white, stop), greaterThan(4.5), reason: '$stop');
+    }
   });
 
   for (final (name, theme) in [

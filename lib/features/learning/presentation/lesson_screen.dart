@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/database/learning_repository.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/code_block.dart';
+import '../../../core/widgets/lab_ui.dart';
+import '../../../core/widgets/glass_panel.dart';
 import '../../../core/widgets/prose_text.dart';
 import '../../sandbox/application/sandbox_watchdog_controller.dart';
 import '../../inside_js/data/machine_traces.dart';
@@ -324,113 +326,124 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(lesson.title),
+        flexibleSpace: const DecoratedBox(
+          decoration: BoxDecoration(gradient: LabColors.headerGradient),
+        ),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 16),
+            padding: const EdgeInsets.only(right: 12),
             child: Center(
-              child: Text(
-                '${((_progress?.masteryScore ?? 0) * 100).round()}% mastery',
+              child: LabPill(
+                label:
+                    '${((_progress?.masteryScore ?? 0) * 100).round()}% mastery',
+                background: Colors.white.withValues(alpha: 0.1),
+                foreground: LabColors.mint,
               ),
             ),
           ),
         ],
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                children: [
-                  for (var i = 0; i < _stageNames.length; i++)
-                    Padding(
-                      key: _stageKeys[i],
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: ChoiceChip(
-                        label: Text('${i + 1}. ${_stageNames[i]}'),
-                        selected: _stage == i,
-                        onSelected: (selected) {
-                          if (!selected || (i > 3 && !_predictionChecked)) {
-                            return;
-                          }
-                          _goToStage(i);
-                        },
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            // On the page rather than against the app bar, whose colour the
-            // filled part shares in light mode.
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: LinearProgressIndicator(
-                key: const ValueKey('lesson-progress'),
-                value: (_stage + 1) / _stageNames.length,
-                minHeight: 4,
-                borderRadius: BorderRadius.circular(2),
-                semanticsLabel: 'Lesson progress',
-              ),
-            ),
-            if (_error != null)
-              MaterialBanner(
-                content: Text(_error!),
-                actions: [
-                  TextButton(
-                    onPressed: () => setState(() => _error = null),
-                    child: const Text('Dismiss'),
-                  ),
-                ],
-              ),
-            Expanded(
-              child: ListView(
-                key: PageStorageKey('lesson-${lesson.id}-stage-$_stage'),
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-                children: [_buildStage(colors)],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: SizedBox(
-                width: double.infinity,
-                // Wraps onto a second line when large text needs the room.
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 12,
-                  runSpacing: 8,
+      body: AmbientBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                child: Row(
                   children: [
-                    OutlinedButton.icon(
-                      onPressed: _stage == 0 ? null : () => _moveStage(-1),
-                      icon: const Icon(Icons.arrow_back),
-                      label: const Text('Back'),
-                    ),
-                    if (_stage == 3 && !_predictionChecked)
-                      FilledButton.icon(
-                        onPressed: _predictionSelection == null || _saving
-                            ? null
-                            : _checkPrediction,
-                        icon: const Icon(Icons.visibility_outlined),
-                        label: Text(_saving ? 'Saving…' : 'Check prediction'),
-                      )
-                    else if (_stage < _stageNames.length - 1)
-                      FilledButton.icon(
-                        onPressed: () => _moveStage(1),
-                        icon: const Icon(Icons.arrow_forward),
-                        label: const Text('Continue'),
-                        iconAlignment: IconAlignment.end,
-                      )
-                    else
-                      Text(
-                        '${_passedByExercise.values.where((passed) => passed).length} of ${lesson.exercises.length} exercises passed',
-                        style: Theme.of(context).textTheme.labelLarge,
+                    for (var i = 0; i < _stageNames.length; i++)
+                      Padding(
+                        key: _stageKeys[i],
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: ChoiceChip(
+                          label: Text('${i + 1}. ${_stageNames[i]}'),
+                          selected: _stage == i,
+                          onSelected: (selected) {
+                            if (!selected || (i > 3 && !_predictionChecked)) {
+                              return;
+                            }
+                            _goToStage(i);
+                          },
+                        ),
                       ),
                   ],
                 ),
               ),
-            ),
-          ],
+              // On the page rather than against the app bar, whose colour the
+              // filled part shares in light mode.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: LinearProgressIndicator(
+                  key: const ValueKey('lesson-progress'),
+                  value: (_stage + 1) / _stageNames.length,
+                  minHeight: 6,
+                  borderRadius: BorderRadius.circular(3),
+                  semanticsLabel: 'Lesson progress',
+                ),
+              ),
+              if (_error != null)
+                MaterialBanner(
+                  content: Text(_error!),
+                  actions: [
+                    TextButton(
+                      onPressed: () => setState(() => _error = null),
+                      child: const Text('Dismiss'),
+                    ),
+                  ],
+                ),
+              Expanded(
+                child: ListView(
+                  key: PageStorageKey('lesson-${lesson.id}-stage-$_stage'),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                  children: [_buildStage(colors)],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: SizedBox(
+                  width: double.infinity,
+                  // Wraps onto a second line when large text needs the room.
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: _stage == 0 ? null : () => _moveStage(-1),
+                        icon: const Icon(Icons.arrow_back),
+                        label: const Text('Back'),
+                      ),
+                      if (_stage == 3 && !_predictionChecked)
+                        FilledButton.icon(
+                          onPressed: _predictionSelection == null || _saving
+                              ? null
+                              : _checkPrediction,
+                          icon: const Icon(Icons.visibility_outlined),
+                          label: Text(_saving ? 'Saving…' : 'Check prediction'),
+                        )
+                      else if (_stage < _stageNames.length - 1)
+                        FilledButton.icon(
+                          onPressed: () => _moveStage(1),
+                          icon: const Icon(Icons.arrow_forward),
+                          label: const Text('Continue'),
+                          iconAlignment: IconAlignment.end,
+                        )
+                      else
+                        Text(
+                          '${_passedByExercise.values.where((passed) => passed).length} of ${lesson.exercises.length} exercises passed',
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -998,8 +1011,6 @@ class _StageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final banner =
-        theme.appBarTheme.backgroundColor ?? theme.colorScheme.primary;
     final reading = AppTheme.readingStyle(context);
     return DefaultTextStyle.merge(
       style: reading,
@@ -1017,10 +1028,11 @@ class _StageCard extends StatelessWidget {
           const SizedBox(height: 8),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
             decoration: BoxDecoration(
-              color: banner,
-              borderRadius: BorderRadius.circular(24),
+              gradient: LabColors.heroGradient,
+              borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+              border: Border.all(color: LabColors.mint.withValues(alpha: 0.35)),
             ),
             child: ProseText(
               title,

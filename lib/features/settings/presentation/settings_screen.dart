@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/learning_repository.dart';
 import '../../../core/widgets/adaptive_layout.dart';
+import '../../../core/widgets/lab_ui.dart';
 import '../../sandbox/application/sandbox_watchdog_controller.dart';
 import '../application/settings_controller.dart';
 import '../domain/app_settings.dart';
@@ -634,15 +635,24 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8, left: 4),
+      padding: const EdgeInsets.only(bottom: 10, left: 4, top: 4),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(width: 8),
-          Text(
-            title,
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w600),
+          IconTile(
+            icon: icon,
+            color: Theme.of(context).colorScheme.primary,
+            size: 34,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+            ),
           ),
         ],
       ),

@@ -3,7 +3,9 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/adaptive_layout.dart';
+import '../../../core/widgets/lab_ui.dart';
 import '../../engagement/application/engagement_controller.dart';
 import '../data/quiz_bank.dart';
 import '../domain/quiz_models.dart';
@@ -59,12 +61,12 @@ class QuizHomeScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
-        Card(
-          // The toolbar's deep emerald keeps white text readable in dark
-          // mode, where the primary colour is a light green.
-          color: theme.appBarTheme.backgroundColor ?? brand,
+        LabCard(
+          gradient: LabColors.streakGradient,
+          borderColor: const Color(0xFF6D5BD0).withValues(alpha: 0.6),
+          padding: const EdgeInsets.all(16),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.zero,
             child: StatGroup(
               spacing: 0,
               iconColor: Colors.white,
@@ -73,7 +75,7 @@ class QuizHomeScreen extends ConsumerWidget {
                 fontWeight: FontWeight.w800,
               ),
               labelStyle: theme.textTheme.labelMedium?.copyWith(
-                color: Colors.white70,
+                color: const Color(0xFFD9D5F5),
               ),
               items: [
                 StatItem(
@@ -96,13 +98,11 @@ class QuizHomeScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Card(
+        LabCard(
+          padding: const EdgeInsets.symmetric(vertical: 6),
           child: ListTile(
             contentPadding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
-            leading: CircleAvatar(
-              backgroundColor: theme.colorScheme.primaryContainer,
-              child: Icon(Icons.shuffle, color: brand),
-            ),
+            leading: IconTile(icon: Icons.shuffle_rounded, color: brand),
             title: const Text(
               'Mixed challenge',
               style: TextStyle(fontWeight: FontWeight.w700),
@@ -123,8 +123,7 @@ class QuizHomeScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Text('Topics', style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
+        const SectionHeader(title: 'Topics', icon: Icons.category_rounded),
         for (final topic in quizTopics)
           _TopicCard(
             topic: topic,
@@ -150,19 +149,16 @@ class _TopicCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: LabCard(
         onTap: onTap,
+        padding: const EdgeInsets.all(14),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: EdgeInsets.zero,
           child: Row(
             children: [
-              CircleAvatar(
-                backgroundColor: colors.primaryContainer,
-                child: Icon(topic.icon, color: colors.primary),
-              ),
+              IconTile(icon: topic.icon, color: colors.primary),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -189,13 +185,7 @@ class _TopicCard extends StatelessWidget {
                         if (best != null) ...[
                           SizedBox(
                             width: 96,
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(4),
-                              child: LinearProgressIndicator(
-                                value: best! / 100,
-                                minHeight: 6,
-                              ),
-                            ),
+                            child: AnimatedBar(value: best! / 100, height: 6),
                           ),
                           Text(
                             'Best $best%',

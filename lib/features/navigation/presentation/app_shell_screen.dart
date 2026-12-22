@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/glass_panel.dart';
+import '../../../core/widgets/lab_ui.dart';
 import '../../guided_projects/presentation/guided_projects_screen.dart';
 import '../../inside_js/presentation/inside_js_screen.dart';
 import '../../../core/lifecycle/autosave_coordinator.dart';
@@ -29,11 +32,13 @@ import '../../sandbox_prototype/presentation/prototype_lab_screen.dart';
 import '../../settings/application/settings_controller.dart';
 import '../../settings/presentation/about_privacy_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
+import '../../stats/presentation/stats_screen.dart';
 import '../domain/app_destination.dart';
 import 'glass/glass_backdrop.dart';
 import 'glass/glass_style.dart';
 import 'glass_sidebar_panel.dart';
 import 'glass_sidebar_rail.dart';
+import 'lab_chrome.dart';
 
 /// Top-level Material 3 shell providing the glass sidebar (a drawer on phones,
 /// an expanding icon bar on wide screens),
@@ -45,7 +50,8 @@ class AppShellScreen extends ConsumerStatefulWidget {
   ConsumerState<AppShellScreen> createState() => _AppShellScreenState();
 }
 
-class _AppShellScreenState extends ConsumerState<AppShellScreen> {
+class _AppShellScreenState extends ConsumerState<AppShellScreen>
+    with SingleTickerProviderStateMixin {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final GlobalKey _pageKey = GlobalKey();
   late final AppLifecycleListener _lifecycleListener;
@@ -57,6 +63,13 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
 
   bool _drawerOpen = false;
   bool _levelsOpen = false;
+
+  /// Fades the new page in when the learner switches pages.
+  late final AnimationController _pageFade = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 260),
+    value: 1,
+  );
 
   /// Present while the icon bar is expanded, so Back collapses it.
   LocalHistoryEntry? _expandedEntry;
@@ -198,6 +211,7 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
   @override
   void dispose() {
     _servicesTimer?.cancel();
+    _pageFade.dispose();
     _lifecycleListener.dispose();
     super.dispose();
   }
@@ -208,6 +222,15 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
       // The compiler's Undo message belongs to the compiler. Only leaving
       // it hides messages: arriving there must keep the one it just showed.
       ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+    }
+    // The compiler hosts a native WebView, which is costly to fade.
+    final involvesCompiler =
+        next == AppDestination.sandboxPrototype ||
+        _destination == AppDestination.sandboxPrototype;
+    if (next != _destination && !involvesCompiler && !reduceMotion(context)) {
+      _pageFade.forward(from: 0);
+    } else {
+      _pageFade.value = 1;
     }
     setState(() {
       _destination = next;
@@ -228,8 +251,16 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
         onOpenQuiz: () => _selectDestination(AppDestination.quiz),
         onOpenQa: () => _selectDestination(AppDestination.qa),
         onOpenPrograms: () => _selectDestination(AppDestination.programs),
+        onOpenStats: () => _selectDestination(AppDestination.stats),
+        onOpenInsideJs: () => _selectDestination(AppDestination.insideJs),
+        onOpenProjects: () => _selectDestination(AppDestination.projects),
+        onOpenLevel: _openLevel,
       ),
       AppDestination.learning => CurriculumScreen(onOpenLesson: _openLesson),
+      AppDestination.stats => StatsScreen(
+        onOpenLevel: _openLevel,
+        onOpenQuiz: () => _selectDestination(AppDestination.quiz),
+      ),
       AppDestination.insideJs => const InsideJsScreen(),
       AppDestination.quiz => const QuizHomeScreen(),
       AppDestination.qa => const QaScreen(),
@@ -268,18 +299,6 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
     });
     _startServicesOnce();
     final adsReady = ref.watch(adsProvider.select((s) => s.ready));
-
-    final themeMode = settingsState.settings.themeMode;
-    final themeIcon = switch (themeMode) {
-      ThemeMode.system => Icons.brightness_auto,
-      ThemeMode.light => Icons.light_mode,
-      ThemeMode.dark => Icons.dark_mode,
-    };
-    final themeLabel = switch (themeMode) {
-      ThemeMode.system => 'Theme: Follow System',
-      ThemeMode.light => 'Theme: Light',
-      ThemeMode.dark => 'Theme: Dark',
-    };
 
     final wide = MediaQuery.sizeOf(context).width >= _wideBreakpoint;
     // A menu left open while the phone turns stays usable until it is closed.
@@ -360,10 +379,10 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
                 child: _buildPage(
                   showRail: showRail,
                   adsReady: adsReady,
-                  themeAction: IconButton(
-                    tooltip: themeLabel,
-                    icon: Icon(themeIcon),
-                    onPressed: settings.cycleThemeMode,
+                  themeAction: ThemeToggle(
+                    onChanged: (night) => settings.setThemeMode(
+                      night ? ThemeMode.dark : ThemeMode.light,
+                    ),
                   ),
                 ),
               ),
@@ -409,16 +428,20 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
   }) {
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: 68,
+        leadingWidth: 66,
         leading: showRail
             ? null
-            : IconButton(
-                tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-                icon: const Icon(Icons.menu),
+            : HeaderMenuButton(
                 onPressed: () => _scaffoldKey.currentState?.openDrawer(),
               ),
         automaticallyImplyLeading: false,
-        title: Text(_destination.label),
+        titleSpacing: showRail ? 16 : 4,
+        title: HeaderTitle(destination: _destination),
         actions: [themeAction],
+        flexibleSpace: const DecoratedBox(
+          decoration: BoxDecoration(gradient: LabColors.headerGradient),
+        ),
       ),
       body: Stack(
         children: [
@@ -442,7 +465,7 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
                 padding: EdgeInsets.only(
                   left: showRail ? GlassSidebarRail.reservedWidth : 0,
                 ),
-                child: _buildPages(adsReady),
+                child: _buildPages(adsReady, showRail: showRail),
               ),
             ),
           ),
@@ -451,18 +474,36 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
     );
   }
 
-  Widget _buildPages(bool adsReady) {
+  Widget _buildPages(bool adsReady, {required bool showRail}) {
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    // The compiler needs the whole height for its editor and keyboard.
+    final showBottomNav =
+        !showRail &&
+        !keyboardOpen &&
+        _destination != AppDestination.sandboxPrototype;
+    final fade = CurvedAnimation(parent: _pageFade, curve: Curves.easeOut);
     return Column(
       children: [
         Expanded(
-          child: IndexedStack(
-            index: _destination.tabIndex,
-            children: [
-              for (final destination in AppDestination.values)
-                _builtDestinations.contains(destination)
-                    ? _buildDestination(destination)
-                    : const SizedBox.shrink(),
-            ],
+          child: AmbientBackground(
+            child: FadeTransition(
+              opacity: fade,
+              child: SlideTransition(
+                position: Tween(
+                  begin: const Offset(0, 0.015),
+                  end: Offset.zero,
+                ).animate(fade),
+                child: IndexedStack(
+                  index: _destination.tabIndex,
+                  children: [
+                    for (final destination in AppDestination.values)
+                      _builtDestinations.contains(destination)
+                          ? _buildDestination(destination)
+                          : const SizedBox.shrink(),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
         // Kept alive while hidden so switching tabs does not request a new ad
@@ -472,6 +513,8 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen> {
             offstage: !_destination.showsBanner,
             child: const AdBannerSlot(),
           ),
+        if (showBottomNav)
+          LabBottomNav(current: _destination, onSelect: _selectDestination),
       ],
     );
   }

@@ -10,6 +10,7 @@ import 'package:js_first_principles_dom_lab/features/learning/presentation/lesso
 import 'package:js_first_principles_dom_lab/features/navigation/presentation/app_shell_screen.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox/application/sandbox_watchdog_controller.dart';
 import 'package:js_first_principles_dom_lab/features/sandbox_prototype/presentation/prototype_lab_screen.dart';
+import 'package:js_first_principles_dom_lab/features/stats/presentation/stats_screen.dart';
 import 'package:js_first_principles_dom_lab/features/settings/data/settings_repository.dart';
 import 'package:js_first_principles_dom_lab/features/settings/domain/app_settings.dart';
 import 'package:js_first_principles_dom_lab/features/settings/presentation/settings_screen.dart';
@@ -50,8 +51,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect((await settingsRepo.load()).onboardingCompleted, isTrue);
-    expect(find.text('Dashboard'), findsOneWidget);
+    // The Dashboard's header shows the app's name.
+    expect(find.text('& DOM Lab'), findsOneWidget);
     expect(find.text('Your Starting Path'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('Daily Challenge'),
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byType(HomeDashboardScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(find.textContaining('Daily Challenge'), findsOneWidget);
   });
 
@@ -101,6 +113,19 @@ void main() {
 
       expect(learningRepo.dailyChallenges.length, 1);
       expect(learningRepo.activities.length, 1);
+      // Recent activity is listed on the Stats page.
+      await tester.tap(find.text('Stats'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.textContaining('Daily Challenge:'),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byType(StatsScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       expect(find.textContaining('Daily Challenge:'), findsWidgets);
     },
   );
@@ -377,7 +402,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final sandbox = find.byType(PrototypeLabScreen, skipOffstage: false);
-      expect(find.text('Dashboard'), findsWidgets);
+      expect(find.text('& DOM Lab'), findsWidgets);
       expect(sandbox, findsNothing);
 
       await openCurriculum(tester);

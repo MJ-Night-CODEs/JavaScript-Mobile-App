@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../settings/application/settings_controller.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/lab_art.dart';
 import '../../engagement/application/engagement_controller.dart';
 import '../../learning/data/curriculum_catalog.dart';
 import '../../learning/domain/curriculum_models.dart';
@@ -201,7 +202,7 @@ class SidebarHandle extends StatelessWidget {
   }
 }
 
-/// The "JS" logo.
+/// The app's mark: the emerald `</>` on a dark teal tile, as in the header.
 class SidebarLogo extends StatelessWidget {
   const SidebarLogo({super.key, this.size = 44});
 
@@ -214,24 +215,16 @@ class SidebarLogo extends StatelessWidget {
         width: size,
         height: size,
         alignment: Alignment.center,
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(size * 0.3),
+          gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFF8A651), AppTheme.accent],
+            colors: [LabColors.navy, LabColors.teal],
           ),
+          border: Border.all(color: LabColors.mint.withValues(alpha: 0.4)),
         ),
-        child: Text(
-          'JS',
-          textScaler: TextScaler.noScaling,
-          style: TextStyle(
-            color: AppTheme.onAccent,
-            fontWeight: FontWeight.w900,
-            fontFamily: 'monospace',
-            fontSize: size * 0.42,
-          ),
-        ),
+        child: LabLogo(size: size * 0.62),
       ),
     );
   }
@@ -426,6 +419,7 @@ class _MenuPage extends ConsumerWidget {
           open: data.levelsOpen,
           child: _LevelList(onOpenLevel: actions.onOpenLevel),
         ),
+        row(AppDestination.stats),
         row(AppDestination.insideJs),
         row(AppDestination.sandboxPrototype),
         const _SectionTitle('Practice'),
@@ -1063,7 +1057,7 @@ class _ProgressFooter extends ConsumerWidget {
             children: [
               const Icon(
                 Icons.local_fire_department,
-                color: Color(0xFFE65100),
+                color: LabColors.flame,
                 size: 18,
               ),
               const SizedBox(width: 4),
@@ -1077,7 +1071,7 @@ class _ProgressFooter extends ConsumerWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  '${data.completedCount} lessons • ${(data.averageMastery * 100).round()}% mastery',
+                  '${data.completedCount} ${data.completedCount == 1 ? 'lesson' : 'lessons'} • ${(data.averageMastery * 100).round()}% mastery',
                   textAlign: TextAlign.end,
                   style: textTheme.labelMedium?.copyWith(color: style.text),
                 ),

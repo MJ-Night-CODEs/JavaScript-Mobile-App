@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/learning_repository.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/lab_art.dart';
+import '../../../core/widgets/lab_ui.dart';
 import '../../../core/widgets/prose_text.dart';
 import '../application/curriculum_request.dart';
 import '../data/curriculum_catalog.dart';
@@ -255,40 +257,43 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
     switch (row) {
       case _HeaderRow():
         final completed = _lessons.where(_isCompleted).length;
-        return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: theme.appBarTheme.backgroundColor ?? colors.primary,
-            borderRadius: BorderRadius.circular(16),
-          ),
+        return LabCard(
+          gradient: LabColors.heroGradient,
+          borderColor: LabColors.mint.withValues(alpha: 0.4),
+          padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Your JavaScript learning path',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                ),
+              Row(
+                children: [
+                  const LabLogo(size: 30),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Your JavaScript learning path',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 'Build from JavaScript foundations into the runtime mechanics behind each statement and function call. Predict first, inspect the explanation, and practise each idea.',
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.92),
+                  color: const Color(0xFFE3ECF2),
+                  height: 1.4,
                 ),
               ),
-              const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  minHeight: 6,
-                  color: AppTheme.accent,
-                  backgroundColor: Colors.white24,
-                  value: _lessons.isEmpty ? 0 : completed / _lessons.length,
-                ),
+              const SizedBox(height: 14),
+              AnimatedBar(
+                value: _lessons.isEmpty ? 0 : completed / _lessons.length,
+                gradient: LabColors.actionGradient,
+                track: Colors.white.withValues(alpha: 0.16),
+                semanticsLabel: 'Course progress',
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 '$completed of ${_lessons.length} available lessons completed',
                 style: theme.textTheme.labelLarge?.copyWith(
@@ -339,50 +344,66 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
       case _LevelRow(:final level, :final lessons):
         final expanded = _expanded.contains(level);
         final done = lessons.where(_isCompleted).length;
-        final banner = theme.appBarTheme.backgroundColor ?? colors.primary;
         return Padding(
           key: level == _requestedLevel ? _requestedLevelKey : null,
-          padding: const EdgeInsets.only(top: 14),
-          child: Material(
-            color: banner,
-            borderRadius: BorderRadius.circular(28),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(28),
-              onTap: () => setState(() {
-                _expandedInitialized = true;
-                expanded ? _expanded.remove(level) : _expanded.add(level);
-              }),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            level.title,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          Text(
-                            '${level.difficultyLabel} • $done of ${lessons.length} completed',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: Colors.white.withValues(alpha: 0.85),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(
-                      expanded ? Icons.expand_less : Icons.expand_more,
+          padding: const EdgeInsets.only(top: 12),
+          child: LabCard(
+            padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+            onTap: () => setState(() {
+              _expandedInitialized = true;
+              expanded ? _expanded.remove(level) : _expanded.add(level);
+            }),
+            child: Row(
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(15),
+                    gradient: LabColors.levelGradient(level.number),
+                  ),
+                  child: Text(
+                    '${level.number}',
+                    style: theme.textTheme.titleMedium?.copyWith(
                       color: Colors.white,
+                      fontWeight: FontWeight.w900,
                     ),
-                  ],
+                  ),
                 ),
-              ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(level.title, style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${level.difficultyLabel} • $done of ${lessons.length} completed',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      AnimatedBar(
+                        value: lessons.isEmpty ? 0 : done / lessons.length,
+                        height: 6,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 4),
+                AnimatedRotation(
+                  turns: expanded ? 0.5 : 0,
+                  duration: reduceMotion(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 240),
+                  child: Icon(
+                    Icons.expand_more,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
         );
@@ -470,15 +491,27 @@ class _LessonTile extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
             child: Row(
               children: [
-                CircleAvatar(
-                  radius: 24,
-                  backgroundColor: AppTheme.badge,
-                  foregroundColor: Colors.white,
+                Container(
+                  width: 46,
+                  height: 46,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: LabColors.level(lesson.level.number)
+                        .withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(15),
+                  ),
                   child: Text(
                     '${lesson.orderIndex}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 18,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 17,
+                      color: theme.brightness == Brightness.dark
+                          ? Color.lerp(
+                              LabColors.level(lesson.level.number),
+                              Colors.white,
+                              0.6,
+                            )
+                          : LabColors.level(lesson.level.number),
                     ),
                   ),
                 ),

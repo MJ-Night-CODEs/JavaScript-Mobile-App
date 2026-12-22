@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:js_first_principles_dom_lab/core/theme/app_theme.dart';
+import 'package:material_ui/material_ui.dart' show Color;
 
 const _res = 'android/app/src/main/res';
 
@@ -35,6 +35,11 @@ void main() {
     'xxxhdpi': 192,
   };
 
+  // The launcher icon keeps the emerald and tangerine the user approved,
+  // drawn by tool/make_launcher_icons.py; the app's palette moved on.
+  const iconGround = Color(0xFF0F5C45);
+  const iconMark = Color(0xFFF28C28);
+
   testWidgets('every density has an emerald icon with a tangerine mark', (
     tester,
   ) async {
@@ -45,14 +50,14 @@ void main() {
         // Near the edge: the emerald ground. Not Flutter's blue logo.
         final ground = await _pixel(image, 0.2, 0.5);
         expect(
-          _distance(ground, AppTheme.brand),
+          _distance(ground, iconGround),
           lessThan(0.12),
           reason: '$density ground $ground',
         );
         // The cursor bar under "JS" is tangerine.
         final bar = await _pixel(image, 0.5, 0.735);
         expect(
-          _distance(bar, AppTheme.accent),
+          _distance(bar, iconMark),
           lessThan(0.12),
           reason: '$density bar $bar',
         );

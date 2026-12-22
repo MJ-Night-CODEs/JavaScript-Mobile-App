@@ -3,7 +3,10 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/code_block.dart';
+import '../../../core/widgets/glass_panel.dart';
+import '../../../core/widgets/lab_ui.dart';
 import '../../app_actions/data/app_actions.dart';
 import '../../engagement/application/engagement_controller.dart';
 import '../../monetization/application/ads_controller.dart';
@@ -106,23 +109,26 @@ class _QuizSessionScreenState extends ConsumerState<QuizSessionScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
+        flexibleSpace: const DecoratedBox(
+          decoration: BoxDecoration(gradient: LabColors.headerGradient),
+        ),
         actions: [
           if (result == null)
             Center(
               child: Padding(
-                padding: const EdgeInsets.only(right: 16),
-                child: Text(
-                  '${_index + 1} / ${_rounds.length}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
+                padding: const EdgeInsets.only(right: 12),
+                child: LabPill(
+                  label: '${_index + 1} / ${_rounds.length}',
+                  background: Colors.white.withValues(alpha: 0.1),
+                  foreground: LabColors.mint,
                 ),
               ),
             ),
         ],
       ),
-      body: result == null ? _buildQuestion(context) : _buildResults(result),
+      body: AmbientBackground(
+        child: result == null ? _buildQuestion(context) : _buildResults(result),
+      ),
     );
   }
 
@@ -136,9 +142,14 @@ class _QuizSessionScreenState extends ConsumerState<QuizSessionScreen> {
 
     return Column(
       children: [
-        LinearProgressIndicator(
-          value: (_index + (round.answered ? 1 : 0)) / _rounds.length,
-          minHeight: 4,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: LinearProgressIndicator(
+            value: (_index + (round.answered ? 1 : 0)) / _rounds.length,
+            minHeight: 6,
+            borderRadius: BorderRadius.circular(3),
+            semanticsLabel: 'Quiz progress',
+          ),
         ),
         Expanded(
           child: ListView(
@@ -214,28 +225,49 @@ class _QuizSessionScreenState extends ConsumerState<QuizSessionScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
       children: [
-        Icon(icon, size: 64, color: theme.colorScheme.primary),
-        const SizedBox(height: 8),
-        Text(
-          headline,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
+        LabCard(
+          gradient: LabColors.heroGradient,
+          borderColor: LabColors.mint.withValues(alpha: 0.4),
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+          child: Column(
+            children: [
+              ProgressRing(
+                value: result.percent / 100,
+                size: 132,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 26, color: LabColors.lime),
+                    CountUpText(
+                      value: result.percent,
+                      suffix: '%',
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                headline,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '$correct of ${_rounds.length} correct',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: const Color(0xFFE3ECF2),
+                ),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          '${result.percent}%',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.displayMedium?.copyWith(
-            color: theme.colorScheme.primary,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        Text(
-          '$correct of ${_rounds.length} correct',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleMedium,
         ),
         if (result.newBest && result.previousBest != null) ...[
           const SizedBox(height: 8),
@@ -267,8 +299,10 @@ class _QuizSessionScreenState extends ConsumerState<QuizSessionScreen> {
         ),
         if (mistakes.isNotEmpty) ...[
           const SizedBox(height: 24),
-          Text('Review your mistakes', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
+          const SectionHeader(
+            title: 'Review your mistakes',
+            icon: Icons.rule_rounded,
+          ),
           for (final round in mistakes) _MistakeCard(round: round),
         ],
       ],
@@ -295,7 +329,11 @@ class _OptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final (border, fill, icon) = switch (state) {
-      _OptionState.idle => (colors.outline, null, null),
+      _OptionState.idle => (
+        colors.outlineVariant,
+        colors.surfaceContainerLow,
+        null,
+      ),
       _OptionState.correct => (
         Colors.green.shade600,
         Colors.green.withValues(alpha: 0.12),
@@ -309,37 +347,40 @@ class _OptionTile extends StatelessWidget {
       _OptionState.dimmed => (colors.outlineVariant, null, null),
     };
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: fill ?? Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: border,
-            width: state == _OptionState.idle ? 1 : 2,
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Pressable(
+        enabled: state == _OptionState.idle,
+        child: Material(
+          color: fill ?? Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(
+              color: border,
+              width: state == _OptionState.idle ? 1 : 2,
+            ),
           ),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: state == _OptionState.idle ? onTap : null,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    text,
-                    style: TextStyle(
-                      fontFamily: monospace ? 'monospace' : null,
-                      fontSize: 16,
-                      color: state == _OptionState.dimmed
-                          ? colors.onSurfaceVariant
-                          : null,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: state == _OptionState.idle ? onTap : null,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      text,
+                      style: TextStyle(
+                        fontFamily: monospace ? 'monospace' : null,
+                        fontSize: 16,
+                        color: state == _OptionState.dimmed
+                            ? colors.onSurfaceVariant
+                            : null,
+                      ),
                     ),
                   ),
-                ),
-                if (icon != null) Icon(icon, color: border),
-              ],
+                  if (icon != null) Icon(icon, color: border),
+                ],
+              ),
             ),
           ),
         ),

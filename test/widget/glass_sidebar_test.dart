@@ -260,7 +260,7 @@ void main() {
     // A live blur redraws on every frame: 21 ms on a Pixel 3a, against 16.
     expect(find.byType(BackdropFilter), findsNothing);
 
-    // The logo row sits over the brand app bar, the middle over the light page.
+    // The logo row sits over the navy header, the middle over the light page.
     final boundary = tester.renderObject<RenderRepaintBoundary>(
       find
           .ancestor(
@@ -285,8 +285,11 @@ void main() {
       return (at(200, 14), at(200, 470));
     });
     final (overBar, overPage) = pixels!;
-    // The emerald bar tints the glass green.
-    expect(overBar.g - overBar.r, greaterThan(overPage.g - overPage.r + 0.02));
+    // The navy header shows through the glass, darker than the page.
+    expect(
+      overBar.computeLuminance(),
+      lessThan(overPage.computeLuminance() - 0.05),
+    );
   });
 
   group('wide icon bar', () {

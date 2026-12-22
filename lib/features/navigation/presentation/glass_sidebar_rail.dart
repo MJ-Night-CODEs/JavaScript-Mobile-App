@@ -287,6 +287,7 @@ class _IconBar extends ConsumerWidget {
                   divider,
                   destination(AppDestination.home),
                   destination(AppDestination.learning),
+                  destination(AppDestination.stats),
                   destination(AppDestination.insideJs),
                   destination(AppDestination.sandboxPrototype),
                   divider,
@@ -322,7 +323,7 @@ class _IconBar extends ConsumerWidget {
                   const Icon(
                     Icons.local_fire_department,
                     size: 18,
-                    color: Color(0xFFE65100),
+                    color: LabColors.flame,
                   ),
                   Text(
                     '$streak',

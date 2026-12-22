@@ -29,10 +29,10 @@ class GlassStyle {
     final colors = theme.colorScheme;
     final style = theme.brightness == Brightness.dark
         ? GlassStyle(
-            tint: const [Color(0xC4163529), Color(0xCC0C1813)],
+            tint: const [Color(0xD90C2230), Color(0xE6071219)],
             border: const Color(0x4DFFFFFF),
             text: Colors.white,
-            mutedText: const Color(0xFFDCEBE4),
+            mutedText: const Color(0xFFD5E0EA),
             pill: const Color(0x24FFFFFF),
             pillBorder: const Color(0x66FFFFFF),
             selectedText: Colors.white,
@@ -41,10 +41,10 @@ class GlassStyle {
             blurSigma: 22,
           )
         : GlassStyle(
-            tint: const [Color(0xCCFFFFFF), Color(0xC7EEF8F3)],
+            tint: const [Color(0xE0FFFFFF), Color(0xD9F0F2FA)],
             border: const Color(0xB3FFFFFF),
-            text: const Color(0xFF10201A),
-            mutedText: const Color(0xFF36483F),
+            text: const Color(0xFF0E1726),
+            mutedText: const Color(0xFF3B475C),
             pill: colors.primary.withValues(alpha: 0.14),
             pillBorder: colors.primary.withValues(alpha: 0.45),
             selectedText: const Color(0xFF06281D),

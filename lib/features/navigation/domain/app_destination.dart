@@ -14,6 +14,12 @@ enum AppDestination {
     Icons.school,
     showsBanner: true,
   ),
+  stats(
+    'Stats',
+    Icons.bar_chart_outlined,
+    Icons.bar_chart_rounded,
+    showsBanner: true,
+  ),
   insideJs('Inside JS', Icons.memory_outlined, Icons.memory, showsBanner: true),
   sandboxPrototype('JS Compiler', Icons.code, Icons.code),
   quiz('Quiz', Icons.quiz_outlined, Icons.quiz, showsBanner: true),

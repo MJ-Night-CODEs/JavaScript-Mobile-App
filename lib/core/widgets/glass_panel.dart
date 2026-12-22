@@ -147,38 +147,47 @@ class _RimPainter extends CustomPainter {
       old.radius != radius || !listEquals(old.colors, colors);
 }
 
-/// A still backdrop of deep emerald (pale mint in light mode) with soft pools
-/// of light, for glass panels to sit on. It does not scroll, so the light
-/// drifts behind the panels as the page moves, and it is painted once.
+/// A still backdrop for the app's pages: soft lavender in light mode, deep
+/// navy at night, with pools of mint, blue and violet light. With
+/// [headerFade], the navy header runs down behind the first card and fades
+/// out. It does not scroll and is painted once.
 class AmbientBackground extends StatelessWidget {
-  const AmbientBackground({super.key, required this.child});
+  const AmbientBackground({
+    super.key,
+    required this.child,
+    this.headerFade = false,
+  });
 
   final Widget child;
+  final bool headerFade;
 
-  static const _darkBase = [Color(0xFF0D3F30), Color(0xFF07201A)];
-  static const _lightBase = [Color(0xFFE3F1EA), Color(0xFFF6FBF8)];
+  /// How far the header's navy reaches down the page.
+  static const double headerFadeHeight = 260;
+
+  static const _darkBase = [Color(0xFF0A1A22), Color(0xFF07121A)];
+  static const _lightBase = [Color(0xFFEDF0FA), Color(0xFFF7F8FC)];
 
   /// Pools of light: colour at the centre, position and size as fractions.
   static List<(Color, Alignment, double)> _glows(bool dark) => [
     (
-      dark ? const Color(0x661A8F68) : const Color(0x552FA57C),
-      const Alignment(0.9, -0.75),
+      dark ? const Color(0x4010B981) : const Color(0x3334D399),
+      const Alignment(0.95, -0.55),
       0.9,
     ),
     (
-      dark ? const Color(0x24F28C28) : const Color(0x29F28C28),
-      const Alignment(-1, 0.1),
-      0.7,
+      dark ? const Color(0x1F3B82F6) : const Color(0x1F3B82F6),
+      const Alignment(-1, 0.25),
+      0.75,
     ),
     (
-      dark ? const Color(0x4D1A8F68) : const Color(0x3D2FA57C),
-      const Alignment(0.4, 1),
-      0.8,
+      dark ? const Color(0x1F7C5CFC) : const Color(0x1F7C5CFC),
+      const Alignment(0.6, 1),
+      0.85,
     ),
   ];
 
-  /// Every colour the background reaches: both ends of the base and each
-  /// pool of light at its brightest over them.
+  /// Every colour the background reaches below the header fade: both ends of
+  /// the base and each pool of light at its brightest over them.
   static List<Color> paletteOf(ThemeData theme) {
     final dark = theme.brightness == Brightness.dark;
     final base = dark ? _darkBase : _lightBase;
@@ -202,7 +211,7 @@ class AmbientBackground extends StatelessWidget {
       children: [
         Positioned.fill(
           child: RepaintBoundary(
-            child: CustomPaint(painter: _AmbientPainter(dark)),
+            child: CustomPaint(painter: _AmbientPainter(dark, headerFade)),
           ),
         ),
         child,
@@ -212,9 +221,10 @@ class AmbientBackground extends StatelessWidget {
 }
 
 class _AmbientPainter extends CustomPainter {
-  _AmbientPainter(this.dark);
+  _AmbientPainter(this.dark, this.headerFade);
 
   final bool dark;
+  final bool headerFade;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -241,8 +251,27 @@ class _AmbientPainter extends CustomPainter {
               .createShader(Rect.fromCircle(center: centre, radius: r)),
       );
     }
+    if (headerFade) {
+      final band = Rect.fromLTWH(
+        0,
+        0,
+        size.width,
+        AmbientBackground.headerFadeHeight,
+      );
+      canvas.drawRect(
+        band,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF0A1622), Color(0xCC0B2A2C), Color(0x000B2A2C)],
+            stops: [0, 0.55, 1],
+          ).createShader(band),
+      );
+    }
   }
 
   @override
-  bool shouldRepaint(_AmbientPainter old) => old.dark != dark;
+  bool shouldRepaint(_AmbientPainter old) =>
+      old.dark != dark || old.headerFade != headerFade;
 }

@@ -44,8 +44,7 @@ const vendorLibraries = <VendorLibrary>[
     name: 'Day.js relativeTime plugin',
     version: '1.11.23',
     licenseAsset: 'assets/vendor/licenses/dayjs.txt',
-    usage:
-        '<script src="vendor/dayjs-relative-time.js"></script> defines dayjs_plugin_relativeTime',
+    usage: '<script src="vendor/dayjs-relative-time.js"></script> defines dayjs_plugin_relativeTime',
   ),
   VendorLibrary(
     file: 'chart.js',
@@ -66,8 +65,7 @@ const vendorLibraries = <VendorLibrary>[
     name: 'Alpine.js (CSP build)',
     version: '3.17.6',
     licenseAsset: 'assets/vendor/licenses/alpinejs.txt',
-    usage:
-        '<script defer src="vendor/alpine.js"></script> defines Alpine and starts it',
+    usage: '<script defer src="vendor/alpine.js"></script> defines Alpine and starts it',
   ),
   VendorLibrary(
     file: 'alpine.esm.js',
@@ -94,8 +92,11 @@ const vendorLicenseNotices = <(List<String>, String)>[
   (['Chart.js 4.6.3'], 'assets/vendor/licenses/chartjs.txt'),
   (['D3 7.9.2'], 'assets/vendor/licenses/d3.txt'),
   (['Alpine.js 3.17.6'], 'assets/vendor/licenses/alpinejs.txt'),
-  ([
-    '@vue/reactivity 3.5.41 (in Alpine.js)',
-    '@vue/shared 3.5.41 (in Alpine.js)',
-  ], 'assets/vendor/licenses/vue.txt'),
+  (
+    [
+      '@vue/reactivity 3.5.41 (in Alpine.js)',
+      '@vue/shared 3.5.41 (in Alpine.js)',
+    ],
+    'assets/vendor/licenses/vue.txt',
+  ),
 ];

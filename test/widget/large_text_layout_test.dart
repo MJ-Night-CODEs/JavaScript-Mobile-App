@@ -42,6 +42,7 @@ void main() {
   const screens = [
     'Dashboard',
     'Curriculum',
+    'Stats',
     'Quiz',
     'Q&A',
     'Programs',
