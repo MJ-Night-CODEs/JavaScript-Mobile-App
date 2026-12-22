@@ -22,19 +22,24 @@ enum UpdateCheckResult {
 
 /// How a feedback message left the app.
 enum FeedbackChannel {
-  /// The learner's email app opened with the message filled in.
+  /// The learner's email app opened with the message filled in, addressed
+  /// to [AppMetadata.supportEmail]. It is delivered when they press Send
+  /// there; the app cannot see that step.
   email,
 
-  /// No support address or no email app: the share sheet opened instead
-  /// and the learner picked an app.
-  share,
-
-  /// The learner closed the share sheet without picking an app.
-  cancelled,
-
-  /// Nothing could be opened.
+  /// No email app could be opened.
   failed,
 }
+
+/// A mailto link to [AppMetadata.supportEmail] with the subject and body
+/// filled in. Encoded by hand: Uri.queryParameters writes spaces as "+",
+/// which some email apps show literally.
+Uri feedbackMailto({required String subject, required String body}) =>
+    Uri.parse(
+      'mailto:${AppMetadata.supportEmail}'
+      '?subject=${Uri.encodeComponent(subject)}'
+      '&body=${Uri.encodeComponent(body)}',
+    );
 
 /// Store and sharing actions, behind an interface for tests.
 abstract interface class AppActions {
@@ -47,7 +52,7 @@ abstract interface class AppActions {
   Future<void> requestReview();
   Future<String> versionLabel();
 
-  /// Opens the email app (or the share sheet) with a feedback message.
+  /// Opens the email app with a feedback message to the support address.
   Future<FeedbackChannel> sendFeedback({
     required String subject,
     required String body,
@@ -146,28 +151,14 @@ class PlatformAppActions implements AppActions {
     required String subject,
     required String body,
   }) async {
-    const address = AppMetadata.supportEmail;
-    if (address.isNotEmpty) {
-      // Encoded by hand: Uri.queryParameters writes spaces as "+", which
-      // some email apps show literally.
-      final mail = Uri.parse(
-        'mailto:$address'
-        '?subject=${Uri.encodeComponent(subject)}'
-        '&body=${Uri.encodeComponent(body)}',
-      );
-      try {
-        if (await launchUrl(mail, mode: LaunchMode.externalApplication)) {
-          return FeedbackChannel.email;
-        }
-      } catch (_) {}
-    }
+    // Only the email app: feedback goes to the support address and nowhere
+    // else.
     try {
-      final result = await SharePlus.instance.share(
-        ShareParams(subject: subject, text: '$subject\n\n$body'),
+      final opened = await launchUrl(
+        feedbackMailto(subject: subject, body: body),
+        mode: LaunchMode.externalApplication,
       );
-      return result.status == ShareResultStatus.dismissed
-          ? FeedbackChannel.cancelled
-          : FeedbackChannel.share;
+      return opened ? FeedbackChannel.email : FeedbackChannel.failed;
     } catch (_) {
       return FeedbackChannel.failed;
     }

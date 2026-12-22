@@ -105,13 +105,15 @@ which is only worth it if the product earns a lot.
   `AppMetadata.playDeveloperName` to your developer name **exactly** as it
   appears in the Play Console.
 
-- **Send feedback** opens the learner's email app addressed to
-  `AppMetadata.supportEmail` (`lib/core/app_metadata.dart`). Create a
-  dedicated address (for example a new Gmail account) and put it there; do
-  not use a personal address, because learners and the Play listing will see
-  it. Use the same address as the Play listing's contact email. While it is
-  empty, feedback goes through the share sheet (the learner picks any app and
-  recipient), so set it before release.
+- **Send feedback** opens the learner's email app with a message addressed
+  to `AppMetadata.supportEmail` (`lib/core/app_metadata.dart`), currently
+  onight252@gmail.com. The body starts with the category and the date and
+  time sent; app and Android versions follow if the learner leaves that
+  option on. The learner presses Send in their email app, so it arrives
+  from their own address and a reply goes straight back to them. There is
+  no share-sheet fallback: with no email app, the screen says so, keeps the
+  message and offers to copy it. Learners and the Play listing see this
+  address; use the same one as the Play listing's contact email.
 
 ## 6. Store listing and policy forms
 
@@ -142,7 +144,7 @@ which is only worth it if the product earns a lot.
 - [ ] GDPR consent message published in AdMob
 - [ ] `remove_ads` product active in the Play Console
 - [ ] `playDeveloperName` matches your Play developer name
-- [ ] `supportEmail` set to a dedicated support address
+- [x] `supportEmail` set (onight252@gmail.com)
 - [ ] Privacy policy hosted and linked in the listing
 - [ ] Data safety, ads declaration, target audience and content rating done
 - [ ] Bump `version:` in `pubspec.yaml` for every upload

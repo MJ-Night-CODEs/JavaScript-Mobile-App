@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +8,7 @@ import '../../../core/app_metadata.dart';
 import '../../../core/widgets/glass_panel.dart';
 import '../../../core/widgets/lab_ui.dart';
 import '../../app_actions/data/app_actions.dart';
+import '../../engagement/application/engagement_controller.dart';
 
 enum FeedbackKind {
   bug(
@@ -41,9 +43,9 @@ enum FeedbackKind {
   final String hint;
 }
 
-/// A short feedback form that hands the message to the learner's email app
-/// (or the share sheet). Nothing is sent until the learner presses Send
-/// there.
+/// A short feedback form that hands the message to the learner's email app,
+/// addressed to [AppMetadata.supportEmail]. Nothing is sent until the learner
+/// presses Send there, from their own address.
 class FeedbackScreen extends ConsumerStatefulWidget {
   const FeedbackScreen({super.key});
 
@@ -92,12 +94,31 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         'Language: ${Localizations.localeOf(context).toLanguageTag()}';
   }
 
+  /// The date and time the learner pressed Send, with its UTC offset so the
+  /// reader knows the learner's local time.
+  static String _stamp(DateTime at) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    final offset = at.timeZoneOffset;
+    final sign = offset.isNegative ? '-' : '+';
+    final minutes = offset.inMinutes.abs();
+    return '${at.year}-${two(at.month)}-${two(at.day)} '
+        '${two(at.hour)}:${two(at.minute)} '
+        '(UTC$sign${two(minutes ~/ 60)}:${two(minutes % 60)})';
+  }
+
   Future<void> _send() async {
     final text = _message.text.trim();
     if (text.isEmpty || _sending) return;
     setState(() => _sending = true);
     final subject = '${AppMetadata.appName} feedback: ${_kind.label}';
-    final body = _includeDetails ? '$text\n\n---\n$_details' : text;
+    // The app keeps no name or email for the learner: their email app sends
+    // from their own address, which is how the reply reaches them.
+    final heading =
+        'Category: ${_kind.label}\n'
+        'Sent: ${_stamp(ref.read(clockProvider)())}';
+    final body = _includeDetails
+        ? '$heading\n\n$text\n\n---\n$_details'
+        : '$heading\n\n$text';
     final channel = await ref
         .read(appActionsProvider)
         .sendFeedback(subject: subject, body: body);
@@ -106,31 +127,50 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     final messenger = ScaffoldMessenger.of(context);
     switch (channel) {
       case FeedbackChannel.email:
-      case FeedbackChannel.share:
+        // Only opened: the email leaves when the learner presses Send there.
         _message.clear();
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              channel == FeedbackChannel.email
-                  ? 'Thank you! Press Send in your email app to finish.'
-                  : 'Thank you! Choose an app to send your feedback.',
-            ),
-          ),
-        );
-      case FeedbackChannel.cancelled:
-        // Kept, so nothing the learner wrote is lost.
-        messenger.showSnackBar(
-          const SnackBar(content: Text('Not sent. Your message is kept.')),
-        );
-      case FeedbackChannel.failed:
         messenger.showSnackBar(
           const SnackBar(
             content: Text(
-              'No email or messaging app could be opened on this device.',
+              'Thank you! Your email app is open with your message. '
+              'Press Send there to deliver it.',
+            ),
+          ),
+        );
+      case FeedbackChannel.failed:
+        // Kept, so nothing the learner wrote is lost.
+        messenger.showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 8),
+            content: const Text(
+              'Not sent: no email app could be opened. Your message is kept.',
+            ),
+            action: SnackBarAction(
+              label: 'Copy',
+              onPressed: () => _copy(subject, body),
             ),
           ),
         );
     }
+  }
+
+  /// The whole email as text, for a learner whose phone has no email app.
+  Future<void> _copy(String subject, String body) async {
+    await Clipboard.setData(
+      ClipboardData(
+        text:
+            'To: ${AppMetadata.supportEmail}\n'
+            'Subject: $subject\n\n$body',
+      ),
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Copied. Paste it into an email to ${AppMetadata.supportEmail}.',
+        ),
+      ),
+    );
   }
 
   @override
@@ -231,12 +271,9 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              AppMetadata.supportEmail.isEmpty
-                  ? 'Your message opens in an app of your choice, so you can '
-                        'see exactly what is sent.'
-                  : 'Your message opens in your email app, addressed to '
-                        '${AppMetadata.supportEmail}, so you can see exactly '
-                        'what is sent.',
+              'Your message opens in your email app, addressed to '
+              '${AppMetadata.supportEmail}, so you can see exactly what is '
+              'sent.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,

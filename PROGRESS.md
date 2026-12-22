@@ -870,3 +870,12 @@ A strict review of every screen against the mock-up, on the phone, small phone, 
 - **Fixed on the way:** the choice tile hid its own press ripple.
 - **Not changed:** the banner uses Google's large adaptive size, a monetisation choice. On small phones it takes a lot of room; left for the owner to decide.
 - **Checks.** 367 tests pass, with new ones for the button theme, the choice tile, the hero row, matching names, settling, hide-on-scroll (and the screen-reader exception) and readable width.
+
+## Feedback goes to onight252@gmail.com (2026-12-22)
+
+- **How it was sent before:** the screen built a subject and body and tried a `mailto:` link to `AppMetadata.supportEmail`. That address was empty, so every message went through Android's share sheet, where the learner could send it to any app or person.
+- **Now:** `supportEmail` is onight252@gmail.com and the share-sheet fallback is gone. Send opens the learner's email app (Gmail, if installed) with the To line, subject and body filled in. The message is delivered when the learner presses Send there, from their own address, so a reply goes straight back to them. The app has no server and holds no passwords or keys.
+- **What the email contains:** subject "JS First Principles & DOM Lab feedback: <category>"; body starting with "Category: …" and "Sent: <date and time> (UTC±hh:mm)", then the message, then the app and Android versions if the learner leaves that option on. The app stores no name or email for learners, so neither is added; the sender address identifies them.
+- **Status messages:** when the email app opens, "Thank you! Your email app is open with your message. Press Send there to deliver it." (the app cannot see the final Send, so it does not claim the email was sent). When no email app can be opened, "Not sent: no email app could be opened. Your message is kept.", with a Copy button that copies the whole email, addressed.
+- The privacy summary (point 6) and `docs/PUBLISHING.md` now describe this.
+- **Checks:** tests cover the body (category, date, message, details), the failure message and Copy, and the `mailto:` encoding (address, spaces as %20, `& ? # = %` and accents inside the text). 367 tests pass. On the phone emulator, Send opened Gmail's compose screen with a `mailto:` link to the address, and the form cleared.
