@@ -2,18 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Top-level screens, in IndexedStack order.
 enum AppDestination {
-  home(
-    'Dashboard',
-    Icons.dashboard_outlined,
-    Icons.dashboard,
-    showsBanner: true,
-  ),
-  learning(
-    'Curriculum',
-    Icons.school_outlined,
-    Icons.school,
-    showsBanner: true,
-  ),
+  home('Home', Icons.dashboard_outlined, Icons.dashboard, showsBanner: true),
+  learning('Lessons', Icons.school_outlined, Icons.school, showsBanner: true),
   stats(
     'Stats',
     Icons.bar_chart_outlined,

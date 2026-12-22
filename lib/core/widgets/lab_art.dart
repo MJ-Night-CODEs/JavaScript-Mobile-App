@@ -348,3 +348,56 @@ class FlameArt extends StatelessWidget {
     );
   }
 }
+
+/// A soft wave across the bottom of a stat card, in the card's colour.
+class StatWave extends StatelessWidget {
+  const StatWave({super.key, required this.color, this.height = 34});
+
+  final Color color;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: CustomPaint(painter: _WavePainter(color)),
+      ),
+    );
+  }
+}
+
+class _WavePainter extends CustomPainter {
+  _WavePainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    Path wave(double lift, double shift) => Path()
+      ..moveTo(0, h * (0.55 - lift))
+      ..cubicTo(
+        w * (0.3 + shift),
+        h * (0.05 - lift),
+        w * (0.6 + shift),
+        h * (1.0 - lift),
+        w,
+        h * (0.35 - lift),
+      )
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas
+      ..drawPath(
+        wave(0.2, 0.08),
+        Paint()..color = color.withValues(alpha: color.a * 0.5),
+      )
+      ..drawPath(wave(0, 0), Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_WavePainter old) => old.color != color;
+}

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/learning_repository.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/adaptive_layout.dart';
 import '../../../core/widgets/lab_ui.dart';
 import '../../sandbox/application/sandbox_watchdog_controller.dart';
@@ -612,6 +613,7 @@ class SettingsScreen extends ConsumerWidget {
                 ? FilledButton.styleFrom(
                     backgroundColor: Theme.of(ctx).colorScheme.error,
                     foregroundColor: Theme.of(ctx).colorScheme.onError,
+                    backgroundBuilder: AppTheme.plainBackground,
                   )
                 : null,
             onPressed: () => Navigator.of(ctx).pop(true),

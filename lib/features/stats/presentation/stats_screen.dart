@@ -80,11 +80,26 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               items: [
                 StatItem(
                   icon: Icons.local_fire_department_outlined,
-                  label: engagement.bestStreak > 1
-                      ? 'Day streak (best ${engagement.bestStreak})'
-                      : 'Day streak',
+                  label: 'Day streak',
                   value: '$streak',
                 ),
+                StatItem(
+                  icon: Icons.emoji_events_outlined,
+                  label: 'Best streak',
+                  value: '${engagement.bestStreak}',
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Entrance(
+            index: index++,
+            child: StatGroup(
+              tileColor: theme.colorScheme.surfaceContainerLow,
+              iconColor: theme.colorScheme.primary,
+              valueStyle: text.titleLarge,
+              labelStyle: text.bodySmall,
+              items: [
                 StatItem(
                   icon: Icons.task_alt,
                   label: 'Quiz accuracy',

@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/learning_repository.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/glass_panel.dart';
+import '../../../core/widgets/lab_ui.dart';
 import '../../../core/widgets/prose_text.dart';
 import '../../engagement/application/engagement_controller.dart';
 import '../domain/review_schedule.dart';
@@ -109,16 +111,27 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Review'),
+        flexibleSpace: const DecoratedBox(
+          decoration: BoxDecoration(gradient: LabColors.headerGradient),
+        ),
         actions: [
           if (!_finished)
             Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: Center(child: Text('${_index + 1} of $total')),
+              padding: const EdgeInsets.only(right: 12),
+              child: Center(
+                child: LabPill(
+                  label: '${_index + 1} of $total',
+                  background: Colors.white.withValues(alpha: 0.1),
+                  foreground: LabColors.mint,
+                ),
+              ),
             ),
         ],
       ),
-      body: SafeArea(
-        child: _finished ? _summary(context) : _questionView(context),
+      body: AmbientBackground(
+        child: SafeArea(
+          child: _finished ? _summary(context) : _questionView(context),
+        ),
       ),
     );
   }
@@ -154,9 +167,11 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
-            FilledButton(
+            GradientButton(
+              label: 'Done',
+              icon: Icons.check_rounded,
+              trailing: false,
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Done'),
             ),
           ],
         ),
@@ -216,10 +231,9 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           child: Column(
             children: [
               for (var i = 0; i < q.options.length; i++)
-                RadioListTile<int>(
+                ChoiceTile<int>(
                   value: i,
                   enabled: !_checked,
-                  contentPadding: EdgeInsets.zero,
                   title: ProseText(q.options[i]),
                 ),
             ],
@@ -233,10 +247,11 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         if (!_checked)
           Align(
             alignment: Alignment.centerLeft,
-            child: FilledButton.icon(
+            child: GradientButton(
               onPressed: _selected == null || _saving ? null : _check,
-              icon: const Icon(Icons.check),
-              label: const Text('Check'),
+              icon: Icons.check_rounded,
+              trailing: false,
+              label: 'Check',
             ),
           )
         else ...[
@@ -244,10 +259,11 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           const SizedBox(height: 16),
           Align(
             alignment: Alignment.centerLeft,
-            child: FilledButton.icon(
+            child: GradientButton(
               onPressed: _next,
-              icon: Icon(last ? Icons.flag_outlined : Icons.arrow_forward),
-              label: Text(last ? 'Finish' : 'Next'),
+              icon: last ? Icons.flag_outlined : null,
+              trailing: !last,
+              label: last ? 'Finish' : 'Next',
             ),
           ),
         ],

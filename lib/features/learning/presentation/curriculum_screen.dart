@@ -290,7 +290,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
               AnimatedBar(
                 value: _lessons.isEmpty ? 0 : completed / _lessons.length,
                 gradient: LabColors.actionGradient,
-                track: Colors.white.withValues(alpha: 0.16),
+                track: Colors.white.withValues(alpha: 0.24),
                 semanticsLabel: 'Course progress',
               ),
               const SizedBox(height: 8),
@@ -314,7 +314,20 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
               prefixIcon: const Icon(Icons.search),
               labelText: 'Search lessons',
               hintText: 'cookies, closure, promise, DOM…',
-              border: const OutlineInputBorder(),
+              filled: true,
+              fillColor: colors.surfaceContainerLow,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(28),
+                borderSide: BorderSide(color: colors.outlineVariant),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(28),
+                borderSide: BorderSide(color: colors.outlineVariant),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(28),
+                borderSide: BorderSide(color: colors.primary, width: 2),
+              ),
               suffixIcon: _query.isEmpty
                   ? null
                   : IconButton(
@@ -417,8 +430,7 @@ class _CurriculumScreenState extends ConsumerState<CurriculumScreen> {
                 module.title,
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: colors.primary,
-                  fontWeight: FontWeight.w700,
-                  fontFamily: AppTheme.readingFont,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 2),

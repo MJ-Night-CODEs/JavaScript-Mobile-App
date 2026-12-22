@@ -40,8 +40,8 @@ void main() {
   setUpAll(loadRoboto);
 
   const screens = [
-    'Dashboard',
-    'Curriculum',
+    'Home',
+    'Lessons',
     'Stats',
     'Quiz',
     'Q&A',
@@ -67,7 +67,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        if (screen != 'Dashboard') {
+        if (screen != 'Home') {
           await tester.tap(find.byTooltip('Open navigation menu'));
           await tester.pumpAndSettle();
           final item = find.descendant(

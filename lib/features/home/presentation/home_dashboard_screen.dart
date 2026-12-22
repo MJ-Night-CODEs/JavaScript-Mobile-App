@@ -303,152 +303,172 @@ class _HeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final largeText = usesLargeText(context);
     final body = text.bodyLarge?.copyWith(
       color: const Color(0xFFE3ECF2),
       height: 1.45,
     );
+    final heading = Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Colors.white.withValues(alpha: 0.16),
+                Colors.white.withValues(alpha: 0.05),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+          ),
+          child: const Icon(
+            Icons.bolt_rounded,
+            color: LabColors.lime,
+            size: 30,
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              'JS First Principles & DOM Lab',
+              style: text.headlineSmall?.copyWith(
+                color: Colors.white,
+                height: 1.15,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+    final description = Text.rich(
+      TextSpan(
+        style: body,
+        children: const [
+          TextSpan(text: 'Understand '),
+          TextSpan(
+            text: 'WHY',
+            style: TextStyle(
+              color: LabColors.lime,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          TextSpan(
+            text:
+                ' JavaScript behaves as it does — from memory models and '
+                'closures to live DOM trees. Everything runs ',
+          ),
+          TextSpan(
+            text: 'offline',
+            style: TextStyle(
+              color: LabColors.mint,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          TextSpan(text: '.'),
+        ],
+      ),
+    );
+    final offline = Semantics(
+      label: 'Offline ready: every lesson works without the internet',
+      excludeSemantics: true,
+      // A status, not a button, so it can be smaller than a tap target.
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 40),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.check_circle_outline_rounded,
+              color: Colors.white,
+              size: 18,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              'Offline Ready',
+              style: text.labelMedium?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    final actions = Wrap(
+      spacing: 8,
+      runSpacing: 10,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        GradientButton(
+          label: levelLabel,
+          onPressed: onOpenLevel,
+          compact: true,
+        ),
+        offline,
+      ],
+    );
     return LabCard(
       gradient: LabColors.heroGradient,
       borderColor: LabColors.mint.withValues(alpha: 0.45),
-      padding: const EdgeInsets.fromLTRB(20, 20, 16, 20),
+      padding: const EdgeInsets.fromLTRB(16, 20, 12, 20),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final artSize = constraints.maxWidth >= 520
-              ? 170.0
-              : constraints.maxWidth >= 330
-              ? 118.0
-              : 0.0;
-          // Wide, the picture stands beside all the text; narrow, beside
-          // the title only.
-          final wide = artSize >= 170;
-          final content = Column(
+          final width = constraints.maxWidth;
+          // Wide: the picture stands beside all the text. Phone: it sits
+          // beside the description, as in the mock-up. Very narrow or large
+          // text: no picture, so the words keep their room.
+          if (width >= 520 && !largeText) {
+            return Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      heading,
+                      const SizedBox(height: 14),
+                      description,
+                      const SizedBox(height: 18),
+                      actions,
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 20),
+                const CodeWindowArt(size: 170),
+              ],
+            );
+          }
+          final art = width >= 330 && !largeText;
+          return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.16),
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.bolt_rounded,
-                            color: LabColors.lime,
-                            size: 30,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            'JS First Principles & DOM Lab',
-                            style: text.headlineSmall?.copyWith(
-                              color: Colors.white,
-                              height: 1.15,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (artSize > 0 && !wide) CodeWindowArt(size: artSize),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text.rich(
-                TextSpan(
-                  style: body,
-                  children: const [
-                    TextSpan(text: 'Understand '),
-                    TextSpan(
-                      text: 'WHY',
-                      style: TextStyle(
-                        color: LabColors.lime,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    TextSpan(
-                      text:
-                          ' JavaScript behaves as it does — from memory '
-                          'models and closures to live DOM trees. Everything '
-                          'runs ',
-                    ),
-                    TextSpan(
-                      text: 'offline',
-                      style: TextStyle(
-                        color: LabColors.mint,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    TextSpan(text: '.'),
+              heading,
+              const SizedBox(height: 14),
+              if (art)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(child: description),
+                    const SizedBox(width: 6),
+                    const CodeWindowArt(size: 104),
                   ],
-                ),
-              ),
+                )
+              else
+                description,
               const SizedBox(height: 18),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  GradientButton(
-                    label: levelLabel,
-                    onPressed: onOpenLevel,
-                    compact: true,
-                  ),
-                  Semantics(
-                    label:
-                        'Offline ready: every lesson works without '
-                        'the internet',
-                    excludeSemantics: true,
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.06),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.22),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.check_circle_outline_rounded,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Offline Ready',
-                            style: text.labelLarge?.copyWith(
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          );
-          if (!wide) return content;
-          return Row(
-            children: [
-              Expanded(child: content),
-              const SizedBox(width: 20),
-              CodeWindowArt(size: artSize),
+              actions,
             ],
           );
         },
@@ -484,16 +504,25 @@ class _ContinueCard extends StatelessWidget {
           size: 30,
         ),
         const SizedBox(width: 10),
+        // The pill moves under the title when the two do not fit a line.
         Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(
-              last == null ? 'Your Starting Path' : 'Continue Learning',
-              style: text.titleLarge,
-            ),
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  last == null ? 'Your Starting Path' : 'Continue Learning',
+                  style: text.titleLarge,
+                ),
+              ),
+              if (last != null) LabPill(label: 'Mastery • $mastery%'),
+            ],
           ),
         ),
-        if (last != null) LabPill(label: 'Mastery • $mastery%'),
       ],
     );
     final Widget body;
@@ -545,7 +574,11 @@ class _ContinueCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final art = constraints.maxWidth >= 380 && last != null;
+          final art =
+              constraints.maxWidth >= 300 &&
+              last != null &&
+              !usesLargeText(context);
+          final artWidth = constraints.maxWidth >= 420 ? 118.0 : 92.0;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -557,7 +590,7 @@ class _ContinueCard extends StatelessWidget {
                   children: [
                     Expanded(child: body),
                     const SizedBox(width: 8),
-                    const LaptopArt(width: 118),
+                    LaptopArt(width: artWidth),
                   ],
                 )
               else
@@ -613,7 +646,7 @@ class _ProgressSection extends StatelessWidget {
       return LabCard(
         onTap: onOpenStats,
         semanticLabel: '$label: $value$suffix',
-        padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
+        padding: EdgeInsets.zero,
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -622,28 +655,47 @@ class _ProgressSection extends StatelessWidget {
               : [Colors.white, tint],
         ),
         child: ExcludeSemantics(
-          child: Column(
-            children: [
-              Icon(icon, color: ink, size: 32),
-              const SizedBox(height: 8),
-              CountUpText(
-                value: value,
-                suffix: suffix,
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  color: theme.colorScheme.onSurface,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+            child: Stack(
+              fit: StackFit.passthrough,
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: StatWave(
+                    color: accent.withValues(alpha: dark ? 0.22 : 0.16),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 18, 8, 22),
+                  child: Column(
+                    children: [
+                      Icon(icon, color: ink, size: 32),
+                      const SizedBox(height: 8),
+                      CountUpText(
+                        value: value,
+                        suffix: suffix,
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.w900,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );
@@ -1007,10 +1059,9 @@ class _DailyChallengeCard extends StatelessWidget {
             child: Column(
               children: [
                 for (var i = 0; i < challenge.options.length; i++)
-                  RadioListTile<int>(
+                  ChoiceTile<int>(
                     value: i,
                     title: Text(challenge.options[i]),
-                    dense: true,
                     enabled: !answered,
                   ),
               ],
@@ -1018,10 +1069,11 @@ class _DailyChallengeCard extends StatelessWidget {
           ),
           if (!answered) ...[
             const SizedBox(height: 8),
-            FilledButton.icon(
+            GradientButton(
+              label: 'Check Prediction',
+              icon: Icons.check_rounded,
+              trailing: false,
               onPressed: selectedIdx == null ? null : onSubmit,
-              icon: const Icon(Icons.check),
-              label: const Text('Check Prediction'),
             ),
           ] else ...[
             const SizedBox(height: 8),

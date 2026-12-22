@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/app_metadata.dart';
+import '../../../core/widgets/glass_panel.dart';
+import '../../../core/widgets/lab_ui.dart';
 import '../../app_actions/data/app_actions.dart';
 
 enum FeedbackKind {
@@ -138,105 +140,110 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     final canSend = _message.text.trim().isNotEmpty && !_sending;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Send feedback')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        children: [
-          Text(
-            'Help make the app better',
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
+      appBar: AppBar(
+        flexibleSpace: labHeaderBackground,
+        title: const Text('Send feedback'),
+      ),
+      body: AmbientBackground(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          children: [
+            Text(
+              'Help make the app better',
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Every message is read. Bug reports, ideas and corrections '
-            'decide what gets built next.',
-          ),
-          const SizedBox(height: 16),
-          Text('What is it about?', style: theme.textTheme.titleSmall),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final kind in FeedbackKind.values)
-                ChoiceChip(
-                  avatar: Icon(kind.icon, size: 18),
-                  label: Text(kind.label),
-                  selected: _kind == kind,
-                  showCheckmark: false,
-                  onSelected: (_) => setState(() => _kind = kind),
+            const SizedBox(height: 4),
+            const Text(
+              'Every message is read. Bug reports, ideas and corrections '
+              'decide what gets built next.',
+            ),
+            const SizedBox(height: 16),
+            Text('What is it about?', style: theme.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final kind in FeedbackKind.values)
+                  ChoiceChip(
+                    avatar: Icon(kind.icon, size: 18),
+                    label: Text(kind.label),
+                    selected: _kind == kind,
+                    showCheckmark: false,
+                    onSelected: (_) => setState(() => _kind = kind),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _message,
+              minLines: 6,
+              maxLines: 12,
+              maxLength: FeedbackScreen.maxLength,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: 'Your message',
+                hintText: _kind.hint,
+                alignLabelWithHint: true,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _message,
-            minLines: 6,
-            maxLines: 12,
-            maxLength: FeedbackScreen.maxLength,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: 'Your message',
-              hintText: _kind.hint,
-              alignLabelWithHint: true,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
               ),
             ),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            value: _includeDetails,
-            onChanged: (value) => setState(() => _includeDetails = value),
-            title: const Text('Include app and Android version'),
-            subtitle: const Text(
-              'Helps to fix bugs. No personal data or progress is included.',
-            ),
-          ),
-          if (_includeDetails && _version.isNotEmpty)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                _details,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _includeDetails,
+              onChanged: (value) => setState(() => _includeDetails = value),
+              title: const Text('Include app and Android version'),
+              subtitle: const Text(
+                'Helps to fix bugs. No personal data or progress is included.',
               ),
             ),
-          const SizedBox(height: 20),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
+            if (_includeDetails && _version.isNotEmpty)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  _details,
+                  style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                ),
+              ),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+              onPressed: canSend ? _send : null,
+              icon: _sending
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.send),
+              label: const Text('Send'),
             ),
-            onPressed: canSend ? _send : null,
-            icon: _sending
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.send),
-            label: const Text('Send'),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            AppMetadata.supportEmail.isEmpty
-                ? 'Your message opens in an app of your choice, so you can '
-                      'see exactly what is sent.'
-                : 'Your message opens in your email app, addressed to '
-                      '${AppMetadata.supportEmail}, so you can see exactly '
-                      'what is sent.',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.onSurfaceVariant,
+            const SizedBox(height: 12),
+            Text(
+              AppMetadata.supportEmail.isEmpty
+                  ? 'Your message opens in an app of your choice, so you can '
+                        'see exactly what is sent.'
+                  : 'Your message opens in your email app, addressed to '
+                        '${AppMetadata.supportEmail}, so you can see exactly '
+                        'what is sent.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

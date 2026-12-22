@@ -53,9 +53,10 @@ class QuizHomeScreen extends ConsumerWidget {
         ? null
         : (stats.questionsCorrect * 100 / stats.questionsAnswered).round();
     final largeText = usesLargeText(context);
-    final start = FilledButton(
+    final start = GradientButton(
       onPressed: () => _startMixed(context),
-      child: const Text('Start'),
+      label: 'Start',
+      compact: true,
     );
 
     return ListView(

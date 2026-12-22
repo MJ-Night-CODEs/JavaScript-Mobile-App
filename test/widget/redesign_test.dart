@@ -2,9 +2,11 @@ import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:js_first_principles_dom_lab/core/database/learning_repository.dart';
+import 'package:js_first_principles_dom_lab/core/theme/app_theme.dart';
 import 'package:js_first_principles_dom_lab/core/widgets/lab_ui.dart';
 import 'package:js_first_principles_dom_lab/features/learning/data/curriculum_catalog.dart';
 import 'package:js_first_principles_dom_lab/features/learning/presentation/lesson_screen.dart';
+import 'package:js_first_principles_dom_lab/features/navigation/presentation/glass_sidebar_panel.dart';
 import 'package:js_first_principles_dom_lab/features/navigation/presentation/lab_chrome.dart';
 import 'package:js_first_principles_dom_lab/features/settings/data/settings_repository.dart';
 import 'package:js_first_principles_dom_lab/features/settings/domain/app_settings.dart';
@@ -73,6 +75,10 @@ Finder _countUp(String text) => find.byWidgetPredicate(
 void main() {
   setUpAll(loadRoboto);
   _semanticsTests();
+  reviewFixTests();
+  idleTests();
+  hideOnScrollTests();
+  wideTests();
 
   testWidgets('the Dashboard shows the learner\'s own figures', (tester) async {
     await _pump(tester, repo: _repoWithProgress());
@@ -245,5 +251,164 @@ void _semanticsTests() {
     final card = tester.getSemantics(find.text('Avg Mastery'));
     expect(card.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
     handle.dispose();
+  });
+}
+
+void reviewFixTests() {
+  test('main filled buttons wear the action gradient, except in high '
+      'contrast and where a button has its own colour', () {
+    final normal = AppTheme.light().filledButtonTheme.style!;
+    expect(normal.backgroundBuilder, isNotNull);
+    final contrast = AppTheme.light(highContrast: true)
+        .filledButtonTheme
+        .style!;
+    expect(contrast.backgroundBuilder, isNull);
+    final quiet = AppTheme.quietButton(AppTheme.light().colorScheme);
+    expect(quiet.backgroundBuilder, AppTheme.plainBackground);
+  });
+
+  testWidgets('a choice tile turns emerald when picked', (tester) async {
+    int? picked;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => RadioGroup<int>(
+              groupValue: picked,
+              onChanged: (v) => setState(() => picked = v),
+              child: const Column(
+                children: [
+                  ChoiceTile<int>(value: 0, title: Text('one')),
+                  ChoiceTile<int>(value: 1, title: Text('two')),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    BoxDecoration box(String label) =>
+        tester
+                .widget<AnimatedContainer>(
+                  find.ancestor(
+                    of: find.text(label),
+                    matching: find.byType(AnimatedContainer),
+                  ),
+                )
+                .decoration!
+            as BoxDecoration;
+    final primary = AppTheme.light().colorScheme.primary;
+    expect((box('two').border! as Border).top.color, isNot(primary));
+    await tester.tap(find.text('two'));
+    await tester.pumpAndSettle();
+    expect(picked, 1);
+    expect((box('two').border! as Border).top.color, primary);
+    expect((box('one').border! as Border).top.color, isNot(primary));
+  });
+
+  testWidgets('the hero\'s two buttons share a row on a phone', (tester) async {
+    await _pump(tester, repo: _repoWithProgress());
+    final level = tester.getCenter(find.text('Level 1: Foundations'));
+    final offline = tester.getCenter(find.text('Offline Ready'));
+    expect((level.dy - offline.dy).abs(), lessThan(4));
+  });
+
+  testWidgets('the menu and the bottom bar use the same names', (tester) async {
+    await _pump(tester);
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    final panel = find.byType(GlassSidebarPanel);
+    for (final name in ['Home', 'Lessons', 'Stats']) {
+      expect(
+        find.descendant(of: panel, matching: find.text(name)),
+        findsOneWidget,
+        reason: name,
+      );
+    }
+  });
+}
+
+void idleTests() {
+  testWidgets('once the page has settled nothing keeps animating', (
+    tester,
+  ) async {
+    await _pump(tester, repo: _repoWithProgress());
+    // Long enough for the entrances, count-ups and the art's last loop.
+    await tester.pump(const Duration(seconds: 20));
+    expect(tester.binding.transientCallbackCount, 0);
+    for (final page in ['Stats', 'Lessons']) {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(LabBottomNav),
+          matching: find.text(page),
+        ),
+      );
+      // A frame to start the page's animations, then time for them all.
+      await tester.pump();
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(seconds: 5));
+      }
+      expect(tester.binding.transientCallbackCount, 0, reason: page);
+    }
+  });
+}
+
+void hideOnScrollTests() {
+  double barHeight(WidgetTester tester) =>
+      tester.getSize(find.byType(LabBottomNav).hitTestable()).height;
+
+  testWidgets('the bottom bar slides away on scroll down, back on scroll up', (
+    tester,
+  ) async {
+    await _pump(tester, repo: _repoWithProgress());
+    expect(find.byType(LabBottomNav).hitTestable(), findsOneWidget);
+    expect(barHeight(tester), greaterThan(40));
+
+    final page = find.text('Continue Learning');
+    await tester.drag(page, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(find.byType(LabBottomNav).hitTestable(), findsNothing);
+
+    await tester.drag(find.text('Your Progress'), const Offset(0, 120));
+    await tester.pumpAndSettle();
+    expect(find.byType(LabBottomNav).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('with a screen reader on the bar never hides', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    useScreen(tester, phoneSize);
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(accessibleNavigation: true),
+        child: buildTestApp(
+          settingsRepo: InMemorySettingsRepository(
+            const AppSettings(onboardingCompleted: true),
+          ),
+          learningRepo: _repoWithProgress(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('Continue Learning'), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(find.byType(LabBottomNav).hitTestable(), findsOneWidget);
+  });
+}
+
+void wideTests() {
+  testWidgets('on a wide screen pages keep a readable width', (tester) async {
+    await _pump(tester, size: const Size(1600, 900));
+    await tester.tap(find.byTooltip('Lessons'));
+    await tester.pumpAndSettle();
+    final header = tester.getSize(
+      find
+          .ancestor(
+            of: find.text('Your JavaScript learning path'),
+            matching: find.byType(LabCard),
+          )
+          .first,
+    );
+    expect(header.width, lessThanOrEqualTo(960));
   });
 }

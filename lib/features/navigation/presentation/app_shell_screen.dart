@@ -235,6 +235,7 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen>
     setState(() {
       _destination = next;
       _builtDestinations.add(next);
+      _navHidden = false;
     });
     _closeSidebar();
   }
@@ -474,6 +475,18 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen>
     );
   }
 
+  /// The bottom bar slides away while the page scrolls down and comes back
+  /// on the first scroll up, so a small phone keeps room for the content.
+  bool _navHidden = false;
+
+  bool _onPageScroll(ScrollUpdateNotification note) {
+    final delta = note.scrollDelta ?? 0;
+    if (note.metrics.axis != Axis.vertical || delta.abs() < 2) return false;
+    final hide = delta > 0 ? note.metrics.pixels > 24 : false;
+    if (hide != _navHidden) setState(() => _navHidden = hide);
+    return false;
+  }
+
   Widget _buildPages(bool adsReady, {required bool showRail}) {
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     // The compiler needs the whole height for its editor and keyboard.
@@ -493,14 +506,20 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen>
                   begin: const Offset(0, 0.015),
                   end: Offset.zero,
                 ).animate(fade),
-                child: IndexedStack(
-                  index: _destination.tabIndex,
-                  children: [
-                    for (final destination in AppDestination.values)
-                      _builtDestinations.contains(destination)
-                          ? _buildDestination(destination)
-                          : const SizedBox.shrink(),
-                  ],
+                child: NotificationListener<ScrollUpdateNotification>(
+                  onNotification: _onPageScroll,
+                  child: IndexedStack(
+                    index: _destination.tabIndex,
+                    children: [
+                      for (final destination in AppDestination.values)
+                        _builtDestinations.contains(destination)
+                            ? _readableWidth(
+                                destination,
+                                _buildDestination(destination),
+                              )
+                            : const SizedBox.shrink(),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -513,9 +532,51 @@ class _AppShellScreenState extends ConsumerState<AppShellScreen>
             offstage: !_destination.showsBanner,
             child: const AdBannerSlot(),
           ),
-        if (showBottomNav)
-          LabBottomNav(current: _destination, onSelect: _selectDestination),
+        if (showBottomNav) _bottomNav(),
       ],
+    );
+  }
+
+  /// On a wide screen a page keeps a readable width, centred, rather than
+  /// stretching its cards edge to edge. The Dashboard lays out its own
+  /// columns and the compiler wants every pixel.
+  Widget _readableWidth(AppDestination destination, Widget page) {
+    if (destination == AppDestination.home ||
+        destination == AppDestination.sandboxPrototype) {
+      return page;
+    }
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 960),
+        child: page,
+      ),
+    );
+  }
+
+  Widget _bottomNav() {
+    // A screen reader user keeps the bar in place: it should never vanish
+    // from under their focus.
+    final hidden = _navHidden && !MediaQuery.accessibleNavigationOf(context);
+    return ClipRect(
+      child: AnimatedAlign(
+        alignment: Alignment.topCenter,
+        heightFactor: hidden ? 0 : 1,
+        duration: reduceMotion(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 240),
+        curve: Curves.easeOutCubic,
+        child: IgnorePointer(
+          ignoring: hidden,
+          child: ExcludeSemantics(
+            excluding: hidden,
+            child: LabBottomNav(
+              current: _destination,
+              onSelect: _selectDestination,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

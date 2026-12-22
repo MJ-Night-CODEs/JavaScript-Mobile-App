@@ -187,18 +187,15 @@ class _QuizSessionScreenState extends ConsumerState<QuizSessionScreen> {
                   text: question.explanation,
                 ),
                 const SizedBox(height: 16),
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                  ),
-                  onPressed: _next,
-                  icon: Icon(
-                    _index < _rounds.length - 1
-                        ? Icons.arrow_forward
+                SizedBox(
+                  width: double.infinity,
+                  child: GradientButton(
+                    onPressed: _next,
+                    icon: _index < _rounds.length - 1
+                        ? null
                         : Icons.flag_outlined,
-                  ),
-                  label: Text(
-                    _index < _rounds.length - 1
+                    trailing: _index < _rounds.length - 1,
+                    label: _index < _rounds.length - 1
                         ? 'Next question'
                         : 'See results',
                   ),
@@ -289,10 +286,11 @@ class _QuizSessionScreenState extends ConsumerState<QuizSessionScreen> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: FilledButton.icon(
+              child: GradientButton(
                 onPressed: () => setState(_deal),
-                icon: const Icon(Icons.replay),
-                label: const Text('Try again'),
+                icon: Icons.replay_rounded,
+                trailing: false,
+                label: 'Try again',
               ),
             ),
           ],

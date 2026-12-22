@@ -145,7 +145,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Curriculum').last);
+    await tester.tap(find.text('Lessons').last);
     await tester.pumpAndSettle();
 
     expect(find.text('Your JavaScript learning path'), findsOneWidget);
@@ -383,7 +383,7 @@ void main() {
   Future<void> openCurriculum(WidgetTester tester) async {
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Curriculum').last);
+    await tester.tap(find.text('Lessons').last);
     await tester.pumpAndSettle();
   }
 

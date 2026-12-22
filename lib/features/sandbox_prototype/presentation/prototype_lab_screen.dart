@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/lab_ui.dart';
 import '../../guided_projects/data/guided_project_library.dart';
 import '../../guided_projects/domain/guided_project.dart';
 import '../../guided_projects/domain/guided_workspace.dart';
@@ -636,7 +637,10 @@ class _PrototypeLabScreenState extends ConsumerState<PrototypeLabScreen> {
 
     if (widget.embedded) return body;
     return Scaffold(
-      appBar: AppBar(title: const Text('JS Compiler')),
+      appBar: AppBar(
+        flexibleSpace: labHeaderBackground,
+        title: const Text('JS Compiler'),
+      ),
       body: body,
     );
   }
@@ -898,6 +902,7 @@ class _Toolbar extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       backgroundColor: Colors.red.shade700,
                       foregroundColor: Colors.white,
+                      backgroundBuilder: AppTheme.plainBackground,
                     ),
                     icon: const Icon(Icons.stop),
                     label: const Text('Stop'),

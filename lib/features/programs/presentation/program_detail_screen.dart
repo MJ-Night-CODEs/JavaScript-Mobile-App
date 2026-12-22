@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/code_block.dart';
+import '../../../core/widgets/glass_panel.dart';
+import '../../../core/widgets/lab_ui.dart';
 import '../../engagement/application/engagement_controller.dart';
 import '../../sandbox_prototype/application/compiler_launch.dart';
 import '../domain/program_models.dart';
@@ -28,7 +30,10 @@ class ProgramDetailScreen extends ConsumerWidget {
     final colors = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(program.title)),
+      appBar: AppBar(
+        flexibleSpace: labHeaderBackground,
+        title: Text(program.title),
+      ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -59,119 +64,126 @@ class ProgramDetailScreen extends ConsumerWidget {
           ),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Chip(label: Text(program.category)),
-              Chip(label: Text(program.level.label)),
-              Chip(
-                avatar: Icon(
-                  program.usesPage ? Icons.web : Icons.terminal,
-                  size: 18,
-                ),
-                label: Text(program.usesPage ? 'Interactive page' : 'Console'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(program.summary, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 12),
-          Text('You will practise', style: theme.textTheme.labelLarge),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final concept in program.concepts)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
+      body: AmbientBackground(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Chip(label: Text(program.category)),
+                Chip(label: Text(program.level.label)),
+                Chip(
+                  avatar: Icon(
+                    program.usesPage ? Icons.web : Icons.terminal,
+                    size: 18,
                   ),
-                  decoration: BoxDecoration(
-                    color: colors.primaryContainer,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    concept,
-                    style: TextStyle(
-                      color: colors.onPrimaryContainer,
-                      fontFamily: 'monospace',
-                      fontSize: 13,
-                    ),
+                  label: Text(
+                    program.usesPage ? 'Interactive page' : 'Console',
                   ),
                 ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          _SectionTitle(icon: Icons.code, text: 'main.js'),
-          CodeBlock(code: program.js.trimRight(), allowTokenTaps: false),
-          if (program.html != null) ...[
-            const SizedBox(height: 8),
-            _SectionTitle(icon: Icons.html, text: 'index.html'),
-            CodeBlock(code: program.html!, allowTokenTaps: false),
-          ],
-          if (program.css != null) ...[
-            const SizedBox(height: 8),
-            _SectionTitle(
-              icon: Icons.palette_outlined,
-              text: 'styles.css (plus a shared base style)',
+              ],
             ),
-            CodeBlock(code: program.css!, allowTokenTaps: false),
-          ],
-          const SizedBox(height: 20),
-          _SectionTitle(icon: Icons.menu_book_outlined, text: 'How it works'),
-          const SizedBox(height: 4),
-          for (var i = 0; i < program.steps.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CircleAvatar(
-                    radius: 13,
-                    backgroundColor: colors.primary,
+            const SizedBox(height: 12),
+            Text(program.summary, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 12),
+            Text('You will practise', style: theme.textTheme.labelLarge),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final concept in program.concepts)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.primaryContainer,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                     child: Text(
-                      '${i + 1}',
-                      style: const TextStyle(
-                        color: Colors.white,
+                      concept,
+                      style: TextStyle(
+                        color: colors.onPrimaryContainer,
+                        fontFamily: 'monospace',
                         fontSize: 13,
-                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      program.steps[i],
-                      style: theme.textTheme.bodyLarge,
-                    ),
-                  ),
-                ],
-              ),
+              ],
             ),
-          if (program.expectedOutput != null) ...[
-            const SizedBox(height: 12),
-            _SectionTitle(icon: Icons.terminal, text: 'Output'),
-            CodeBlock(code: program.expectedOutput!, isOutput: true),
-          ] else ...[
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                leading: Icon(Icons.touch_app_outlined, color: colors.primary),
-                title: const Text('Try it'),
-                subtitle: const Text(
-                  'Run it, then use the page in the Preview tab. Messages '
-                  'appear in the Console tab.',
+            const SizedBox(height: 20),
+            _SectionTitle(icon: Icons.code, text: 'main.js'),
+            CodeBlock(code: program.js.trimRight(), allowTokenTaps: false),
+            if (program.html != null) ...[
+              const SizedBox(height: 8),
+              _SectionTitle(icon: Icons.html, text: 'index.html'),
+              CodeBlock(code: program.html!, allowTokenTaps: false),
+            ],
+            if (program.css != null) ...[
+              const SizedBox(height: 8),
+              _SectionTitle(
+                icon: Icons.palette_outlined,
+                text: 'styles.css (plus a shared base style)',
+              ),
+              CodeBlock(code: program.css!, allowTokenTaps: false),
+            ],
+            const SizedBox(height: 20),
+            _SectionTitle(icon: Icons.menu_book_outlined, text: 'How it works'),
+            const SizedBox(height: 4),
+            for (var i = 0; i < program.steps.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CircleAvatar(
+                      radius: 13,
+                      backgroundColor: colors.primary,
+                      child: Text(
+                        '${i + 1}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        program.steps[i],
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
+            if (program.expectedOutput != null) ...[
+              const SizedBox(height: 12),
+              _SectionTitle(icon: Icons.terminal, text: 'Output'),
+              CodeBlock(code: program.expectedOutput!, isOutput: true),
+            ] else ...[
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: Icon(
+                    Icons.touch_app_outlined,
+                    color: colors.primary,
+                  ),
+                  title: const Text('Try it'),
+                  subtitle: const Text(
+                    'Run it, then use the page in the Preview tab. Messages '
+                    'appear in the Console tab.',
+                  ),
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

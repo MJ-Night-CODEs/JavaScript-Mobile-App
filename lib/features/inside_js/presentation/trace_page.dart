@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/glass_panel.dart';
+import '../../../core/widgets/lab_ui.dart';
 import '../../../core/widgets/prose_text.dart';
 import '../domain/machine_trace.dart';
 
@@ -26,23 +28,28 @@ class _TracePageState extends State<TracePage> {
     final steps = _trace.steps;
     final last = _index == steps.length - 1;
     return Scaffold(
-      appBar: AppBar(title: Text(_trace.title)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        children: [
-          Text(
-            _trace.summary.replaceAll('`', ''),
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+      appBar: AppBar(
+        flexibleSpace: labHeaderBackground,
+        title: Text(_trace.title),
+      ),
+      body: AmbientBackground(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          children: [
+            Text(
+              _trace.summary.replaceAll('`', ''),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          MachineView(
-            trace: _trace,
-            step: steps[_index],
-            previous: _index == 0 ? null : steps[_index - 1],
-          ),
-        ],
+            const SizedBox(height: 12),
+            MachineView(
+              trace: _trace,
+              step: steps[_index],
+              previous: _index == 0 ? null : steps[_index - 1],
+            ),
+          ],
+        ),
       ),
       bottomNavigationBar: SafeArea(
         child: Material(

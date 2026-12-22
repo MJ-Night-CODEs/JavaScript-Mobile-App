@@ -181,15 +181,20 @@ class GradientButton extends StatelessWidget {
                   constraints: const BoxConstraints(minHeight: 48),
                   child: Padding(
                     padding: EdgeInsets.symmetric(
-                      horizontal: compact ? 16 : 20,
+                      horizontal: compact ? 14 : 20,
                       vertical: 10,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         if (icon != null) ...[
-                          Icon(icon, color: LabColors.ink, size: 22),
-                          const SizedBox(width: 8),
+                          Icon(
+                            icon,
+                            color: LabColors.ink,
+                            size: compact ? 20 : 22,
+                          ),
+                          SizedBox(width: compact ? 6 : 8),
                         ],
                         Flexible(
                           child: Text(
@@ -199,11 +204,11 @@ class GradientButton extends StatelessWidget {
                           ),
                         ),
                         if (trailing) ...[
-                          const SizedBox(width: 6),
-                          const Icon(
+                          SizedBox(width: compact ? 2 : 6),
+                          Icon(
                             Icons.chevron_right_rounded,
                             color: LabColors.ink,
-                            size: 22,
+                            size: compact ? 20 : 22,
                           ),
                         ],
                       ],
@@ -278,7 +283,7 @@ class AnimatedBar extends StatelessWidget {
         track ??
         (theme.brightness == Brightness.dark
             ? Colors.white.withValues(alpha: 0.1)
-            : LabColors.lavenderDeep);
+            : const Color(0xFFE1E5F0));
     Widget bar(double v) => ClipRRect(
       borderRadius: BorderRadius.circular(height),
       child: SizedBox(
@@ -590,3 +595,60 @@ class _RingPainter extends CustomPainter {
   bool shouldRepaint(_RingPainter old) =>
       old.value != value || old.stroke != stroke || old.track != track;
 }
+
+/// One answer in a list of choices: a rounded tile that turns emerald when
+/// chosen. It reads the choice from the [RadioGroup] around it, so the
+/// group's logic stays where it was.
+class ChoiceTile<T> extends StatelessWidget {
+  const ChoiceTile({
+    super.key,
+    required this.value,
+    required this.title,
+    this.enabled = true,
+  });
+
+  final T value;
+  final Widget title;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final selected = RadioGroup.maybeOf<T>(context)?.groupValue == value;
+    final radius = BorderRadius.circular(16);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: AnimatedContainer(
+        duration: reduceMotion(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 180),
+        decoration: BoxDecoration(
+          color: selected
+              ? colors.primary.withValues(alpha: 0.1)
+              : colors.surfaceContainerLow,
+          borderRadius: radius,
+          border: Border.all(
+            color: selected ? colors.primary : colors.outlineVariant,
+            width: selected ? 1.6 : 1,
+          ),
+        ),
+        // Its own surface, so the press ripple shows above the colour.
+        child: Material(
+          type: MaterialType.transparency,
+          child: RadioListTile<T>(
+            value: value,
+            enabled: enabled,
+            title: title,
+            shape: RoundedRectangleBorder(borderRadius: radius),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The header's navy-to-teal sheen, for an [AppBar]'s flexibleSpace.
+const labHeaderBackground = DecoratedBox(
+  decoration: BoxDecoration(gradient: LabColors.headerGradient),
+);

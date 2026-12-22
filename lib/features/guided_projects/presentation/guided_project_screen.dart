@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/glass_panel.dart';
+import '../../../core/widgets/lab_ui.dart';
 import '../../../core/widgets/prose_text.dart';
 import '../../engagement/application/engagement_controller.dart';
 import '../../sandbox_prototype/application/compiler_launch.dart';
@@ -59,68 +61,73 @@ class _GuidedProjectScreenState extends ConsumerState<GuidedProjectScreen> {
         : GuidedStepRef.parse(yourWork.templateId)?.step;
 
     return Scaffold(
-      appBar: AppBar(title: Text(project.title)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        children: [
-          Text(project.summary, style: theme.textTheme.bodyLarge),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Chip(label: Text('After ${project.afterLevel.title}')),
-              for (final concept in project.concepts)
-                Chip(label: Text(concept)),
-            ],
-          ),
-          if (yourWork != null && yourStep != null) ...[
-            const SizedBox(height: 16),
-            Card(
-              key: const ValueKey('your-work'),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Your code', style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Step ${yourStep + 1} is open in the JS Compiler with your changes.',
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: () => _open(yourWork, run: false),
-                      icon: const Icon(Icons.code),
-                      label: const Text('Continue in the JS Compiler'),
-                    ),
-                  ],
+      appBar: AppBar(
+        flexibleSpace: labHeaderBackground,
+        title: Text(project.title),
+      ),
+      body: AmbientBackground(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          children: [
+            Text(project.summary, style: theme.textTheme.bodyLarge),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Chip(label: Text('After ${project.afterLevel.title}')),
+                for (final concept in project.concepts)
+                  Chip(label: Text(concept)),
+              ],
+            ),
+            if (yourWork != null && yourStep != null) ...[
+              const SizedBox(height: 16),
+              Card(
+                key: const ValueKey('your-work'),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Your code', style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Step ${yourStep + 1} is open in the JS Compiler with your changes.',
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed: () => _open(yourWork, run: false),
+                        icon: const Icon(Icons.code),
+                        label: const Text('Continue in the JS Compiler'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
+            ],
+            const SizedBox(height: 16),
+            Text('Steps', style: theme.textTheme.titleLarge),
+            const SizedBox(height: 4),
+            Text(
+              'Opening a step loads a fresh copy that includes all earlier steps. '
+              'If you already had code open, Undo brings it back.',
+              style: theme.textTheme.bodySmall,
             ),
+            const SizedBox(height: 8),
+            for (final (i, step) in project.steps.indexed)
+              _StepCard(
+                number: i + 1,
+                step: step,
+                done: done.contains(i),
+                // The tangerine button marks the one next step, unless
+                // Continue already does.
+                isNext: i == next && yourWork == null,
+                onStart: () => _open(workspaceForStep(project, i)),
+                onFinished: () =>
+                    _open(workspaceForStep(project, i, finished: true)),
+              ),
           ],
-          const SizedBox(height: 16),
-          Text('Steps', style: theme.textTheme.titleLarge),
-          const SizedBox(height: 4),
-          Text(
-            'Opening a step loads a fresh copy that includes all earlier steps. '
-            'If you already had code open, Undo brings it back.',
-            style: theme.textTheme.bodySmall,
-          ),
-          const SizedBox(height: 8),
-          for (final (i, step) in project.steps.indexed)
-            _StepCard(
-              number: i + 1,
-              step: step,
-              done: done.contains(i),
-              // The tangerine button marks the one next step, unless
-              // Continue already does.
-              isNext: i == next && yourWork == null,
-              onStart: () => _open(workspaceForStep(project, i)),
-              onFinished: () =>
-                  _open(workspaceForStep(project, i, finished: true)),
-            ),
-        ],
+        ),
       ),
     );
   }

@@ -314,11 +314,16 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     }
     if (_error != null && _progress == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(lesson.title)),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(_error!),
+        appBar: AppBar(
+          flexibleSpace: labHeaderBackground,
+          title: Text(lesson.title),
+        ),
+        body: AmbientBackground(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(_error!),
+            ),
           ),
         ),
       );
@@ -333,11 +338,17 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: Center(
-              child: LabPill(
+              // The number alone, so the lesson's title keeps its room.
+              child: Semantics(
                 label:
                     '${((_progress?.masteryScore ?? 0) * 100).round()}% mastery',
-                background: Colors.white.withValues(alpha: 0.1),
-                foreground: LabColors.mint,
+                excludeSemantics: true,
+                child: LabPill(
+                  label: '${((_progress?.masteryScore ?? 0) * 100).round()}%',
+                  icon: Icons.star_rounded,
+                  background: Colors.white.withValues(alpha: 0.1),
+                  foreground: LabColors.mint,
+                ),
               ),
             ),
           ),
@@ -419,19 +430,21 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                         label: const Text('Back'),
                       ),
                       if (_stage == 3 && !_predictionChecked)
-                        FilledButton.icon(
+                        GradientButton(
                           onPressed: _predictionSelection == null || _saving
                               ? null
                               : _checkPrediction,
-                          icon: const Icon(Icons.visibility_outlined),
-                          label: Text(_saving ? 'Saving…' : 'Check prediction'),
+                          icon: Icons.visibility_outlined,
+                          trailing: false,
+                          compact: true,
+                          label: _saving ? 'Saving…' : 'Check prediction',
                         )
                       else if (_stage < _stageNames.length - 1)
-                        FilledButton.icon(
+                        GradientButton(
                           onPressed: () => _moveStage(1),
-                          icon: const Icon(Icons.arrow_forward),
-                          label: const Text('Continue'),
-                          iconAlignment: IconAlignment.end,
+                          icon: null,
+                          compact: true,
+                          label: 'Continue',
                         )
                       else
                         Text(
@@ -601,7 +614,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
               child: Column(
                 children: [
                   for (var i = 0; i < lesson.prediction.options.length; i++)
-                    RadioListTile<int>(
+                    ChoiceTile<int>(
                       value: i,
                       title: ProseText(lesson.prediction.options[i]),
                     ),
@@ -846,7 +859,7 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
             child: Column(
               children: [
                 for (var i = 0; i < exercise.options.length; i++)
-                  RadioListTile<int>(
+                  ChoiceTile<int>(
                     value: i,
                     title: ProseText(exercise.options[i]),
                   ),
@@ -1037,11 +1050,16 @@ class _StageCard extends StatelessWidget {
             child: ProseText(
               title,
               textAlign: TextAlign.center,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-                fontFamily: AppTheme.readingFont,
-              ),
+              style: // A long question reads better a size down than in five lines
+                  // of display type.
+                  (title.length > 60
+                          ? theme.textTheme.titleLarge
+                          : theme.textTheme.headlineSmall)
+                      ?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: AppTheme.readingFont,
+                      ),
             ),
           ),
           if (subtitle != null) ...[

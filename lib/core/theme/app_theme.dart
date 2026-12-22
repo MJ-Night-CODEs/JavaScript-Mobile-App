@@ -239,7 +239,33 @@ class AppTheme {
   static ButtonStyle quietButton(ColorScheme colors) => FilledButton.styleFrom(
     backgroundColor: colors.secondaryContainer,
     foregroundColor: colors.onSecondaryContainer,
+    backgroundBuilder: plainBackground,
   );
+
+  /// For a filled button with a colour of its own (a red Stop, a quiet
+  /// tonal button): skips the theme's emerald-to-lime fill.
+  static Widget plainBackground(
+    BuildContext context,
+    Set<WidgetState> states,
+    Widget? child,
+  ) => child!;
+
+  /// Every main filled button wears the same emerald-to-lime fill as the
+  /// Dashboard's; disabled ones stay flat and grey.
+  static Widget _actionBackground(
+    BuildContext context,
+    Set<WidgetState> states,
+    Widget? child,
+  ) {
+    if (states.contains(WidgetState.disabled)) return child!;
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LabColors.actionGradient,
+        borderRadius: BorderRadius.all(Radius.circular(999)),
+      ),
+      child: child,
+    );
+  }
 
   static const Color brandDark = Color(0xFF065F46);
 
@@ -277,7 +303,11 @@ class AppTheme {
       onSecondaryContainer: LabColors.ink,
       outlineVariant: const Color(0xFFDDE1EE),
     );
-    return _buildTheme(scheme, LabSemanticColors.light);
+    return _buildTheme(
+      scheme,
+      LabSemanticColors.light,
+      highContrast: highContrast,
+    );
   }
 
   static ThemeData dark({bool highContrast = false}) {
@@ -298,13 +328,18 @@ class AppTheme {
       onSecondaryContainer: const Color(0xFFD3F5E5),
       outlineVariant: const Color(0xFF22343F),
     );
-    return _buildTheme(scheme, LabSemanticColors.dark);
+    return _buildTheme(
+      scheme,
+      LabSemanticColors.dark,
+      highContrast: highContrast,
+    );
   }
 
   static ThemeData _buildTheme(
     ColorScheme scheme,
-    LabSemanticColors semantics,
-  ) {
+    LabSemanticColors semantics, {
+    bool highContrast = false,
+  }) {
     const minButtonSize = Size(48, 48);
     final isDark = scheme.brightness == Brightness.dark;
     final base = ThemeData(
@@ -385,6 +420,8 @@ class AppTheme {
           minimumSize: minButtonSize,
           backgroundColor: accent,
           foregroundColor: onAccent,
+          // High contrast keeps the solid fill.
+          backgroundBuilder: highContrast ? null : _actionBackground,
           shape: pill,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
           textStyle: text.labelLarge?.copyWith(fontWeight: FontWeight.w800),

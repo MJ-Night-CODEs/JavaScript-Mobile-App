@@ -117,11 +117,11 @@ void main() {
       await openMenu(tester);
       await tapInPanel(tester, find.text('Support the app'));
       expect(inPanel(find.text('Rate the app')), findsOneWidget);
-      expect(inPanel(find.text('Dashboard')), findsNothing);
+      expect(inPanel(find.text('Home')), findsNothing);
 
       expect(await back(tester), isTrue);
       expect(inPanel(find.text('Rate the app')), findsNothing);
-      expect(inPanel(find.text('Dashboard')), findsOneWidget);
+      expect(inPanel(find.text('Home')), findsOneWidget);
 
       expect(await back(tester), isTrue);
       expect(find.byType(GlassSidebarPanel), findsNothing);
@@ -141,7 +141,7 @@ void main() {
       await tester.tap(find.byTooltip('Close menu'));
       await tester.pumpAndSettle();
       await openMenu(tester);
-      expect(inPanel(find.text('Dashboard')), findsOneWidget);
+      expect(inPanel(find.text('Home')), findsOneWidget);
       expect(inPanel(find.text('Rate the app')), findsNothing);
     });
 
@@ -189,10 +189,10 @@ void main() {
       await pumpApp(tester, const Size(320, 568), textScale: 2);
       await openMenu(tester);
       // One word, so one line: it must not break in the middle.
-      final label = inPanel(find.text('Curriculum'));
+      final label = inPanel(find.text('Lessons'));
       final word = TextPainter(
         text: TextSpan(
-          text: 'Curriculum',
+          text: 'Lessons',
           style: tester
               .renderObject<RenderParagraph>(
                 find.descendant(of: label, matching: find.byType(RichText)),
@@ -226,7 +226,7 @@ void main() {
       await tester.ensureVisible(inPanel(find.text('Support the app')));
       await tester.tap(inPanel(find.text('Support the app')));
       await tester.pump();
-      expect(inPanel(find.text('Dashboard')), findsNothing);
+      expect(inPanel(find.text('Home')), findsNothing);
       expect(
         tester.getTopLeft(inPanel(find.byTooltip('Back to menu'))).dx,
         lessThan(40),
@@ -321,7 +321,7 @@ void main() {
       Future<void> expand() async {
         await tester.tap(find.byTooltip('Expand menu'));
         await tester.pumpAndSettle();
-        expect(inPanel(find.text('Dashboard')), findsOneWidget);
+        expect(inPanel(find.text('Home')), findsOneWidget);
         expect(
           find.descendant(
             of: find.byType(AppBar),
@@ -340,7 +340,7 @@ void main() {
       await expand();
       await tapInPanel(tester, find.text('Support the app'));
       expect(await back(tester), isTrue);
-      expect(inPanel(find.text('Dashboard')), findsOneWidget);
+      expect(inPanel(find.text('Home')), findsOneWidget);
       expect(await back(tester), isTrue);
       expect(find.byType(GlassSidebarPanel), findsNothing);
 
@@ -399,8 +399,8 @@ void main() {
       );
       for (final label in [
         'Search lessons',
-        'Dashboard',
-        'Curriculum',
+        'Home',
+        'Lessons',
         'JS Compiler',
         'Quiz',
         'Q&A',
