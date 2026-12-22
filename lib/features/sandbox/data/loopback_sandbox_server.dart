@@ -28,10 +28,15 @@ class MountedSandboxRun {
 /// Localhost-only HTTP server (`127.0.0.1`) that serves virtual HTML/CSS/JS
 /// files and real ES modules (`application/javascript`) with strict CSP headers.
 class LoopbackSandboxServer {
-  LoopbackSandboxServer({JsLoopGuard? loopGuard})
+  LoopbackSandboxServer({JsLoopGuard? loopGuard, this._vendorFile})
     : _loopGuard = loopGuard ?? const JsLoopGuard();
 
   final JsLoopGuard _loopGuard;
+
+  /// Supplies bundled libraries served at `vendor/...` when the project has
+  /// no file of its own there. They are sent as they are, without the loop
+  /// guard, which is only for the learner's own code.
+  final Future<String?> Function(String path)? _vendorFile;
   HttpServer? _server;
   String? _sessionToken;
   MountedSandboxRun? _activeRun;
@@ -144,6 +149,19 @@ class LoopbackSandboxServer {
       }
 
       final file = run.project.fileAt(normalizedPath);
+      if (file == null && normalizedPath.startsWith('vendor/')) {
+        final library = await _vendorFile?.call(normalizedPath);
+        if (library != null) {
+          _writeSuccess(
+            response,
+            mimeType: 'application/javascript; charset=utf-8',
+            body: library,
+            run: run,
+          );
+          await response.close();
+          return;
+        }
+      }
       if (file == null) {
         response.statusCode = HttpStatus.notFound;
         response.headers.set('Content-Type', 'text/plain; charset=utf-8');

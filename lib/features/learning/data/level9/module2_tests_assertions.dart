@@ -17,7 +17,7 @@ final CurriculumModule level9Module2 = CurriculumModule(
       level: CurriculumLevel.level9Advanced,
       moduleId: 'l9_m2_tests_assertions',
       moduleTitle: 'Module 2: Tests & Assertions',
-      orderIndex: 32,
+      orderIndex: 41,
       title: 'Small Checks That Prove Your Code Works',
       subtitle: 'Assertions, expected versus actual, deep equality, edge cases and test first',
       estimatedMinutes: 22,

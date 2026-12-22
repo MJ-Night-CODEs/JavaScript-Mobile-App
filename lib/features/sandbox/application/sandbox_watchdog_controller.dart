@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/android_sandbox_bridge.dart';
 import '../data/loopback_sandbox_server.dart';
+import '../data/vendor_library_loader.dart';
 import '../domain/sandbox_capabilities.dart';
 import '../domain/sandbox_message.dart';
 import '../domain/virtual_file.dart';
@@ -151,7 +152,8 @@ final sandboxGatewayProvider = Provider<SandboxWebViewGateway>((ref) {
 });
 
 final loopbackServerProvider = Provider<LoopbackSandboxServer>((ref) {
-  final server = LoopbackSandboxServer();
+  final libraries = VendorLibraryLoader();
+  final server = LoopbackSandboxServer(vendorFile: libraries.load);
   ref.onDispose(() {
     unawaited(server.stop());
   });

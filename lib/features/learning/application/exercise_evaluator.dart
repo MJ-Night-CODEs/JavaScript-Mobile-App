@@ -40,9 +40,11 @@ class ExerciseEvaluationResult {
 
 /// Executes behavioral JavaScript test assertions against learner code.
 abstract interface class BehavioralCodeRunner {
+  /// Runs [tests] after [learnerCode] in [page].
   Future<List<BehavioralTestCaseResult>> runTests({
     required String learnerCode,
     required List<BehavioralTestCase> tests,
+    ExercisePage page = const ExercisePage(),
   });
 }
 
@@ -61,6 +63,7 @@ class SandboxBehavioralCodeRunner implements BehavioralCodeRunner {
   Future<List<BehavioralTestCaseResult>> runTests({
     required String learnerCode,
     required List<BehavioralTestCase> tests,
+    ExercisePage page = const ExercisePage(),
   }) async {
     final attached = await _ref
         .read(sandboxWatchdogProvider.notifier)
@@ -83,18 +86,24 @@ class SandboxBehavioralCodeRunner implements BehavioralCodeRunner {
     final project = VirtualProject(
       id: 'assessment_harness',
       name: 'Assessment Behavioral Runner',
-      useEsModules: false,
+      useEsModules: page.useModules,
       files: [
-        const VirtualFile(
+        VirtualFile(
           path: 'index.html',
           type: VirtualFileType.html,
-          content: '<div id="app"></div>',
+          content: page.html,
         ),
         VirtualFile(
           path: 'main.js',
           type: VirtualFileType.javascript,
           content: harnessScript,
         ),
+        for (final MapEntry(key: path, value: content) in page.files.entries)
+          VirtualFile(
+            path: path,
+            type: VirtualFileType.fromPath(path) ?? VirtualFileType.javascript,
+            content: content,
+          ),
       ],
     );
 
@@ -220,6 +229,8 @@ class SandboxBehavioralCodeRunner implements BehavioralCodeRunner {
     ];
   }
 
+  static final _awaits = RegExp(r'\bawait\b');
+
   /// Generates CSP-safe self-contained JS executing [learnerCode] then each [BehavioralTestCase].
   static String buildBehavioralHarnessScript({
     required String learnerCode,
@@ -228,22 +239,28 @@ class SandboxBehavioralCodeRunner implements BehavioralCodeRunner {
     final testEntries = StringBuffer();
     for (var i = 0; i < tests.length; i++) {
       final t = tests[i];
+      // A check that awaits something runs as an async function; the
+      // others stay synchronous, so they all run before any timer fires.
+      final kind = _awaits.hasMatch(t.assertionScript)
+          ? 'async function'
+          : 'function';
       testEntries.writeln(
-        '  { description: ${jsonEncode(t.description)}, run: function() { ${t.assertionScript} } },',
+        '  { description: ${jsonEncode(t.description)}, run: $kind() { ${t.assertionScript} } },',
       );
     }
 
     return '''
 $learnerCode
 ;
-(function () {
+(async function () {
   const __tests = [
 $testEntries  ];
   const __results = [];
   for (let i = 0; i < __tests.length; i++) {
     const t = __tests[i];
     try {
-      const out = t.run();
+      let out = t.run();
+      if (out && typeof out.then === 'function') out = await out;
       if (out && typeof out === 'object' && 'passed' in out) {
         __results.push({
           description: t.description,
@@ -348,6 +365,7 @@ class ExerciseEvaluator {
         final results = await _codeRunner.runTests(
           learnerCode: code,
           tests: exercise.behavioralTests,
+          page: exercise.page,
         );
         final passedCount = results.where((r) => r.passed).length;
         final total = results.isEmpty ? 1 : results.length;

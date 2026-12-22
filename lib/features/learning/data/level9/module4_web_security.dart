@@ -18,7 +18,7 @@ final CurriculumModule level9Module4 = CurriculumModule(
       level: CurriculumLevel.level9Advanced,
       moduleId: 'l9_m4_web_security',
       moduleTitle: 'Module 4: Web Security',
-      orderIndex: 34,
+      orderIndex: 43,
       title: 'Text Stays Text: Cross-Site Scripting and Safe Input',
       subtitle: 'textContent over innerHTML, escaping, safe links, no eval, allowlists and CSP',
       estimatedMinutes: 24,

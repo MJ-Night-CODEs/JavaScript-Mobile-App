@@ -17,7 +17,7 @@ final CurriculumModule level9Module1 = CurriculumModule(
       level: CurriculumLevel.level9Advanced,
       moduleId: 'l9_m1_debugging_errors',
       moduleTitle: 'Module 1: Debugging & Errors',
-      orderIndex: 31,
+      orderIndex: 40,
       title: 'Read the Error, Then Find the Cause',
       subtitle: 'Error names, messages and stack traces; reproduce, narrow down, fix, confirm',
       estimatedMinutes: 22,

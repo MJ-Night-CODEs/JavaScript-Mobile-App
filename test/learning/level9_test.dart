@@ -52,7 +52,7 @@ void main() {
     ]);
     final lessons = [for (final m in level9Modules) ...m.lessons];
     expect(lessons.map((l) => l.id), expectations.keys);
-    expect(lessons.map((l) => l.orderIndex), [31, 32, 33, 34]);
+    expect(lessons.map((l) => l.orderIndex), [40, 41, 42, 43]);
     expect(
       lessons.every((l) => l.level == CurriculumLevel.level9Advanced),
       isTrue,

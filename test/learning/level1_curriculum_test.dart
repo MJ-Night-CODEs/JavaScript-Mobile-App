@@ -15,6 +15,7 @@ class _Runner implements BehavioralCodeRunner {
   Future<List<BehavioralTestCaseResult>> runTests({
     required String learnerCode,
     required List<BehavioralTestCase> tests,
+    ExercisePage page = const ExercisePage(),
   }) async {
     this.learnerCode = learnerCode;
     return results;
@@ -709,5 +710,6 @@ class _NoopRunner implements BehavioralCodeRunner {
   Future<List<BehavioralTestCaseResult>> runTests({
     required String learnerCode,
     required List<BehavioralTestCase> tests,
+    ExercisePage page = const ExercisePage(),
   }) async => const [];
 }

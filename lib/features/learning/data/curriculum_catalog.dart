@@ -23,6 +23,15 @@ import 'level6/module1_storage_cookies.dart';
 import 'level6/module2_time_urls_navigation.dart';
 import 'level6/module3_observers_scheduling.dart';
 import 'level6/module4_capabilities_permissions.dart';
+import 'level7/module1_es_modules.dart';
+import 'level7/module2_module_graph.dart';
+import 'level7/module3_dynamic_import.dart';
+import 'level7/module4_commonjs_node.dart';
+import 'level8/module1_using_libraries.dart';
+import 'level8/module2_dates_dayjs.dart';
+import 'level8/module3_charts_chartjs.dart';
+import 'level8/module4_svg_d3.dart';
+import 'level8/module5_alpine_tradeoffs.dart';
 import 'level9/module1_debugging_errors.dart';
 import 'level9/module2_tests_assertions.dart';
 import 'level9/module3_performance_memory.dart';
@@ -73,6 +82,21 @@ final level6Modules = <CurriculumModule>[
   level6Module4,
 ];
 
+final level7Modules = <CurriculumModule>[
+  level7Module1,
+  level7Module2,
+  level7Module3,
+  level7Module4,
+];
+
+final level8Modules = <CurriculumModule>[
+  level8Module1,
+  level8Module2,
+  level8Module3,
+  level8Module4,
+  level8Module5,
+];
+
 final level9Modules = <CurriculumModule>[
   level9Module1,
   level9Module2,
@@ -87,6 +111,8 @@ final allCurriculumModules = <CurriculumModule>[
   ...level4Modules,
   ...level5Modules,
   ...level6Modules,
+  ...level7Modules,
+  ...level8Modules,
   ...level9Modules,
 ];
 

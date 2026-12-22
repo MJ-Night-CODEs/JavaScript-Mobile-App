@@ -9,8 +9,8 @@ import '../../sandbox/application/sandbox_watchdog_controller.dart';
 import '../../inside_js/data/machine_traces.dart';
 import '../../inside_js/domain/machine_trace.dart';
 import '../../inside_js/presentation/trace_page.dart';
-import '../../sandbox/domain/virtual_file.dart';
 import '../application/exercise_evaluator.dart';
+import '../application/experiment_project.dart';
 import '../domain/curriculum_models.dart';
 import '../domain/mastery_calculator.dart';
 
@@ -261,37 +261,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         });
         return;
       }
-      final experiment = lesson.experiment;
-      final project = VirtualProject(
-        id: 'lesson_${lesson.id}',
-        name: lesson.title,
-        useEsModules: false,
-        files: [
-          VirtualFile(
-            path: 'index.html',
-            type: VirtualFileType.html,
-            content: experiment.starterHtml,
-          ),
-          VirtualFile(
-            path: 'styles.css',
-            type: VirtualFileType.css,
-            content: experiment.starterCss,
-          ),
-          VirtualFile(
-            path: 'main.js',
-            type: VirtualFileType.javascript,
-            content: experiment.starterJs,
-          ),
-          for (final extra in experiment.extraFiles.entries)
-            VirtualFile(
-              path: extra.key,
-              type:
-                  VirtualFileType.fromPath(extra.key) ??
-                  VirtualFileType.javascript,
-              content: extra.value,
-            ),
-        ],
-      );
+      final project = experimentProject(lesson);
       final started = await ref
           .read(sandboxWatchdogProvider.notifier)
           .runProject(project);
@@ -833,6 +803,27 @@ class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
         if (exercise.codeSnippet.isNotEmpty) ...[
           const SizedBox(height: 8),
           CodeBlock(code: exercise.codeSnippet),
+        ],
+        // Files and markup the checks run with, so nothing is hidden.
+        if (exercise.page.html != const ExercisePage().html) ...[
+          const SizedBox(height: 12),
+          Text('The page', style: textTheme.labelLarge),
+          const SizedBox(height: 4),
+          CodeBlock(code: exercise.page.html),
+        ],
+        for (final MapEntry(key: path, value: content)
+            in exercise.page.files.entries) ...[
+          const SizedBox(height: 12),
+          Text('$path (already written)', style: textTheme.labelLarge),
+          const SizedBox(height: 4),
+          CodeBlock(code: content),
+        ],
+        if (exercise.page.useModules) ...[
+          const SizedBox(height: 8),
+          ProseText(
+            'Your code runs as main.js, an ES module, so it can use import.',
+            style: textTheme.bodySmall,
+          ),
         ],
         if (exercise.options.isNotEmpty) ...[
           const SizedBox(height: 8),

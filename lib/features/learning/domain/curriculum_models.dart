@@ -145,6 +145,7 @@ class ExperimentPrompt {
     required this.starterJs,
     required this.thingsToTry,
     this.extraFiles = const {},
+    this.useModules = false,
   });
 
   final String instructions;
@@ -157,6 +158,11 @@ class ExperimentPrompt {
   /// path (for example `worker.js`). The sandbox CSP only allows scripts from
   /// its own origin, so workers must load from a real file instead of a blob.
   final Map<String, String> extraFiles;
+
+  /// Whether `main.js` runs as an ES module, so it can use `import`, `export`
+  /// and top-level `await`. Off by default: earlier lessons show classic
+  /// script behaviour, such as a top-level `var` becoming a `window` property.
+  final bool useModules;
 }
 
 /// "Then vs now": a technique from the 2002-era reference book next to the
@@ -226,6 +232,27 @@ class BehavioralTestCase {
 
 /// A single assessment item inside Stage G of a lesson.
 @immutable
+/// The page a code exercise's checks run in.
+@immutable
+class ExercisePage {
+  const ExercisePage({
+    this.html = '<div id="app"></div>',
+    this.files = const {},
+    this.useModules = false,
+  });
+
+  /// The page body. It may load bundled libraries, such as
+  /// `<script src="vendor/lodash.js"></script>`, before the learner's code.
+  final String html;
+
+  /// Extra files beside the learner's code, by path, such as modules for
+  /// the learner to import.
+  final Map<String, String> files;
+
+  /// Runs the learner's code as an ES module, so it can use import.
+  final bool useModules;
+}
+
 class LessonExercise {
   const LessonExercise({
     required this.id,
@@ -243,6 +270,7 @@ class LessonExercise {
     this.referenceSolution = '',
     this.explanation = '',
     this.selfCheckCriteria = const [],
+    this.page = const ExercisePage(),
   });
 
   final String id;
@@ -260,6 +288,9 @@ class LessonExercise {
   final String referenceSolution;
   final String explanation;
   final List<String> selfCheckCriteria;
+
+  /// Where a code exercise's checks run.
+  final ExercisePage page;
 }
 
 /// Complete 7-stage First-Principles lesson (Section 4 & 18).

@@ -18,7 +18,7 @@ final CurriculumModule level9Module3 = CurriculumModule(
       level: CurriculumLevel.level9Advanced,
       moduleId: 'l9_m3_performance_memory',
       moduleTitle: 'Module 3: Performance & Memory',
-      orderIndex: 33,
+      orderIndex: 42,
       title: 'Do Less Work, Hold Less Memory',
       subtitle: 'Measure first; debounce, throttle, cache with a limit, and remove listeners',
       estimatedMinutes: 24,
